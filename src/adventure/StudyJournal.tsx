@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { addTransitionType, startTransition, useState, ViewTransition } from "react";
 import {
   formatStudyJournalDuration,
   getStudyJournalPagePosition,
@@ -110,8 +110,16 @@ function JournalNavigation({
   </nav>;
 }
 
+const pageTurnClass = { "page-next": "page-next", "page-previous": "page-previous", default: "none" };
+const pageTurn = { enter: pageTurnClass, exit: pageTurnClass, default: "none" } as const;
+
 export function StudyJournal({ entries, onOpenSession }: StudyJournalProps) {
   const [pageIndex, setPageIndex] = useState(0);
+  // Pages are an ordered sequence, so a turn slides in the direction it moved.
+  const turnPage = (next: number) => startTransition(() => {
+    addTransitionType(next > pageIndex ? "page-next" : "page-previous");
+    setPageIndex(next);
+  });
   const spread = getStudyJournalPagePosition(entries.length, pageIndex, "spread");
   const single = getStudyJournalPagePosition(entries.length, pageIndex, "single");
 
@@ -128,6 +136,7 @@ export function StudyJournal({ entries, onOpenSession }: StudyJournalProps) {
         <p>Nhật ký sẽ lưu lại những phiên học đã kết thúc.</p>
       </div>
       : <>
+        <ViewTransition key={`spread-${spread.currentIndex}`} {...pageTurn}>
         <div className="study-journal-book study-journal-spread" data-study-journal-spread="spread">
           {spread.visibleIndexes.map((entryIndex) => {
             const entry = entries[entryIndex];
@@ -135,8 +144,10 @@ export function StudyJournal({ entries, onOpenSession }: StudyJournalProps) {
           })}
           {spread.visibleIndexes.length === 1 && <div className="study-journal-page study-journal-page--blank" aria-hidden="true" />}
         </div>
-        <JournalNavigation count={entries.length} pageIndex={pageIndex} layout="spread" onPageChange={setPageIndex} />
+        </ViewTransition>
+        <JournalNavigation count={entries.length} pageIndex={pageIndex} layout="spread" onPageChange={turnPage} />
 
+        <ViewTransition key={`single-${single.currentIndex}`} {...pageTurn}>
         <div className="study-journal-book study-journal-single" data-study-journal-spread="single">
           {entries[single.currentIndex] && <JournalPage
             entry={entries[single.currentIndex]!}
@@ -145,7 +156,8 @@ export function StudyJournal({ entries, onOpenSession }: StudyJournalProps) {
             onOpenSession={onOpenSession}
           />}
         </div>
-        <JournalNavigation count={entries.length} pageIndex={pageIndex} layout="single" onPageChange={setPageIndex} />
+        </ViewTransition>
+        <JournalNavigation count={entries.length} pageIndex={pageIndex} layout="single" onPageChange={turnPage} />
       </>}
   </section>;
 }
