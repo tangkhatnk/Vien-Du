@@ -54,6 +54,13 @@ Dùng View Transitions của React 19.3 (`<ViewTransition>`). Trình duyệt kh�
 - Năm nút gọi AI lâu (tạo câu hỏi, chia mục tiêu, tạo bài tập, soạn bản ôn tập, tóm tắt tài liệu) có `aria-busy` trong lúc chờ. Khi đó nút giữ đủ màu, con trỏ là `progress`, và có một vòng xoay nhỏ trước nhãn "Đang…". Khi bật giảm chuyển động, vòng đứng yên. Các lần lưu ngắn không có vòng, để khỏi nhấp nháy.
 - Kiểu hover của nút, nút chính, mục trên thanh trên và thẻ tính năng chỉ áp cho chuột (`hover: hover` và `pointer: fine`), nên chạm trên điện thoại không để lại trạng thái hover. Thẻ và ô màu toa không còn nảy quá đà.
 
+## Hiện dần khi cuộn
+
+- Các khối nội dung nằm dưới mép màn hình lúc mở trang (`section`, `article`, `.panel`, `dl`, chỉ khối trong cùng) hiện dần và nhích lên 24px trong 480ms khi cuộn tới, mỗi khối chỉ một lần. Các khối hiện cùng lúc lệch nhau 60ms, tối đa 240ms.
+- Khối đã nằm trong màn hình lúc mở trang hiện ngay, vì chuyển cảnh trang đã giới thiệu chúng. Khối được thêm sau, ví dụ khi dữ liệu tải xong, cũng được áp dụng.
+- Khối đang chờ hiện sẽ hiện ngay, không chuyển động, khi focus bàn phím nhảy vào bên trong nó.
+- Không áp dụng ở màn tập trung, khi bật giảm chuyển động, cho cảnh tàu đầu trang ga, cho nhật ký (đã có hiệu ứng lật trang), dải thông báo và hộp thoại.
+
 ## Các đợt sau
 
 Màn tập trung và vé; không gian học, bài tập, quiz, kết thúc; thư viện, nhật ký, lịch sử, báo cáo, tài khoản, quản trị.

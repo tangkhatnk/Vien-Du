@@ -47,6 +47,7 @@ import { StudyOnboarding } from "./StudyOnboarding";
 import { JourneyHubNav } from "./JourneyHubNav";
 import { ClockIcon, CloseIcon, DetourIcon, FlagIcon, SparkIcon, TrainIcon } from "./icons";
 import { PageNotice } from "./PageNotice";
+import { useScrollReveal } from "./scrollReveal";
 import { StudyJournal } from "./StudyJournal.tsx";
 import { buildStudyJournalEntries, buildStudyJournalSources } from "./studyJournal.ts";
 import { canOpenStudyWorkspace, canShowStudyOnboarding, reopenStudyOnboardingFromDraft, reduceStudyOnboardingProgress, syncStudySurveyWithCurrentDraft, type StudyOnboardingProgress } from "./studyOnboardingModel.ts";
@@ -258,6 +259,8 @@ function AdventureWorkspace() {
     firstUseNeedsWorkspace,
   });
   const viewRef = useRef(view);
+  const mainRef = useRef<HTMLElement>(null);
+  useScrollReveal(mainRef, view, view !== "focus");
   // Scroll in the commit, not on click, so the outgoing page fades from where
   // the reader left it instead of jumping to the top first.
   const scrollTopOnViewChange = useRef(false);
@@ -3782,7 +3785,7 @@ function AdventureWorkspace() {
           go={go}
         />
         <ViewTransition key={view} enter="page-enter" exit="page-exit" default="none">
-        <main className="view-entrance">
+        <main ref={mainRef} className="view-entrance">
           <div className="page-status">
           {error && (
             <div className="message error" role="alert">
