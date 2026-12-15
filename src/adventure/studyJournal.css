@@ -67,7 +67,7 @@
   border: 1px solid var(--line-strong);
   background: var(--journal-paper);
   color: var(--journal-ink);
-  animation: study-journal-page-arrive 180ms ease-out;
+  animation: study-journal-page-arrive 180ms var(--ease-out);
 }
 
 .study-journal-page:first-child {
@@ -327,14 +327,14 @@
 ::view-transition-old(.page-next),
 ::view-transition-old(.page-previous) {
   animation:
-    var(--vt-exit) ease-in both vt-fade reverse,
+    var(--vt-exit) var(--ease-in) both vt-fade reverse,
     320ms var(--vt-ease) both journal-slide reverse;
 }
 
 ::view-transition-new(.page-next),
 ::view-transition-new(.page-previous) {
   animation:
-    220ms ease-out var(--vt-exit) both vt-fade,
+    220ms var(--ease-out) var(--vt-exit) both vt-fade,
     320ms var(--vt-ease) both journal-slide;
 }
 

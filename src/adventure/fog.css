@@ -57,7 +57,7 @@
 .cartoon-cloud-shape {
   transform-box: fill-box;
   transform-origin: center;
-  transition: transform 650ms cubic-bezier(0.18, 0.8, 0.28, 1);
+  transition: transform 650ms var(--ease-out);
 }
 
 .cartoon-cloud-shadow {
