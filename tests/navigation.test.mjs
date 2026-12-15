@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { canonicalStudyView, replaceBrowserView } from "../src/adventure/navigation.ts";
 
@@ -39,4 +40,10 @@ test("automatic route correction replaces only the view while preserving unrelat
     globalThis.window = previousWindow;
     globalThis.PopStateEvent = previousPopStateEvent;
   }
+});
+
+test("navigation into or out of the focus view never runs as a view transition", async () => {
+  const app = await readFile(new URL("../src/adventure/AdventureApp.tsx", import.meta.url), "utf8");
+  // Distraction tracking and the fullscreen request need the focus view to switch at once.
+  assert.match(app, /const nextView = canonicalStudyView\(next,[\s\S]*?setView\(next, \{ animate: view !== "focus" && nextView !== "focus" \}\)/u);
 });
