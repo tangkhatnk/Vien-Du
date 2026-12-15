@@ -1,0 +1,42 @@
+# Dựng lại giao diện: đợt 1 (token, khung app, trang ga)
+
+Ngày: 2026-12-16. Liên quan: #123.
+
+Đợt đầu của việc dựng lại giao diện web. Hành vi phiên học, vé, dải ga và cập ga trong `2026-12-11-train-journey-return.md` giữ nguyên; tài liệu này **thay mục "Khung app"** của spec đó.
+
+## Token
+
+- Tông "Đường ray đêm": nền sương `#e9edf2`, xanh đêm `#1e3a5f`, chữ `#13233a`, đèn hổ phách `#f2b544`.
+- Chrome đêm (`--rail-bg`) là `#1e3a5f` ở cả hai chế độ. Nền trang ở chế độ tối là `#13233a`, nên thanh trên và cảnh tàu vẫn tách khỏi nội dung.
+- Thêm `--space-1` … `--space-8` (lưới 4px) và `--text-4xl` 88px, chỉ dùng cho biển ga.
+- Bo góc theo cấp: điều khiển 6px, khối 10px, khối lớn 16px.
+
+## Chữ
+
+- Be Vietnam Pro cho mọi chữ nội dung và điều khiển.
+- Big Shoulders Display (800, có bộ tiếng Việt) là chữ biển ga, qua `--font-sign`. Chỉ tên ga dùng nó: tên ga trên trang chính và nút ga trên thanh trên. Thấy kiểu chữ này là biết đang nói về vị trí con tàu.
+- Font đóng gói qua `@fontsource`, chạy offline trong Electron.
+
+## Icon
+
+- Icon giao diện dùng Lucide, nhập từng icon. `icons.tsx` giữ nguyên tên export, chỉ đổi phần vẽ, nên các màn hình gọi icon không phải sửa.
+- Nét 1,75 cho mọi icon. Logo, cảnh tàu, bản đồ vẫn là SVG riêng.
+
+## Khung app
+
+- Bỏ sidebar trái. Một thanh đêm duy nhất ở trên: logo, năm mục (Hành trình, Tài liệu, Nhật ký, Lịch sử, Báo cáo), rồi nút ga, chế độ sáng/tối, trạng thái đồng bộ và tài khoản.
+- Mục hiện tại có vạch hổ phách nằm trên mép dưới của thanh.
+- Tên mục hiển thị dạng ngắn; tên đầy đủ nằm ở `title`.
+- Dưới 1180px: mục chỉ còn icon, tên vẫn còn cho trình đọc màn hình. Dưới 740px: ẩn chữ "Viễn Du".
+- Dưới 600px: năm mục xuống thành thanh tab ở đáy màn hình, thanh trên hiện tên trang.
+- Nút ga, trạng thái đồng bộ và quy tắc ẩn khi hướng dẫn lần đầu hoặc khi đang chạy phiên giữ như trước.
+
+## Trang ga
+
+- Cảnh tàu đang đỗ tràn hết chiều ngang cửa sổ, nối liền ngay dưới thanh trên.
+- Biển ga treo bên dưới cảnh: "Ga 1 trên 5", tên ga cỡ 56–88px, câu chuyện ga; bên phải là đường ray năm ga, thanh tiến độ và số phút tới ga kế tiếp. Dưới 900px hai phần xếp chồng.
+- Tên ga vẫn là chữ lớn nhất trên trang; tên dài như "Thành phố Bình minh" xuống dòng gọn ở 375px, không tràn ngang.
+
+## Các đợt sau
+
+Màn tập trung và vé; không gian học, bài tập, quiz, kết thúc; thư viện, nhật ký, lịch sử, báo cáo, tài khoản, quản trị.
