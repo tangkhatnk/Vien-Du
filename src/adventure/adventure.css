@@ -1912,3 +1912,16 @@ body {
     animation: none;
   }
 }
+
+/* Content blocks below the fold rise into place once as they scroll into view.
+   Only set by useScrollReveal, which skips focus and reduced motion. */
+.adventure [data-reveal] {
+  transition:
+    opacity 480ms cubic-bezier(0.2, 0.8, 0.2, 1) var(--reveal-delay, 0ms),
+    translate 480ms cubic-bezier(0.2, 0.8, 0.2, 1) var(--reveal-delay, 0ms);
+}
+
+.adventure [data-reveal="pending"] {
+  opacity: 0;
+  translate: 0 24px;
+}
