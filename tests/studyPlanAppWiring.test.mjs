@@ -821,8 +821,7 @@ test("goal-first workspace shares one desktop editing surface and quiet focus ce
   assert.match(departureCss, /\.boarding-preparation\s*>\s*\.panel\s*\{[^}]*background:\s*transparent/u);
   assert.match(departureCss, /@media \(max-width:\s*1100px\)\s*\{\s*\.boarding-preparation\s*\{\s*grid-template-columns:\s*minmax\(0,\s*1fr\)/u);
   assert.match(departureCss, /\.boarding-preparation > \.departure-settings\s*\{[^}]*background:\s*var\(--surface-raised\)/u);
-  assert.match(shellCss, /\.adventure--quiet-focus\s+\.sidebar\s*,\s*\.adventure--quiet-focus\s+\.topbar\s*\{\s*display:\s*none/u);
-  assert.match(shellCss, /\.adventure--quiet-focus\s+\.main-area\s*\{[^}]*margin-left:\s*0/u);
+  assert.match(shellCss, /\.adventure--quiet-focus\s+\.topbar\s*\{\s*display:\s*none/u);
   assert.match(adventureCss, /\.adventure\.adventure--quiet-focus main\.view-entrance\s*\{[^}]*display:\s*grid;[^}]*align-content:\s*center/u);
   assert.match(adventureCss, /\.adventure--quiet-focus\s+\.page-footer\s*\{\s*display:\s*none/u);
   assert.match(adventureCss, /\.adventure--quiet-focus \.quiet-focus-canvas\s*\{[^}]*min-height:\s*calc\(100dvh - 24px\)/u);
@@ -832,7 +831,7 @@ test("goal-first workspace shares one desktop editing surface and quiet focus ce
   assert.match(quietFocusCard, /border:\s*0/u);
   assert.match(adventureCss, /\.adventure--quiet-focus,\s*\.adventure--quiet-focus \.main-area\s*\{[^}]*background:\s*var\(--quiet-bg\)/u);
   assert.match(themeCss, /:root\[data-theme="dark"\]\s*\{[^}]*--quiet-bg:\s*#0b1424/u);
-  assert.match(fullscreenCss, /\.adventure:fullscreen \.sidebar,[\s\S]*?\.adventure:fullscreen \.topbar\s*\{\s*display:\s*none/u);
+  assert.match(fullscreenCss, /\.adventure:fullscreen \.topbar\s*\{\s*display:\s*none/u);
 });
 
 test("mandatory onboarding disables unavailable navigation while the guide remains skippable", async () => {
@@ -845,7 +844,7 @@ test("mandatory onboarding disables unavailable navigation while the guide remai
   assert.notEqual(navStart, -1);
   assert.match(nav, /if \(firstUseNeedsWorkspace && n\.id !== "station"\) return null/u);
   assert.match(nav, /disabled=\{firstUseNeedsWorkspace\}/u);
-  assert.match(app, /<AdventureSidebar[^>]*firstUseNeedsWorkspace=\{firstUseNeedsWorkspace\}/u);
+  assert.match(app, /<AdventureTopbar[^>]*firstUseNeedsWorkspace=\{firstUseNeedsWorkspace\}/u);
   assert.match(frame, /disabled=\{firstUseNeedsWorkspace\}[\s\S]*?go\("account"\)/u);
   assert.match(frame, /firstUseNeedsWorkspace\s*\?\s*"Hướng dẫn có thể bỏ qua"\s*:\s*online/u);
   assert.doesNotMatch(app, /Hoàn tất hướng dẫn để bắt đầu/u);
