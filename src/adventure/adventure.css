@@ -1607,23 +1607,30 @@
 .station-stop.unlocked .station-number {
   box-shadow: 0 3px 0 color-mix(in srgb, var(--shadow) 13%, transparent);
 }
+/* Dialogs settle into place while the page dims behind them; no bounce, they are heavy. */
 .modal {
-  animation: ticket-pop 0.3s cubic-bezier(0.16, 1.3, 0.4, 1) both;
+  animation: modal-arrive var(--motion-slow) var(--ease-out) both;
 }
 .modal-backdrop {
   backdrop-filter: blur(5px);
+  animation: backdrop-dim var(--motion-standard) var(--ease-out) both;
 }
 .adventure .progress {
   transition: width var(--motion-slow) var(--ease-in-out);
 }
-@keyframes ticket-pop {
+@keyframes modal-arrive {
   from {
     opacity: 0;
-    transform: scale(0.92) translateY(12px);
+    transform: scale(0.97) translateY(12px);
   }
   to {
     opacity: 1;
     transform: scale(1) translateY(0);
+  }
+}
+@keyframes backdrop-dim {
+  from {
+    opacity: 0;
   }
 }
 @media (max-width: 740px) {
