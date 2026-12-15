@@ -4,8 +4,8 @@ import type { ExplorationProgress } from "./exploration";
 import "./journeyHero.css";
 
 /**
- * The home page opening: where the learner's train stands and how far the next stop is.
- * Unreached stations stay unnamed, as on the map.
+ * The home page opening: the parked train across the full window, then the
+ * station sign. Unreached stations stay unnamed, as on the map.
  */
 export function JourneyHero({ progress, scene }: {
   progress: ExplorationProgress;
@@ -21,30 +21,34 @@ export function JourneyHero({ progress, scene }: {
 
   return <section className="journey-hero night-surface" aria-labelledby="journey-hero-station">
     <div className="journey-hero__scene">{scene}</div>
-    <div className="journey-hero__body">
-      <p className="journey-hero__where">Ga {station + 1} trên {stations.length}</p>
-      <h2 id="journey-hero-station">{stations[station]}</h2>
-      <p className="journey-hero__story">{stationStories[station]}</p>
-      <ol className="journey-hero__line" aria-hidden="true">
-        {stations.map((name, index) => <li key={name}
-          className={index < station ? "is-passed" : index === station ? "is-current" : undefined} />)}
-      </ol>
-      <div
-        className="journey-hero__meter"
-        role="progressbar"
-        aria-label={atTerminal ? "Tiến độ ở ga cuối" : "Tiến độ tới ga kế tiếp"}
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={percent}
-        aria-valuetext={atTerminal ? `Đã tới ga cuối, ${studiedMinutes} phút học thêm` : `${shownMinutes} trên ${stopMinutes} phút`}
-      >
-        <span style={{ width: `${percent}%` }} />
+    <div className="journey-hero__sign">
+      <div className="journey-hero__name">
+        <p className="journey-hero__where">Ga {station + 1} trên {stations.length}</p>
+        <h2 id="journey-hero-station">{stations[station]}</h2>
+        <p className="journey-hero__story">{stationStories[station]}</p>
       </div>
-      <p className="journey-hero__next">
-        {atTerminal
-          ? <>Bạn đã tới ga cuối. <strong>{studiedMinutes} phút</strong> học thêm vẫn được giữ.</>
-          : <><strong>{shownMinutes}/{stopMinutes} phút</strong> tới ga kế tiếp</>}
-      </p>
+      <div className="journey-hero__progress">
+        <ol className="journey-hero__line" aria-hidden="true">
+          {stations.map((name, index) => <li key={name}
+            className={index < station ? "is-passed" : index === station ? "is-current" : undefined} />)}
+        </ol>
+        <div
+          className="journey-hero__meter"
+          role="progressbar"
+          aria-label={atTerminal ? "Tiến độ ở ga cuối" : "Tiến độ tới ga kế tiếp"}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={percent}
+          aria-valuetext={atTerminal ? `Đã tới ga cuối, ${studiedMinutes} phút học thêm` : `${shownMinutes} trên ${stopMinutes} phút`}
+        >
+          <span style={{ width: `${percent}%` }} />
+        </div>
+        <p className="journey-hero__next">
+          {atTerminal
+            ? <>Bạn đã tới ga cuối. <strong>{studiedMinutes} phút</strong> học thêm vẫn được giữ.</>
+            : <><strong>{shownMinutes}/{stopMinutes} phút</strong> tới ga kế tiếp</>}
+        </p>
+      </div>
     </div>
   </section>;
 }
