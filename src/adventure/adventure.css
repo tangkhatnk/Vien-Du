@@ -250,9 +250,11 @@
     color 0.15s,
     transform 0.1s;
 }
-.adventure button:hover:not(:disabled) {
-  background: var(--surface-inset);
-  border-color: var(--line-strong);
+@media (hover: hover) and (pointer: fine) {
+  .adventure button:hover:not(:disabled) {
+    background: var(--surface-inset);
+    border-color: var(--line-strong);
+  }
 }
 .adventure button:active:not(:disabled) {
   transform: translateY(1px);
@@ -528,9 +530,11 @@
   justify-content: center;
   gap: 12px;
 }
-.adventure .primary:hover:not(:disabled) {
-  background: var(--accent-strong);
-  border-color: var(--accent-strong);
+@media (hover: hover) and (pointer: fine) {
+  .adventure .primary:hover:not(:disabled) {
+    background: var(--accent-strong);
+    border-color: var(--accent-strong);
+  }
 }
 .adventure .primary:focus-visible {
   outline: 2px solid var(--focus);
@@ -1579,15 +1583,17 @@
 .member,
 .station-stop {
   transition:
-    transform 0.3s cubic-bezier(0.22, 1.4, 0.4, 1),
-    box-shadow 0.3s;
+    transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.2s;
 }
-.adventure .feature:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 10px 22px color-mix(in srgb, var(--shadow) 3%, transparent);
+@media (hover: hover) and (pointer: fine) {
+  .adventure .feature:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 22px color-mix(in srgb, var(--shadow) 3%, transparent);
+  }
 }
 .swatches button {
-  transition: transform 0.3s cubic-bezier(0.2, 1.8, 0.5, 1) !important;
+  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1) !important;
 }
 .swatches button[aria-pressed="true"] {
   transform: scale(1.15);
