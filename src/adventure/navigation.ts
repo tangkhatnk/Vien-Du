@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from "react";
+import { addTransitionType, startTransition, useEffect, useState } from "react";
 
 export function isStudyWorkspaceView(view: string): boolean {
   return view === "station" || view === "ticket";
@@ -29,21 +29,36 @@ export function replaceBrowserView(next: string): void {
   window.dispatchEvent(new PopStateEvent("popstate"));
 }
 
-function subscribe(onChange: () => void) {
-  window.addEventListener("popstate", onChange);
-  return () => window.removeEventListener("popstate", onChange);
+function readView(): string {
+  return new URLSearchParams(window.location.search).get("view") ?? "station";
 }
 
 // Only URL state changes; the workspace stays mounted so active trips and
 // unsaved ticket fields survive navigation, including browser Back/Forward.
-export function useBrowserView(): [string, (view: string) => void] {
-  const search = useSyncExternalStore(subscribe, () => window.location.search);
-  const view = new URLSearchParams(search).get("view") ?? "station";
-  return [view, (next) => {
+// The view lives in React state rather than useSyncExternalStore because
+// external-store updates always render synchronously and could never start
+// a view transition.
+export function useBrowserView(): [string, (view: string, options?: { animate?: boolean }) => void] {
+  const [view, setView] = useState(readView);
+  useEffect(() => {
+    const sync = () => setView(readView());
+    window.addEventListener("popstate", sync);
+    sync(); // Catch a URL change between the first render and this listener.
+    return () => window.removeEventListener("popstate", sync);
+  }, []);
+  return [view, (next, { animate = false } = {}) => {
     const url = new URL(window.location.href);
     url.searchParams.set("view", next);
     if (url.href === window.location.href) return;
     window.history.pushState(null, "", url);
-    window.dispatchEvent(new PopStateEvent("popstate"));
+    if (!animate) {
+      window.dispatchEvent(new PopStateEvent("popstate"));
+      return;
+    }
+    // The popstate listener runs inside this scope, so its update joins the transition.
+    startTransition(() => {
+      addTransitionType("nav");
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    });
   }];
 }

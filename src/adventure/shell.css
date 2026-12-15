@@ -95,8 +95,7 @@
 }
 
 /* The lit signal sits on the bar's bottom edge, under the current section. */
-.adventure button.nav.active::after {
-  content: "";
+.adventure button.nav .nav__signal {
   position: absolute;
   inset: auto var(--space-3) -12px;
   height: 3px;
@@ -234,7 +233,7 @@
     padding: 0;
   }
 
-  .adventure button.nav.active::after {
+  .adventure button.nav .nav__signal {
     inset-inline: 10px;
   }
 
@@ -302,7 +301,7 @@
     line-height: 14px;
   }
 
-  .adventure button.nav.active::after {
+  .adventure button.nav .nav__signal {
     inset: -4px 30% auto;
     border-radius: 0 0 3px 3px;
   }
@@ -331,5 +330,86 @@
     --page-pad-top: var(--space-5);
     --page-pad-x: 16px;
     padding-bottom: calc(96px + env(safe-area-inset-bottom));
+  }
+}
+
+/* View transitions. Sections in the top bar are siblings, so the page cross-fades
+   and rises a little instead of sliding sideways. The bar stays put and only its
+   signal moves. */
+:root {
+  --vt-exit: 140ms;
+  --vt-enter: 360ms;
+  --vt-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.topbar {
+  view-transition-name: topbar;
+}
+
+::view-transition {
+  pointer-events: none;
+}
+
+/* Keep the root live: only the page and the signal animate. */
+::view-transition-old(root) {
+  display: none;
+}
+
+::view-transition-new(root) {
+  animation: none;
+}
+
+::view-transition-group(topbar) {
+  z-index: 100;
+  animation: none;
+}
+
+::view-transition-old(topbar),
+::view-transition-new(topbar) {
+  animation: none;
+}
+
+::view-transition-old(.page-exit) {
+  animation: var(--vt-exit) ease-in both vt-fade reverse;
+}
+
+::view-transition-new(.page-enter) {
+  animation: var(--vt-enter) var(--vt-ease) var(--vt-exit) both vt-arrive;
+}
+
+::view-transition-group(.nav-signal) {
+  z-index: 101;
+  animation-duration: 260ms;
+  animation-timing-function: var(--vt-ease);
+}
+
+::view-transition-old(.nav-signal),
+::view-transition-new(.nav-signal) {
+  animation: none;
+  height: 100%;
+}
+
+@keyframes vt-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes vt-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
   }
 }

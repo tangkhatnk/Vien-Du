@@ -37,6 +37,16 @@ Ngày: 2026-12-16. Liên quan: #123.
 - Biển ga treo bên dưới cảnh: "Ga 1 trên 5", tên ga cỡ 56–88px, câu chuyện ga; bên phải là đường ray năm ga, thanh tiến độ và số phút tới ga kế tiếp. Dưới 900px hai phần xếp chồng.
 - Tên ga vẫn là chữ lớn nhất trên trang; tên dài như "Thành phố Bình minh" xuống dòng gọn ở 375px, không tràn ngang.
 
+## Chuyển cảnh
+
+Dùng View Transitions của React 19.3 (`<ViewTransition>`). Trình duyệt không hỗ trợ hoặc đang ẩn tab thì bỏ qua chuyển cảnh, trang vẫn đổi bình thường.
+
+- Đổi mục trên thanh trên: trang cũ mờ đi trong 140ms, trang mới hiện lên và nhích lên 14px trong 360ms. Các mục ngang hàng nhau nên không trượt sang hai bên.
+- Vạch hổ phách là một phần tử có tên chung, trượt từ mục cũ sang mục mới. Thanh trên đứng yên.
+- Nhật ký: "Trang sau" đưa trang mới vào từ bên phải, "Trang trước" từ bên trái.
+- Vào hoặc rời màn tập trung không có chuyển cảnh, vì tính giờ xao nhãng và yêu cầu toàn màn hình cần view đổi ngay. Nút Back/Forward của trình duyệt cũng đổi trang ngay.
+- Khi người dùng bật giảm chuyển động, mọi chuyển cảnh có thời lượng 0.
+
 ## Các đợt sau
 
 Màn tập trung và vé; không gian học, bài tập, quiz, kết thúc; thư viện, nhật ký, lịch sử, báo cáo, tài khoản, quản trị.

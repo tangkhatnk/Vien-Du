@@ -322,3 +322,28 @@
     transition: none;
   }
 }
+
+/* A page turn slides the way the reader moved: Next brings the page in from the right. */
+::view-transition-old(.page-next),
+::view-transition-old(.page-previous) {
+  animation:
+    var(--vt-exit) ease-in both vt-fade reverse,
+    320ms var(--vt-ease) both journal-slide reverse;
+}
+
+::view-transition-new(.page-next),
+::view-transition-new(.page-previous) {
+  animation:
+    220ms ease-out var(--vt-exit) both vt-fade,
+    320ms var(--vt-ease) both journal-slide;
+}
+
+::view-transition-old(.page-next) { --journal-offset: -48px; }
+::view-transition-new(.page-next) { --journal-offset: 48px; }
+::view-transition-old(.page-previous) { --journal-offset: 48px; }
+::view-transition-new(.page-previous) { --journal-offset: -48px; }
+
+@keyframes journal-slide {
+  from { translate: var(--journal-offset); }
+  to { translate: 0; }
+}

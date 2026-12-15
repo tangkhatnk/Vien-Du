@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, ViewTransition } from "react";
 import { canonicalStudyView, isStudyWorkspaceView, replaceBrowserView, useBrowserView } from "./navigation";
 import { useAuthStore } from "@/store/authStore";
 import { getAuthGeneration, post, request } from "@/services/api";
@@ -257,6 +257,14 @@ function AdventureWorkspace() {
     firstUseNeedsWorkspace,
   });
   const viewRef = useRef(view);
+  // Scroll in the commit, not on click, so the outgoing page fades from where
+  // the reader left it instead of jumping to the top first.
+  const scrollTopOnViewChange = useRef(false);
+  useLayoutEffect(() => {
+    if (!scrollTopOnViewChange.current) return;
+    scrollTopOnViewChange.current = false;
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }, [view]);
   viewRef.current = view;
   const current = useRef(saved),
     ownerRef = useRef(owner);
@@ -1777,8 +1785,15 @@ function AdventureWorkspace() {
       setBreakCount(draft.breakCount);
       setBreakMinutes(draft.breakMinutes);
     }
-    setView(next);
-    window.scrollTo({ top: 0, behavior: "auto" });
+    // Entering or leaving the focus view stays synchronous: distraction tracking
+    // and the fullscreen request depend on the view switching at once.
+    const nextView = canonicalStudyView(next, {
+      active: Boolean(current.current.active),
+      firstUseNeedsWorkspace,
+    });
+    if (nextView === view) window.scrollTo({ top: 0, behavior: "auto" });
+    else scrollTopOnViewChange.current = true;
+    setView(next, { animate: view !== "focus" && nextView !== "focus" });
   };
   function selectSoloMode() {
     setMode("solo");
@@ -3765,7 +3780,8 @@ function AdventureWorkspace() {
           needsLogin={needsLogin}
           go={go}
         />
-        <main key={view} className="view-entrance">
+        <ViewTransition key={view} enter="page-enter" exit="page-exit" default="none">
+        <main className="view-entrance">
           {error && (
             <div className="message error" role="alert">
               {error}
@@ -4558,6 +4574,7 @@ function AdventureWorkspace() {
             <span>Không so sánh. Không mất thành quả. Cứ tiếp tục.</span>
           </footer>
         </main>
+        </ViewTransition>
       </div>
       {active && view !== "focus" && (
         <button className="active-trip" onClick={() => go("focus")}>
