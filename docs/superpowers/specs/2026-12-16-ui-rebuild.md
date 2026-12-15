@@ -61,6 +61,22 @@ Dùng View Transitions của React 19.3 (`<ViewTransition>`). Trình duyệt kh�
 - Khối đang chờ hiện sẽ hiện ngay, không chuyển động, khi focus bàn phím nhảy vào bên trong nó.
 - Không áp dụng ở màn tập trung, khi bật giảm chuyển động, cho cảnh tàu đầu trang ga, cho nhật ký (đã có hiệu ứng lật trang), dải thông báo và hộp thoại.
 
+## Nhịp chuyển động
+
+Mọi chuyển động của giao diện dùng chung token trong `theme.css`, theo hình ảnh con tàu vào ga: đến nhanh, dừng êm không nảy, rời đi nhanh hơn lúc đến.
+
+| Token | Giá trị | Dùng cho |
+|---|---|---|
+| `--ease-out` | `cubic-bezier(0.2, 0.8, 0.2, 1)` | Xuất hiện, phản hồi, hover |
+| `--ease-in` | `cubic-bezier(0.4, 0, 1, 1)` | Biến mất, nửa trên của số lật |
+| `--ease-in-out` | `cubic-bezier(0.4, 0, 0.2, 1)` | Thanh tiến độ đổi độ dài tại chỗ |
+| `--motion-quick` | 150ms | Hover, đổi màu, nút |
+| `--motion-standard` | 240ms | Thẻ, thông báo, nền mờ của hộp thoại |
+| `--motion-slow` | 400ms | Hộp thoại, thanh tiến độ |
+
+- Hộp thoại trượt lên và dừng hẳn, không nảy, trong khi nền phía sau mờ dần.
+- Vài chỗ giữ thời lượng riêng vì có lý do: số lật đồng hồ (180ms), mây tan trên bản đồ (650ms), hiện dần khi cuộn (480ms, khớp với `scrollReveal.ts`). Cảnh tàu chạy nền giữ nhịp tuyến tính của nó.
+
 ## Các đợt sau
 
 Màn tập trung và vé; không gian học, bài tập, quiz, kết thúc; thư viện, nhật ký, lịch sử, báo cáo, tài khoản, quản trị.
