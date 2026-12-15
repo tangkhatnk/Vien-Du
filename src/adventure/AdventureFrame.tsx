@@ -1,4 +1,5 @@
 import { ChartColumn, Library, NotebookPen, RotateCcwClock, TrainTrack } from "lucide-react";
+import { ViewTransition } from "react";
 import type { User } from "@/services/contracts";
 import { TrainIcon } from "./icons";
 import { ThemeToggle } from "./theme";
@@ -82,6 +83,10 @@ export function AdventureTopbar({ view, station, firstUseNeedsWorkspace, user, o
             >
               {n.icon}
               <span>{n.mobileLabel}</span>
+              {/* One named signal, so it slides to the new section instead of jumping. */}
+              {current && <ViewTransition name="nav-signal" share="nav-signal">
+                <i className="nav__signal" aria-hidden="true" />
+              </ViewTransition>}
             </button>
           );
         })}
