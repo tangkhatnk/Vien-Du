@@ -1857,3 +1857,58 @@ body {
     animation: none;
   }
 }
+
+/* Page messages float just under the top bar, so feedback for an action stays
+   in view wherever the page is scrolled and never pushes the content down. */
+.page-status {
+  position: fixed;
+  top: calc(64px + var(--space-3));
+  left: 50%;
+  z-index: 8;
+  display: grid;
+  gap: var(--space-2);
+  width: min(520px, calc(100% - 32px));
+  translate: -50% 0;
+  pointer-events: none;
+}
+
+.page-status:empty {
+  display: none;
+}
+
+.page-status .message {
+  margin: 0;
+  box-shadow: var(--shadow-md);
+  pointer-events: auto;
+  animation: message-arrive 200ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.page-status .message:not(.error) {
+  background: var(--surface);
+}
+
+@keyframes message-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+/* The quiet focus view keeps messages in its own flow, away from the canvas edges. */
+.adventure--quiet-focus .page-status {
+  position: static;
+  width: auto;
+  translate: none;
+}
+
+@media (max-width: 600px) {
+  .page-status {
+    top: calc(56px + var(--space-2));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-status .message {
+    animation: none;
+  }
+}

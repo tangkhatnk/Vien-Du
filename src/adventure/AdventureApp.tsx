@@ -46,6 +46,7 @@ import {
 import { StudyOnboarding } from "./StudyOnboarding";
 import { JourneyHubNav } from "./JourneyHubNav";
 import { ClockIcon, CloseIcon, DetourIcon, FlagIcon, SparkIcon, TrainIcon } from "./icons";
+import { PageNotice } from "./PageNotice";
 import { StudyJournal } from "./StudyJournal.tsx";
 import { buildStudyJournalEntries, buildStudyJournalSources } from "./studyJournal.ts";
 import { canOpenStudyWorkspace, canShowStudyOnboarding, reopenStudyOnboardingFromDraft, reduceStudyOnboardingProgress, syncStudySurveyWithCurrentDraft, type StudyOnboardingProgress } from "./studyOnboardingModel.ts";
@@ -3782,6 +3783,7 @@ function AdventureWorkspace() {
         />
         <ViewTransition key={view} enter="page-enter" exit="page-exit" default="none">
         <main className="view-entrance">
+          <div className="page-status">
           {error && (
             <div className="message error" role="alert">
               {error}
@@ -3793,11 +3795,7 @@ function AdventureWorkspace() {
               </button>
             </div>
           )}
-          {notice && (
-            <div className="message" role="status">
-              {notice}
-            </div>
-          )}
+          {notice && <PageNotice key={notice} message={notice} onDismiss={() => setNotice("")} />}
           {guestNotice && guestNoticeStatus && (
             <div
               className={guestNoticeStatus.status === "suppression-failed" ? "message error" : "message"}
@@ -3806,6 +3804,7 @@ function AdventureWorkspace() {
               {guestNotice}
             </div>
           )}
+          </div>
           {needsLogin && <div className="sync-banner"><span>Hành trình đang dùng dữ liệu trên thiết bị. Đăng nhập lại để đồng bộ; bạn vẫn có thể tiếp tục học.</span><button onClick={() => go("account")}>Đăng nhập lại</button></div>}
           {saved.pending.length > 0 && (
             <div className="sync-banner">
