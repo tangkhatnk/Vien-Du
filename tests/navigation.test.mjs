@@ -47,3 +47,11 @@ test("navigation into or out of the focus view never runs as a view transition",
   // Distraction tracking and the fullscreen request need the focus view to switch at once.
   assert.match(app, /const nextView = canonicalStudyView\(next,[\s\S]*?setView\(next, \{ animate: view !== "focus" && nextView !== "focus" \}\)/u);
 });
+
+test("scroll reveal stays off in the focus view and under reduced motion", async () => {
+  const app = await readFile(new URL("../src/adventure/AdventureApp.tsx", import.meta.url), "utf8");
+  const reveal = await readFile(new URL("../src/adventure/scrollReveal.ts", import.meta.url), "utf8");
+  // Focus content must never wait on a scroll animation to become visible.
+  assert.match(app, /useScrollReveal\(mainRef, view, view !== "focus"\)/u);
+  assert.match(reveal, /if \(window\.matchMedia\("\(prefers-reduced-motion: reduce\)"\)\.matches\) return;/u);
+});
