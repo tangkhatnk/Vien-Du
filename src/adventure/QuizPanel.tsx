@@ -290,7 +290,7 @@ export function QuizPanel({
                   }}
                 />
               </label>
-              <button className="primary quiz-panel__generate" disabled={generating || grading || prefetchStatus === "pending" || !isQuizCount(Number(countInput))} onClick={() => void generate()}>
+              <button className="primary quiz-panel__generate" aria-busy={generating || prefetchStatus === "pending"} disabled={generating || grading || prefetchStatus === "pending" || !isQuizCount(Number(countInput))} onClick={() => void generate()}>
                 {generating || prefetchStatus === "pending" ? "Đang chuẩn bị câu hỏi…" : questions.length ? "Tạo lại câu hỏi bằng AI" : "Tạo câu hỏi bằng AI"}
               </button>
               {prefetchNotice && <p className="quiz-prefetch-status" role={prefetchNotice.role}>{prefetchNotice.message}</p>}

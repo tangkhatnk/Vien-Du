@@ -390,7 +390,7 @@ export function StudyPlanWorkspace({
       </label>}
       {planActionReason && <p className="study-plan-workspace__reason">{planActionReason}</p>}
       {planStatus === "pending" && onCancelPlan && <button className="study-plan-workspace__cancel" type="button" onClick={onCancelPlan}>Hủy yêu cầu</button>}
-      {onGeneratePlan && <button className="study-plan-workspace__generate" type="button"
+      {onGeneratePlan && <button className="study-plan-workspace__generate" type="button" aria-busy={planStatus === "pending"}
         disabled={planStatus === "pending" || goal.trim().length < 3 || !durationValid || Boolean(planActionReason) || stepDraftDirty}
         onClick={() => {
           if (stepDraftDirty) {

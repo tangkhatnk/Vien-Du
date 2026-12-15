@@ -1822,3 +1822,38 @@ body {
     padding: 12px 4px;
   }
 }
+
+/* A long AI request reads as working, not unavailable: full colour, a progress
+   cursor and a small turning ring before the existing "Đang…" label. */
+.adventure button[aria-busy="true"],
+.adventure button[aria-busy="true"]:disabled {
+  cursor: progress;
+  opacity: 1;
+}
+
+.adventure button[aria-busy="true"]::before {
+  content: "";
+  display: inline-block;
+  width: 0.9em;
+  height: 0.9em;
+  margin-inline-end: 0.5em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  vertical-align: -0.12em;
+  animation: busy-turn 0.8s linear infinite;
+}
+
+.adventure .primary[aria-busy="true"]::before {
+  margin-inline-end: 0;
+}
+
+@keyframes busy-turn {
+  to { transform: rotate(1turn); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .adventure button[aria-busy="true"]::before {
+    animation: none;
+  }
+}

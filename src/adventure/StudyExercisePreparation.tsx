@@ -664,7 +664,7 @@ export function StudyExercisePreparation({
     </label>
 
     <div className="study-exercises__actions">
-      <button type="button" className="study-exercises__primary" disabled={!canSubmit} onClick={() => void prepare()}>
+      <button type="button" className="study-exercises__primary" aria-busy={pending} disabled={!canSubmit} onClick={() => void prepare()}>
         {pending ? "Đang tạo bài tập…" : "Tạo bộ bài tập"}
       </button>
       {pending && <button type="button" className="study-exercises__secondary" disabled={invalidating} onClick={() => void cancelPendingRequest()}>

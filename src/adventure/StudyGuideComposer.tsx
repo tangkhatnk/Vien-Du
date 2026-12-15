@@ -36,7 +36,7 @@ export function StudyGuideComposer({ disabled, canGenerate, unavailableReason, r
       onChange={event => setPrompt(event.target.value)} aria-describedby="study-guide-prompt-help"
       placeholder="Ví dụ: Liệt kê từ vựng tiếng Anh về các môn thể thao, kèm nghĩa tiếng Việt." />
     <p id="study-guide-prompt-help" className="material-hint">Bạn có thể yêu cầu danh sách ngắn, phần giải thích, ví dụ hoặc cách trình bày cụ thể. Bản nháp chỉ trở thành tài liệu học sau khi bạn kiểm tra và xác nhận.</p>
-    <button className="study-guide__generate" disabled={disabled || !canGenerate || prompt.trim().length < 10}
+    <button className="study-guide__generate" aria-busy={disabled} disabled={disabled || !canGenerate || prompt.trim().length < 10}
       onClick={() => { void onGenerate(prompt.trim()); }}>
       {disabled ? "Đang xử lý…" : draft ? "Soạn lại bản ôn tập" : "Tạo bản ôn tập bằng AI"}
     </button>
