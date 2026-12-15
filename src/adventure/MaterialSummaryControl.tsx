@@ -24,7 +24,7 @@ export function MaterialSummaryControl({
 
   return <div className="material-summary-control">
     <p className="material-hint">Khi tạo tóm tắt, nội dung đã kiểm tra của nguồn này sẽ được gửi đến Gemini.</p>
-    <button type="button" disabled={pending || !canGenerate} onClick={onGenerate}>
+    <button type="button" aria-busy={pending} disabled={pending || !canGenerate} onClick={onGenerate}>
       {pending ? "Đang tạo tóm tắt…" : "Tóm tắt tài liệu"}
     </button>
     {pending && onCancel && <button type="button" onClick={onCancel}>Hủy tạo tóm tắt</button>}

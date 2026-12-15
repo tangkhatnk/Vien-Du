@@ -250,9 +250,11 @@
     color 0.15s,
     transform 0.1s;
 }
-.adventure button:hover:not(:disabled) {
-  background: var(--surface-inset);
-  border-color: var(--line-strong);
+@media (hover: hover) and (pointer: fine) {
+  .adventure button:hover:not(:disabled) {
+    background: var(--surface-inset);
+    border-color: var(--line-strong);
+  }
 }
 .adventure button:active:not(:disabled) {
   transform: translateY(1px);
@@ -528,9 +530,11 @@
   justify-content: center;
   gap: 12px;
 }
-.adventure .primary:hover:not(:disabled) {
-  background: var(--accent-strong);
-  border-color: var(--accent-strong);
+@media (hover: hover) and (pointer: fine) {
+  .adventure .primary:hover:not(:disabled) {
+    background: var(--accent-strong);
+    border-color: var(--accent-strong);
+  }
 }
 .adventure .primary:focus-visible {
   outline: 2px solid var(--focus);
@@ -1579,15 +1583,17 @@
 .member,
 .station-stop {
   transition:
-    transform 0.3s cubic-bezier(0.22, 1.4, 0.4, 1),
-    box-shadow 0.3s;
+    transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.2s;
 }
-.adventure .feature:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 10px 22px color-mix(in srgb, var(--shadow) 3%, transparent);
+@media (hover: hover) and (pointer: fine) {
+  .adventure .feature:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 22px color-mix(in srgb, var(--shadow) 3%, transparent);
+  }
 }
 .swatches button {
-  transition: transform 0.3s cubic-bezier(0.2, 1.8, 0.5, 1) !important;
+  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1) !important;
 }
 .swatches button[aria-pressed="true"] {
   transform: scale(1.15);
@@ -1814,5 +1820,95 @@ body {
   .adventure--quiet-focus .quiet-focus-canvas {
     min-height: calc(100dvh - 24px);
     padding: 12px 4px;
+  }
+}
+
+/* A long AI request reads as working, not unavailable: full colour, a progress
+   cursor and a small turning ring before the existing "Đang…" label. */
+.adventure button[aria-busy="true"],
+.adventure button[aria-busy="true"]:disabled {
+  cursor: progress;
+  opacity: 1;
+}
+
+.adventure button[aria-busy="true"]::before {
+  content: "";
+  display: inline-block;
+  width: 0.9em;
+  height: 0.9em;
+  margin-inline-end: 0.5em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  vertical-align: -0.12em;
+  animation: busy-turn 0.8s linear infinite;
+}
+
+.adventure .primary[aria-busy="true"]::before {
+  margin-inline-end: 0;
+}
+
+@keyframes busy-turn {
+  to { transform: rotate(1turn); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .adventure button[aria-busy="true"]::before {
+    animation: none;
+  }
+}
+
+/* Page messages float just under the top bar, so feedback for an action stays
+   in view wherever the page is scrolled and never pushes the content down. */
+.page-status {
+  position: fixed;
+  top: calc(64px + var(--space-3));
+  left: 50%;
+  z-index: 8;
+  display: grid;
+  gap: var(--space-2);
+  width: min(520px, calc(100% - 32px));
+  translate: -50% 0;
+  pointer-events: none;
+}
+
+.page-status:empty {
+  display: none;
+}
+
+.page-status .message {
+  margin: 0;
+  box-shadow: var(--shadow-md);
+  pointer-events: auto;
+  animation: message-arrive 200ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.page-status .message:not(.error) {
+  background: var(--surface);
+}
+
+@keyframes message-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+/* The quiet focus view keeps messages in its own flow, away from the canvas edges. */
+.adventure--quiet-focus .page-status {
+  position: static;
+  width: auto;
+  translate: none;
+}
+
+@media (max-width: 600px) {
+  .page-status {
+    top: calc(56px + var(--space-2));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-status .message {
+    animation: none;
   }
 }

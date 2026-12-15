@@ -47,6 +47,13 @@ Dùng View Transitions của React 19.3 (`<ViewTransition>`). Trình duyệt kh�
 - Vào hoặc rời màn tập trung không có chuyển cảnh, vì tính giờ xao nhãng và yêu cầu toàn màn hình cần view đổi ngay. Nút Back/Forward của trình duyệt cũng đổi trang ngay.
 - Khi người dùng bật giảm chuyển động, mọi chuyển cảnh có thời lượng 0.
 
+## Tương tác nhỏ
+
+- Thông báo và lỗi của trang nằm trong một dải cố định ngay dưới thanh trên. Chúng luôn ở trong tầm mắt dù trang đang cuộn tới đâu, và không đẩy nội dung xuống. Ở màn tập trung, chúng vẫn nằm trong luồng trang.
+- Thông báo thường có nút đóng và tự tắt sau 5–15 giây tuỳ độ dài; rê chuột hoặc focus vào thì tạm dừng. Lỗi ở lại tới khi người dùng đóng.
+- Năm nút gọi AI lâu (tạo câu hỏi, chia mục tiêu, tạo bài tập, soạn bản ôn tập, tóm tắt tài liệu) có `aria-busy` trong lúc chờ. Khi đó nút giữ đủ màu, con trỏ là `progress`, và có một vòng xoay nhỏ trước nhãn "Đang…". Khi bật giảm chuyển động, vòng đứng yên. Các lần lưu ngắn không có vòng, để khỏi nhấp nháy.
+- Kiểu hover của nút, nút chính, mục trên thanh trên và thẻ tính năng chỉ áp cho chuột (`hover: hover` và `pointer: fine`), nên chạm trên điện thoại không để lại trạng thái hover. Thẻ và ô màu toa không còn nảy quá đà.
+
 ## Các đợt sau
 
 Màn tập trung và vé; không gian học, bài tập, quiz, kết thúc; thư viện, nhật ký, lịch sử, báo cáo, tài khoản, quản trị.

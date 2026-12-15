@@ -85,9 +85,11 @@
   font-size: 18px;
 }
 
-.adventure button.nav:hover:not(:disabled) {
-  background: var(--rail-surface);
-  color: var(--rail-text);
+@media (hover: hover) and (pointer: fine) {
+  .adventure button.nav:hover:not(:disabled) {
+    background: var(--rail-surface);
+    color: var(--rail-text);
+  }
 }
 
 .adventure button.nav.active {
