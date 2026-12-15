@@ -186,7 +186,7 @@ import {
 } from "../../backend/src/adventure/domain";
 import { clock, date, stations } from "./adventureFormat";
 import { Empty, Heading, Stat } from "./AdventurePageParts";
-import { AdventureSidebar, AdventureTopbar } from "./AdventureFrame";
+import { AdventureTopbar } from "./AdventureFrame";
 import { FocusSessionView } from "./FocusSessionView";
 import { CarriageView } from "./CarriageView";
 import { JourneyMapView } from "./JourneyMapView";
@@ -3754,7 +3754,6 @@ function AdventureWorkspace() {
       className={`adventure${firstUseNeedsWorkspace ? " adventure--onboarding" : ""}${view === "focus" && active ? " adventure--quiet-focus" : ""}`}
       ref={studyFullscreen.ref}
     >
-      <AdventureSidebar view={view} firstUseNeedsWorkspace={firstUseNeedsWorkspace} user={user} go={go} />
       <div className="main-area">
         <AdventureTopbar
           view={view}
