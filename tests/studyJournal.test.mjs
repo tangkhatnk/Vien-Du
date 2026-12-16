@@ -195,7 +195,7 @@ test("journal renders a two-page desktop spread and a one-page mobile sequence",
   ]);
   const markup = renderJournal(entries);
   const pageSummaries = (view) => [...markup.matchAll(new RegExp(`<article[^>]*data-journal-view="${view}"[^>]*>([\\s\\S]*?)<\\/article>`, "gu"))]
-    .map((match) => match[1].match(/<h3[^>]*>(.*?)<\/h3>/u)?.[1]);
+    .map((match) => match[1].match(/<h2[^>]*>(.*?)<\/h2>/u)?.[1]);
   const spreadSummaries = pageSummaries("spread");
   const singleSummaries = pageSummaries("single");
 

@@ -338,8 +338,10 @@
   color: var(--text-muted);
 }
 
-.experiment-results .experiment-run-card h3 {
+.experiment-results .experiment-run-card h2 {
   font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: 0;
   line-height: 1.5;
   overflow-wrap: anywhere;
 }

@@ -117,9 +117,13 @@
   gap: 0.35rem;
 }
 
-.revision-materials-library__name {
+.adventure .revision-materials-library__name {
   max-width: 100%;
   margin: 0;
+  font-size: var(--text-md);
+  font-weight: 600;
+  line-height: 1.45;
+  letter-spacing: 0;
   color: var(--text);
   overflow-wrap: anywhere;
   word-break: normal;
@@ -179,8 +183,12 @@
   text-align: center;
 }
 
-.revision-materials-library__empty h3 {
+.adventure .revision-materials-library__empty h2 {
   margin: 0;
+  font-size: var(--text-md);
+  font-weight: 600;
+  line-height: 1.45;
+  letter-spacing: 0;
   color: var(--text);
 }
 

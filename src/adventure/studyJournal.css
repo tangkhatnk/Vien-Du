@@ -11,6 +11,8 @@
   --journal-stitch: var(--rail-text);
   --journal-shade: color-mix(in srgb, var(--shadow) var(--journal-shade-strength), transparent);
   display: grid;
+  /* minmax(0, …) lets the column shrink below its content, so the notebook fits a phone. */
+  grid-template-columns: minmax(0, 1fr);
   width: min(100%, 1120px);
   gap: var(--space-5);
   margin: 0 auto;
@@ -395,8 +397,12 @@
   text-align: center;
 }
 
-.study-journal-empty h3 {
+.adventure .study-journal-empty h2 {
   color: var(--text);
+  font-size: var(--text-md);
+  font-weight: 600;
+  line-height: 1.45;
+  letter-spacing: 0;
 }
 
 .study-journal-empty p {
@@ -431,6 +437,16 @@
 
   .study-journal-navigation button {
     padding-inline: 12px;
+  }
+
+  /* Two buttons and the page count don't fit one phone row; the count goes above them. */
+  .study-journal-navigation--single {
+    flex-wrap: wrap;
+  }
+
+  .study-journal-navigation--single span {
+    order: -1;
+    flex-basis: 100%;
   }
 
   /* One sheet bound on its left edge; the cover shows wider there as the spine. */

@@ -56,7 +56,7 @@ export function RevisionMaterialsLibrary({
 
     {entries.length === 0
       ? <div className="revision-materials-library__empty" role="status">
-        <h3>Chưa có tài liệu ôn tập</h3>
+        <h2>Chưa có tài liệu ôn tập</h2>
         <p>Ghi chú, tài liệu tải lên và bản AI soạn sẽ hiện ở đây.</p>
       </div>
       : <ul className="revision-materials-library__list" aria-label="Tài liệu ôn tập">
@@ -65,7 +65,7 @@ export function RevisionMaterialsLibrary({
           return <li key={entry.id} className="revision-materials-library__list-item">
             <article className="revision-materials-library__entry">
               <div className="revision-materials-library__details">
-                <h3 className="revision-materials-library__name">{entry.name}</h3>
+                <h2 className="revision-materials-library__name">{entry.name}</h2>
                 <p className="revision-materials-library__source">{entry.sourceLabel}</p>
                 <p
                   className={`revision-materials-library__review-state revision-materials-library__review-state--${entry.reviewState}`}

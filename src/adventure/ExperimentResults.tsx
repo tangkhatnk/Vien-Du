@@ -257,7 +257,7 @@ export function ExperimentRunListView({
             <small>{compactDateTime(run.startedAt, { hour: "2-digit", minute: "2-digit" })}</small>
           </time>
         </header>
-        <h3>{topicLabel(run.topic)}</h3>
+        <h2>{topicLabel(run.topic)}</h2>
         <CorrectionBadge run={run} />
         <div className="experiment-run-card__metrics">
           <div><span className="experiment-run-card__metric-label">Thời gian học</span><JourneyTime run={run} /></div>
