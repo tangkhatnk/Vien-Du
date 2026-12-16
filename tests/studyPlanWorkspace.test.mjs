@@ -553,9 +553,11 @@ test("AdventureApp wires the planner response fence and cancel action to its con
 
 test("the focused tutorial uses the same owner-local goal, duration, and retrieval values", async () => {
   const app = (await readFile(resolve(projectRoot, "src/adventure/AdventureApp.tsx"), "utf8")).replace(/\r\n?/gu, "\n");
-  const settingsStart = app.indexOf('<section className="panel form departure-settings">');
+  const settingsStart = app.indexOf('<section className="panel form departure-settings"');
   const settingsEnd = app.indexOf("</section>", settingsStart);
   const settings = app.slice(settingsStart, settingsEnd);
+  const quizStart = app.indexOf('<section className="panel form departure-quiz"');
+  const quiz = app.slice(quizStart, app.indexOf("</section>", quizStart));
   const guideStart = app.indexOf("canShowStudyOnboarding(loaded, saved.active, saved.studyPlanStorage?.onboarding) ? (");
   const workspaceStart = app.indexOf("<StudyPlanWorkspace", guideStart);
   const guide = app.slice(guideStart, workspaceStart);
@@ -570,7 +572,8 @@ test("the focused tutorial uses the same owner-local goal, duration, and retriev
   assert.notEqual(settingsStart, -1);
   assert.notEqual(settingsEnd, -1);
   assert.match(settings, /<StudyWorkspaceSettings[\s\S]*?legacyDisclosure=\{view === "ticket"\}/u);
-  assert.match(settings, /<QuizReviewPreference[\s\S]*?disabled=\{busy \|\| privateTripDraftLocked\}/u);
+  assert.notEqual(quizStart, -1);
+  assert.match(quiz, /<QuizReviewPreference[\s\S]*?disabled=\{busy \|\| privateTripDraftLocked\}/u);
   assert.match(guide, /goalControl=\{studyTutorialGoalControl\}/u);
   assert.match(guide, /durationControl=\{studyTutorialDurationControl\}/u);
   assert.match(guide, /retrievalControl=\{studyTutorialRetrievalControl\}/u);

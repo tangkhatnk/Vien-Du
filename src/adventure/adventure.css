@@ -1237,7 +1237,7 @@
   margin: 8px 14px 8px 0;
   font-size: var(--text-xs);
 }
-.departure-settings label.quiz-count-label {
+.departure-quiz label.quiz-count-label {
   display: inline-flex;
   flex-direction: row;
   flex-wrap: wrap;

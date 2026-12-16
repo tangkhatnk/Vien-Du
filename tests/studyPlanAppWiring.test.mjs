@@ -816,10 +816,12 @@ test("goal-first workspace shares one desktop editing surface and quiet focus ce
   const themeCss = normalizedApp(await readFile(resolve(projectRoot, "src/adventure/theme.css"), "utf8"));
 
   assert.match(app, /className=\{`adventure\$\{firstUseNeedsWorkspace \? " adventure--onboarding" : ""\}\$\{view === "focus" && active \? " adventure--quiet-focus" : ""\}`\}/u);
-  assert.match(departureCss, /\.boarding-preparation\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1\.16fr\)\s+minmax\(280px,\s*\.84fr\)/u);
+  // Ticket-first: the next trip spans the frame; content and quiz share two columns inside the disclosure.
+  assert.match(departureCss, /\.boarding-preparation\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)/u);
+  assert.match(departureCss, /\.trip-customize__body\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1\.16fr\)\s+minmax\(280px,\s*\.84fr\)/u);
   assert.match(departureCss, /\.boarding-preparation\s*\{[^}]*border-radius:[^;}]+;[^}]*overflow:\s*hidden/u);
   assert.match(departureCss, /\.boarding-preparation\s*>\s*\.panel\s*\{[^}]*background:\s*transparent/u);
-  assert.match(departureCss, /@media \(max-width:\s*1100px\)\s*\{\s*\.boarding-preparation\s*\{\s*grid-template-columns:\s*minmax\(0,\s*1fr\)/u);
+  assert.match(departureCss, /@media \(max-width:\s*1100px\)\s*\{\s*\.trip-customize__body\s*\{\s*grid-template-columns:\s*minmax\(0,\s*1fr\)/u);
   assert.match(departureCss, /\.boarding-preparation > \.departure-settings\s*\{[^}]*background:\s*var\(--surface-raised\)/u);
   assert.match(shellCss, /\.adventure--quiet-focus\s+\.topbar\s*\{\s*display:\s*none/u);
   assert.match(adventureCss, /\.adventure\.adventure--quiet-focus main\.view-entrance\s*\{[^}]*display:\s*grid;[^}]*align-content:\s*center/u);
