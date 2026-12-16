@@ -45,7 +45,7 @@ import {
 } from "./StudyExercisePreparation";
 import { StudyOnboarding } from "./StudyOnboarding";
 import { JourneyHubNav } from "./JourneyHubNav";
-import { CloseIcon, TrainIcon } from "./icons";
+import { CloseIcon, ExpandIcon, TrainIcon } from "./icons";
 import { PageNotice } from "./PageNotice";
 import { useScrollReveal } from "./scrollReveal";
 import { StudyJournal } from "./StudyJournal.tsx";
@@ -246,6 +246,12 @@ export default function AdventureApp() {
   if (!ready) return <div className="adventure empty">Đang mở hành trình…</div>;
   return <><GuestHistorySync accountId={user?.id} /><AdventureWorkspace key={user?.id ?? "guest"} /></>;
 }
+/** Opens the hub's "Tùy chỉnh chuyến đi" disclosure when a focus target sits inside it. */
+function revealTripCustomize(element: Element) {
+  const host = element.closest<HTMLDetailsElement>("details.trip-customize");
+  if (host) host.open = true;
+}
+
 function AdventureWorkspace() {
   const [requestedView, setView] = useBrowserView();
   const { user, login, logout, offline: authOffline, needsLogin } = useAuthStore();
@@ -394,6 +400,7 @@ function AdventureWorkspace() {
       ? document.querySelector<HTMLTextAreaElement>(".study-notes-input__field textarea:not(:disabled)")
       : document.querySelector<HTMLButtonElement>(".departure-source-options [aria-pressed=\"true\"]");
     if (!target) return;
+    revealTripCustomize(target);
     target.scrollIntoView({ behavior: "auto", block: "center" });
     target.focus({ preventScroll: true });
   }, [view]);
@@ -407,6 +414,26 @@ function AdventureWorkspace() {
   const [preferAiReading, setPreferAiReading] = useState(false);
   const [materials, setMaterials] = useState<MaterialInfo[]>([]);
   const [materialProgress, setMaterialProgress] = useState<(MaterialExtractionProgress & { file: string }) | null>(null);
+  // Content, quiz and rules sit behind one disclosure; anything there that blocks the start opens it.
+  const tripCustomizeRef = useRef<HTMLDetailsElement | null>(null);
+  const tripCustomizeNeedsAttention = studyGuideNeedsConfirmation || Boolean(materialProgress) ||
+    !canStartSessionWithQuizReview(quizCount, skipQuizReview);
+  const tripCustomizeAttention = useRef(tripCustomizeNeedsAttention);
+  tripCustomizeAttention.current = tripCustomizeNeedsAttention;
+  // Stable, so it runs only when the hub mounts the disclosure, not on every render.
+  const attachTripCustomize = useCallback((node: HTMLDetailsElement | null) => {
+    tripCustomizeRef.current = node;
+    if (node && tripCustomizeAttention.current) node.open = true;
+  }, []);
+  useEffect(() => {
+    if (tripCustomizeNeedsAttention && tripCustomizeRef.current) tripCustomizeRef.current.open = true;
+  }, [tripCustomizeNeedsAttention]);
+  const tripCustomizeSummary = [
+    sources.length ? `${sources.length} nguồn nội dung` : documentText.trim() ? "Có ghi chú" : "Chưa có nội dung",
+    skipQuizReview ? "Không làm quiz"
+      : canStartSessionWithQuizReview(quizCount, skipQuizReview) ? `${quizCount} câu hỏi sau buổi học`
+        : "Số câu hỏi chưa hợp lệ",
+  ].join(" · ");
   const materialRequest = useRef<AbortController | null>(null);
   useEffect(() => () => { materialRequest.current?.abort(); }, [view]);
   const [breakCount, setBreakCount] = useState(0);
@@ -3611,6 +3638,7 @@ function AdventureWorkspace() {
       const details = [...document.querySelectorAll<HTMLDetailsElement>("details[data-revision-source-id]")]
         .find((item) => item.dataset.revisionSourceId === sourceId);
       if (!details) return;
+      revealTripCustomize(details);
       details.open = true;
       details.scrollIntoView({ behavior: "auto", block: "center" });
       details.querySelector<HTMLElement>("summary")?.focus({ preventScroll: true });
@@ -3622,6 +3650,7 @@ function AdventureWorkspace() {
         .find((item) => item.dataset.revisionNoteId === entryId);
       const field = panel?.querySelector<HTMLTextAreaElement>("textarea");
       if (!field) return;
+      revealTripCustomize(field);
       field.scrollIntoView({ behavior: "auto", block: "center" });
       field.focus({ preventScroll: true });
     });
@@ -3939,142 +3968,8 @@ function AdventureWorkspace() {
                     onIncludeSourceChange={setIncludeStudyPlanSource}
                   >
                   <div className="boarding-preparation">
-                    <section className="panel form departure-materials">
-                      <h2>Nội dung ôn tập</h2>
-                      <p className="departure-intro">Dán nội dung, chọn tệp hoặc nhờ AI soạn bản ôn tập theo mục tiêu.</p>
-                      <div className="departure-source-options" role="group" aria-label="Chọn cách chuẩn bị nội dung">
-                        <button disabled={busy || !!active || studyGuideNeedsConfirmation || privateTripDraftLocked} aria-pressed={studyInput === "notes"} onClick={() => setStudyInput("notes")}>Dán nội dung</button>
-                        <button disabled={busy || !!active || studyGuideNeedsConfirmation || privateTripDraftLocked} aria-pressed={studyInput === "files"} onClick={() => setStudyInput("files")}>Tải tài liệu</button>
-                        <button disabled={busy || !!active || privateTripDraftLocked} aria-pressed={studyInput === "ai"} onClick={() => setStudyInput("ai")}>Nhờ AI soạn</button>
-                      </div>
-                      <div className="departure-source-panel" hidden={studyInput !== "ai"}>
-                        <StudyGuideComposer
-                          disabled={busy || !!active || privateTripDraftLocked} canGenerate={owner === "guest" ? online && !authOffline : Boolean(user && !needsLogin && online)}
-                          unavailableReason={!online || authOffline ? "Kết nối mạng để tạo bản ôn tập bằng AI." : owner === "guest" ? "Nội dung gửi AI được giữ riêng trong phiên khách." : "Đăng nhập để tạo bản ôn tập bằng API Google AI Studio."}
-                          review={studyGuideReview} onReviewAction={dispatchStudyGuideReview}
-                          onGenerate={generateStudyGuide} onCancel={() => materialRequest.current?.abort()} onUse={acceptStudyGuide}
-                          onDiscard={discardStudyGuideDraft} onDownload={downloadStudyGuide}
-                          hasExistingContent={Boolean(materials.length || sources.length || documentText.trim())}
-                        />
-                      </div>
-                      <div className="departure-source-panel" data-revision-note-id={JSON.stringify([draftTripId, "notes"])} hidden={studyInput !== "notes"}>
-                        <StudyNotesInput value={documentText} onChange={(text) => {
-                          if (!persistStudyWorkspaceDraft({ notes: text })) return;
-                          setDocumentText(text);
-                        }} disabled={busy || !!active || studyGuideNeedsConfirmation || privateTripDraftLocked} hasDocuments={Boolean(materials.length || sources.length)} />
-                      </div>
-                      <div className="departure-source-panel" hidden={studyInput !== "files"}>
-                      <h3 className="material-title">Tài liệu học tập</h3>
-                      <label className="material-ai-option">
-                          <input type="checkbox" checked={preferAiReading} disabled={busy || !!active || studyGuideNeedsConfirmation || privateTripDraftLocked} onChange={(e) => setPreferAiReading(e.target.checked)} aria-describedby="material-ai-help" />
-                        <span>Ưu tiên dùng AI để đọc PDF/ảnh</span>
-                      </label>
-                      <p id="material-ai-help" className="material-hint">Ứng dụng thường đọc chữ ngay trên thiết bị. Ảnh/PDF khó đọc có thể nhờ AI (Google Gemini) đọc. Tệp chỉ được gửi khi bạn bấm “Đọc bằng AI”; tệp trên 3 MiB được lưu tạm trên máy chủ và xóa ngay sau khi đọc. Phiên khách không cần tài khoản.</p>
-                      <label className="file-label">
-                        Chọn tệp tài liệu
-                        <input
-                          type="file"
-                          multiple
-                          disabled={busy || !!active || studyGuideNeedsConfirmation || privateTripDraftLocked}
-                          onChange={(e) => {
-                            const files = Array.from(e.target.files ?? []);
-                            e.target.value = "";
-                            void importMaterials(files);
-                          }}
-                        />
-                      </label>
-                      <details className="material-formats"><summary>Định dạng và giới hạn tệp</summary><p className="material-hint">Word (.docx), PowerPoint (.pptx), Excel (.xlsx/.xls), PDF, OpenDocument và văn bản. OCR đọc tiếng Việt và tiếng Anh trong PDF quét và ảnh PNG/JPG/WebP/BMP ngay trên thiết bị. Tối đa 32 MiB/tệp, 10 tệp/chuyến, 50.000 ký tự; ảnh tối đa 20 megapixel, PDF tối đa 20 trang được đọc và 20 trang dùng OCR. Tệp chưa đọc được vẫn hiện tên và trạng thái.</p></details>
-                      {materialProgress && <div className="material-progress">
-                        <p role="status"><strong>{materialProgress.file}</strong><br/>
-                          {{ loading: "Đang nạp bộ đọc", recognizing: "Đang nhận diện chữ (OCR)", rendering: "Đang dựng trang", extracting: "Đang đọc văn bản" }[materialProgress.phase]}
-                          {materialProgress.page != null && ` · Trang ${materialProgress.page}${materialProgress.totalPages ? `/${materialProgress.totalPages}` : ""}`}
-                        </p>
-                        <progress aria-label="Tiến độ đọc tài liệu" max={1} value={materialProgress.progress} />
-                        <button onClick={() => materialRequest.current?.abort()}>Hủy đọc tài liệu</button>
-                      </div>}
-                      <p className="material-hint">AI đọc cả chữ in và chữ viết tay, và đoán lại phần mờ dựa trên ngữ cảnh. Chỗ đoán được đánh dấu [suy luận: …]; chỗ không đủ căn cứ ghi [không rõ]. Hãy kiểm tra trước khi dùng làm tài liệu.</p>
-                      </div>
-                      {sources.map((source) => {
-                        const targetView = view as "station" | "ticket";
-                        const fingerprintState = materialSummaryFingerprints[JSON.stringify([draftTripId, source.id])];
-                        const sourceFingerprint = fingerprintState?.text === source.text ? fingerprintState.fingerprint : "";
-                        const ui = materialSummaryUi?.ownerId === owner && materialSummaryUi.view === targetView &&
-                          materialSummaryUi.sessionId === draftTripId && materialSummaryUi.sourceId === source.id &&
-                          materialSummaryUi.planId === (studyPlanContext.current.selectedPlanId ?? null) &&
-                          materialSummaryUi.stepId === (studyPlanContext.current.selectedStepId ?? null)
-                          ? materialSummaryUi
-                          : null;
-                        const cachedSummary = sourceFingerprint
-                          ? cachedMaterialSummary(saved, draftTripId, source, sourceFingerprint)
-                          : undefined;
-                        const summaryText = source.reviewed
-                          ? cachedSummary ?? (ui?.status === "ready" && ui.sourceFingerprint === sourceFingerprint ? ui.summary : undefined)
-                          : undefined;
-                        const summaryError = ui?.status === "failed" && ui.sourceFingerprint === sourceFingerprint
-                          ? ui.error
-                          : "";
-                        const canGenerateSummary = canGeneratePrivateMaterialSummary(targetView, source);
-                        return <details className="material-source" key={source.id} data-revision-source-id={JSON.stringify([draftTripId, source.id])} open={!source.reviewed}>
-                        <summary>{source.name} · {source.reviewed ? "Đã kiểm tra" : "Cần kiểm tra nội dung"}</summary>
-                        <MaterialSourceReader title={source.name} text={source.text} aiGenerated={source.source === "ai-generated"} illustrations={source.illustrations} disabled={busy || !!active || privateTripDraftLocked} maxLength={source.source === "ai-generated" ? 20000 : 50000} textareaLabel={`Nội dung nguồn · ${source.name}`} placeholder="Nhập hoặc sửa bản chép đúng của tài liệu. Không tự dịch nội dung." onChange={(text) => {
-                          const nextSources = sources.map((item) => item.id === source.id ? editMaterialSourceText(item, text) : item);
-                          if (!persistStudyWorkspaceDraft({ sources: nextSources })) return;
-                          noteStudyExerciseSourceChange(draftTripId, source.id);
-                          setSources(nextSources);
-                        }} />
-                        <div className="choice-row">
-                          <MaterialSourceReviewButton disabled={busy || !!active || privateTripDraftLocked || source.text.trim().length < 10} onClick={() => {
-                            try {
-                              const reviewed = reviewMaterialSource(source, source.text);
-                              const nextSources = sources.map((item) => item.id === source.id ? reviewed : item);
-                              if (!persistStudyWorkspaceDraft({ sources: nextSources })) return;
-                              noteStudyExerciseSourceChange(draftTripId, source.id);
-                              setSources(nextSources);
-                              setError("");
-                            } catch(e) { setError(e instanceof Error ? e.message : "Không xác nhận được tài liệu."); }
-                          }} />
-                          {source.source !== "ai-generated" && <button disabled={busy || !!active || privateTripDraftLocked || !originalFiles.current.has(source.id) || !/\.(pdf|png|jpe?g|webp)$/i.test(source.name)} onClick={() => void readHandwriting(source.id)}>Đọc bằng AI · gửi tệp này</button>}
-                          {source.source === "ai-generated" && <button disabled={busy || privateTripDraftLocked} onClick={() => downloadStudyGuide({title:source.name.replace(/\.txt$/i, ""),text:source.text})}>Tải bản ôn tập (.txt)</button>}
-                          <button disabled={busy || !!active || privateTripDraftLocked} onClick={() => {
-                            const nextSources = sources.filter((item) => item.id !== source.id);
-                            const nextMaterials = materials.filter((file) => source.covers ? !source.covers.includes(file.name) : file.sourceId !== source.id);
-                            if (!persistStudyWorkspaceDraft({ sources: nextSources, materials: nextMaterials })) return;
-                            originalFiles.current.delete(source.id);
-                            noteStudyExerciseSourceChange(draftTripId, source.id);
-                            setSources(nextSources);
-                            setMaterials(nextMaterials);
-                          }}>Gỡ tài liệu</button>
-                        </div>
-                        {source.source !== "ai-generated" && !originalFiles.current.has(source.id) && <small>Muốn đọc lại bằng AI, hãy nhập lại tệp gốc.</small>}
-                        <MaterialSummaryControl
-                          source={source}
-                          summary={summaryText}
-                          pending={ui?.status === "pending"}
-                          error={summaryError}
-                          canGenerate={canGenerateSummary}
-                          disabledReason={!canGenerateSummary ? privateMaterialSummaryUnavailableReason(targetView) : ""}
-                          onGenerate={() => void generateMaterialSummary(draftTripId, source.id, targetView)}
-                          onCancel={() => cancelMaterialSummaryRequest(draftTripId, source.id)}
-                        />
-                      </details>;
-                      })}
-                      {!!materials.length && <ul className="material-list" aria-label="Tài liệu đã chọn">{materials.map((file, i) => <li key={`${i}:${file.name}`}>
-                        <strong>{file.name}</strong><span>{(file.size / 1024).toFixed(1)} KB · {file.message}</span>
-                      </li>)}</ul>}
-                      {!active && <StudyExercisePreparationEditor
-                        key={`${owner}:${draftTripId}`}
-                        plannedSessionId={draftTripId}
-                        authenticated={owner === "guest" || (!!user && !needsLogin)}
-                        sources={sources}
-                        preparation={studyExercisePreparation?.plannedSessionId === draftTripId ? studyExercisePreparation : null}
-                        disabled={busy || privateTripDraftLocked || !online || authOffline || !loaded || !exclusive}
-                        onPrepare={onPrepareStudyExercises}
-                        onPreparationChange={setStudyExercisePreparation}
-                        onInvalidate={onInvalidateStudyExercises}
-                      />}
-                    </section>
-                    <section className="panel form departure-settings">
-                      <h2>Thiết lập buổi học</h2>
+                    <section className="panel form departure-settings" aria-labelledby="departure-ticket-title">
+                      <h2 id="departure-ticket-title">Chuyến tiếp theo</h2>
                       <StudyWorkspaceSettings
                         goal={goal}
                         topic={topic}
@@ -4102,19 +3997,6 @@ function AdventureWorkspace() {
                           else setBreakMinutes(value);
                           updateLearningPathPlan(minutes * 60, breakCount, value);
                         }}
-                      />
-                      <QuizReviewPreference
-                        count={quizCount}
-                        skipped={skipQuizReview}
-                        disabled={busy || privateTripDraftLocked}
-                        onCountChange={setQuizCount}
-                        onToggleSkip={() => setSkipQuizReview((value) => !value)}
-                        prefetchEnabled={quizPrefetchSettings.enabled}
-                        sourcePresent={hasStudyPlanSource}
-                        sourceReviewed={Boolean(sourceForStudyPlan?.reviewed)}
-                        sourceConsent={quizPrefetchSettings.sourceConsent}
-                        onPrefetchChange={(enabled) => updateQuizPrefetchPreference({ enabled })}
-                        onSourceConsentChange={(sourceConsent) => updateQuizPrefetchPreference({ sourceConsent })}
                       />
                       <p className="material-hint">Mục tiêu có thể hiện trong lịch sử phiên học, nên tránh ghi thông tin riêng tư.</p>
                       <button
@@ -4161,23 +4043,182 @@ function AdventureWorkspace() {
                           Tiếp tục phiên đang mở
                         </button>
                       )}
-                      <details className="info-box trip-rules">
-                        <summary>Quy tắc chuyến đi & dữ liệu lịch sử</summary>
-                        <p>Phiên đã lưu tự động hiện trong lịch sử chung, kèm mục tiêu rút gọn tối đa 200 ký tự. Tránh ghi thông tin riêng tư vào mục tiêu. Lịch sử không có trường riêng cho email, mã tài khoản, tài liệu hay câu trả lời chi tiết.</p>
-                        <p>
-                          Khi bạn rời cửa sổ, đồng hồ vẫn chạy nhưng khoảng đó tính là xao nhãng và
-                          không cộng vào thời gian học. Quay lại là học tiếp ngay. Bạn có thể kết thúc
-                          và lưu phần đã học bất cứ lúc nào.
-                        </p>
-                        <p>
-                          Bản web và desktop chỉ nhắc bạn tập trung, không chặn ứng dụng khác.
-                        </p>
-                        <p>Đồng bộ phiên trong 30 ngày từ lúc bắt đầu. Khi offline, hãy giữ dữ liệu trình duyệt hoặc xuất bản sao.</p>
-                        <p>
-                          Quiz là tùy chọn. Điểm thấp không trừ tiến độ của bạn hay của đoàn.
-                        </p>
-                      </details>
                     </section>
+                    <details className="trip-customize" ref={attachTripCustomize}>
+                      <summary>
+                        <span className="trip-customize__title">Tùy chỉnh chuyến đi</span>
+                        <span className="trip-customize__state">{tripCustomizeSummary}</span>
+                        <span className="trip-customize__chevron"><ExpandIcon /></span>
+                      </summary>
+                      <div className="trip-customize__body">
+                        <section className="panel form departure-materials">
+                          <h2>Nội dung ôn tập</h2>
+                          <p className="departure-intro">Dán nội dung, chọn tệp hoặc nhờ AI soạn bản ôn tập theo mục tiêu.</p>
+                          <div className="departure-source-options" role="group" aria-label="Chọn cách chuẩn bị nội dung">
+                            <button disabled={busy || !!active || studyGuideNeedsConfirmation || privateTripDraftLocked} aria-pressed={studyInput === "notes"} onClick={() => setStudyInput("notes")}>Dán nội dung</button>
+                            <button disabled={busy || !!active || studyGuideNeedsConfirmation || privateTripDraftLocked} aria-pressed={studyInput === "files"} onClick={() => setStudyInput("files")}>Tải tài liệu</button>
+                            <button disabled={busy || !!active || privateTripDraftLocked} aria-pressed={studyInput === "ai"} onClick={() => setStudyInput("ai")}>Nhờ AI soạn</button>
+                          </div>
+                          <div className="departure-source-panel" hidden={studyInput !== "ai"}>
+                            <StudyGuideComposer
+                              disabled={busy || !!active || privateTripDraftLocked} canGenerate={owner === "guest" ? online && !authOffline : Boolean(user && !needsLogin && online)}
+                              unavailableReason={!online || authOffline ? "Kết nối mạng để tạo bản ôn tập bằng AI." : owner === "guest" ? "Nội dung gửi AI được giữ riêng trong phiên khách." : "Đăng nhập để tạo bản ôn tập bằng API Google AI Studio."}
+                              review={studyGuideReview} onReviewAction={dispatchStudyGuideReview}
+                              onGenerate={generateStudyGuide} onCancel={() => materialRequest.current?.abort()} onUse={acceptStudyGuide}
+                              onDiscard={discardStudyGuideDraft} onDownload={downloadStudyGuide}
+                              hasExistingContent={Boolean(materials.length || sources.length || documentText.trim())}
+                            />
+                          </div>
+                          <div className="departure-source-panel" data-revision-note-id={JSON.stringify([draftTripId, "notes"])} hidden={studyInput !== "notes"}>
+                            <StudyNotesInput value={documentText} onChange={(text) => {
+                              if (!persistStudyWorkspaceDraft({ notes: text })) return;
+                              setDocumentText(text);
+                            }} disabled={busy || !!active || studyGuideNeedsConfirmation || privateTripDraftLocked} hasDocuments={Boolean(materials.length || sources.length)} />
+                          </div>
+                          <div className="departure-source-panel" hidden={studyInput !== "files"}>
+                          <h3 className="material-title">Tài liệu học tập</h3>
+                          <label className="material-ai-option">
+                              <input type="checkbox" checked={preferAiReading} disabled={busy || !!active || studyGuideNeedsConfirmation || privateTripDraftLocked} onChange={(e) => setPreferAiReading(e.target.checked)} aria-describedby="material-ai-help" />
+                            <span>Ưu tiên dùng AI để đọc PDF/ảnh</span>
+                          </label>
+                          <p id="material-ai-help" className="material-hint">Ứng dụng thường đọc chữ ngay trên thiết bị. Ảnh/PDF khó đọc có thể nhờ AI (Google Gemini) đọc. Tệp chỉ được gửi khi bạn bấm “Đọc bằng AI”; tệp trên 3 MiB được lưu tạm trên máy chủ và xóa ngay sau khi đọc. Phiên khách không cần tài khoản.</p>
+                          <label className="file-label">
+                            Chọn tệp tài liệu
+                            <input
+                              type="file"
+                              multiple
+                              disabled={busy || !!active || studyGuideNeedsConfirmation || privateTripDraftLocked}
+                              onChange={(e) => {
+                                const files = Array.from(e.target.files ?? []);
+                                e.target.value = "";
+                                void importMaterials(files);
+                              }}
+                            />
+                          </label>
+                          <details className="material-formats"><summary>Định dạng và giới hạn tệp</summary><p className="material-hint">Word (.docx), PowerPoint (.pptx), Excel (.xlsx/.xls), PDF, OpenDocument và văn bản. OCR đọc tiếng Việt và tiếng Anh trong PDF quét và ảnh PNG/JPG/WebP/BMP ngay trên thiết bị. Tối đa 32 MiB/tệp, 10 tệp/chuyến, 50.000 ký tự; ảnh tối đa 20 megapixel, PDF tối đa 20 trang được đọc và 20 trang dùng OCR. Tệp chưa đọc được vẫn hiện tên và trạng thái.</p></details>
+                          {materialProgress && <div className="material-progress">
+                            <p role="status"><strong>{materialProgress.file}</strong><br/>
+                              {{ loading: "Đang nạp bộ đọc", recognizing: "Đang nhận diện chữ (OCR)", rendering: "Đang dựng trang", extracting: "Đang đọc văn bản" }[materialProgress.phase]}
+                              {materialProgress.page != null && ` · Trang ${materialProgress.page}${materialProgress.totalPages ? `/${materialProgress.totalPages}` : ""}`}
+                            </p>
+                            <progress aria-label="Tiến độ đọc tài liệu" max={1} value={materialProgress.progress} />
+                            <button onClick={() => materialRequest.current?.abort()}>Hủy đọc tài liệu</button>
+                          </div>}
+                          <p className="material-hint">AI đọc cả chữ in và chữ viết tay, và đoán lại phần mờ dựa trên ngữ cảnh. Chỗ đoán được đánh dấu [suy luận: …]; chỗ không đủ căn cứ ghi [không rõ]. Hãy kiểm tra trước khi dùng làm tài liệu.</p>
+                          </div>
+                          {sources.map((source) => {
+                            const targetView = view as "station" | "ticket";
+                            const fingerprintState = materialSummaryFingerprints[JSON.stringify([draftTripId, source.id])];
+                            const sourceFingerprint = fingerprintState?.text === source.text ? fingerprintState.fingerprint : "";
+                            const ui = materialSummaryUi?.ownerId === owner && materialSummaryUi.view === targetView &&
+                              materialSummaryUi.sessionId === draftTripId && materialSummaryUi.sourceId === source.id &&
+                              materialSummaryUi.planId === (studyPlanContext.current.selectedPlanId ?? null) &&
+                              materialSummaryUi.stepId === (studyPlanContext.current.selectedStepId ?? null)
+                              ? materialSummaryUi
+                              : null;
+                            const cachedSummary = sourceFingerprint
+                              ? cachedMaterialSummary(saved, draftTripId, source, sourceFingerprint)
+                              : undefined;
+                            const summaryText = source.reviewed
+                              ? cachedSummary ?? (ui?.status === "ready" && ui.sourceFingerprint === sourceFingerprint ? ui.summary : undefined)
+                              : undefined;
+                            const summaryError = ui?.status === "failed" && ui.sourceFingerprint === sourceFingerprint
+                              ? ui.error
+                              : "";
+                            const canGenerateSummary = canGeneratePrivateMaterialSummary(targetView, source);
+                            return <details className="material-source" key={source.id} data-revision-source-id={JSON.stringify([draftTripId, source.id])} open={!source.reviewed}>
+                            <summary>{source.name} · {source.reviewed ? "Đã kiểm tra" : "Cần kiểm tra nội dung"}</summary>
+                            <MaterialSourceReader title={source.name} text={source.text} aiGenerated={source.source === "ai-generated"} illustrations={source.illustrations} disabled={busy || !!active || privateTripDraftLocked} maxLength={source.source === "ai-generated" ? 20000 : 50000} textareaLabel={`Nội dung nguồn · ${source.name}`} placeholder="Nhập hoặc sửa bản chép đúng của tài liệu. Không tự dịch nội dung." onChange={(text) => {
+                              const nextSources = sources.map((item) => item.id === source.id ? editMaterialSourceText(item, text) : item);
+                              if (!persistStudyWorkspaceDraft({ sources: nextSources })) return;
+                              noteStudyExerciseSourceChange(draftTripId, source.id);
+                              setSources(nextSources);
+                            }} />
+                            <div className="choice-row">
+                              <MaterialSourceReviewButton disabled={busy || !!active || privateTripDraftLocked || source.text.trim().length < 10} onClick={() => {
+                                try {
+                                  const reviewed = reviewMaterialSource(source, source.text);
+                                  const nextSources = sources.map((item) => item.id === source.id ? reviewed : item);
+                                  if (!persistStudyWorkspaceDraft({ sources: nextSources })) return;
+                                  noteStudyExerciseSourceChange(draftTripId, source.id);
+                                  setSources(nextSources);
+                                  setError("");
+                                } catch(e) { setError(e instanceof Error ? e.message : "Không xác nhận được tài liệu."); }
+                              }} />
+                              {source.source !== "ai-generated" && <button disabled={busy || !!active || privateTripDraftLocked || !originalFiles.current.has(source.id) || !/\.(pdf|png|jpe?g|webp)$/i.test(source.name)} onClick={() => void readHandwriting(source.id)}>Đọc bằng AI · gửi tệp này</button>}
+                              {source.source === "ai-generated" && <button disabled={busy || privateTripDraftLocked} onClick={() => downloadStudyGuide({title:source.name.replace(/\.txt$/i, ""),text:source.text})}>Tải bản ôn tập (.txt)</button>}
+                              <button disabled={busy || !!active || privateTripDraftLocked} onClick={() => {
+                                const nextSources = sources.filter((item) => item.id !== source.id);
+                                const nextMaterials = materials.filter((file) => source.covers ? !source.covers.includes(file.name) : file.sourceId !== source.id);
+                                if (!persistStudyWorkspaceDraft({ sources: nextSources, materials: nextMaterials })) return;
+                                originalFiles.current.delete(source.id);
+                                noteStudyExerciseSourceChange(draftTripId, source.id);
+                                setSources(nextSources);
+                                setMaterials(nextMaterials);
+                              }}>Gỡ tài liệu</button>
+                            </div>
+                            {source.source !== "ai-generated" && !originalFiles.current.has(source.id) && <small>Muốn đọc lại bằng AI, hãy nhập lại tệp gốc.</small>}
+                            <MaterialSummaryControl
+                              source={source}
+                              summary={summaryText}
+                              pending={ui?.status === "pending"}
+                              error={summaryError}
+                              canGenerate={canGenerateSummary}
+                              disabledReason={!canGenerateSummary ? privateMaterialSummaryUnavailableReason(targetView) : ""}
+                              onGenerate={() => void generateMaterialSummary(draftTripId, source.id, targetView)}
+                              onCancel={() => cancelMaterialSummaryRequest(draftTripId, source.id)}
+                            />
+                          </details>;
+                          })}
+                          {!!materials.length && <ul className="material-list" aria-label="Tài liệu đã chọn">{materials.map((file, i) => <li key={`${i}:${file.name}`}>
+                            <strong>{file.name}</strong><span>{(file.size / 1024).toFixed(1)} KB · {file.message}</span>
+                          </li>)}</ul>}
+                          {!active && <StudyExercisePreparationEditor
+                            key={`${owner}:${draftTripId}`}
+                            plannedSessionId={draftTripId}
+                            authenticated={owner === "guest" || (!!user && !needsLogin)}
+                            sources={sources}
+                            preparation={studyExercisePreparation?.plannedSessionId === draftTripId ? studyExercisePreparation : null}
+                            disabled={busy || privateTripDraftLocked || !online || authOffline || !loaded || !exclusive}
+                            onPrepare={onPrepareStudyExercises}
+                            onPreparationChange={setStudyExercisePreparation}
+                            onInvalidate={onInvalidateStudyExercises}
+                          />}
+                        </section>
+                        <section className="panel form departure-quiz" aria-labelledby="departure-quiz-title">
+                          <h2 id="departure-quiz-title">Câu hỏi sau buổi học</h2>
+                              <QuizReviewPreference
+                                count={quizCount}
+                                skipped={skipQuizReview}
+                                disabled={busy || privateTripDraftLocked}
+                                onCountChange={setQuizCount}
+                                onToggleSkip={() => setSkipQuizReview((value) => !value)}
+                                prefetchEnabled={quizPrefetchSettings.enabled}
+                                sourcePresent={hasStudyPlanSource}
+                                sourceReviewed={Boolean(sourceForStudyPlan?.reviewed)}
+                                sourceConsent={quizPrefetchSettings.sourceConsent}
+                                onPrefetchChange={(enabled) => updateQuizPrefetchPreference({ enabled })}
+                                onSourceConsentChange={(sourceConsent) => updateQuizPrefetchPreference({ sourceConsent })}
+                              />
+                        </section>
+                          <details className="info-box trip-rules">
+                            <summary>Quy tắc chuyến đi & dữ liệu lịch sử</summary>
+                            <p>Phiên đã lưu tự động hiện trong lịch sử chung, kèm mục tiêu rút gọn tối đa 200 ký tự. Tránh ghi thông tin riêng tư vào mục tiêu. Lịch sử không có trường riêng cho email, mã tài khoản, tài liệu hay câu trả lời chi tiết.</p>
+                            <p>
+                              Khi bạn rời cửa sổ, đồng hồ vẫn chạy nhưng khoảng đó tính là xao nhãng và
+                              không cộng vào thời gian học. Quay lại là học tiếp ngay. Bạn có thể kết thúc
+                              và lưu phần đã học bất cứ lúc nào.
+                            </p>
+                            <p>
+                              Bản web và desktop chỉ nhắc bạn tập trung, không chặn ứng dụng khác.
+                            </p>
+                            <p>Đồng bộ phiên trong 30 ngày từ lúc bắt đầu. Khi offline, hãy giữ dữ liệu trình duyệt hoặc xuất bản sao.</p>
+                            <p>
+                              Quiz là tùy chọn. Điểm thấp không trừ tiến độ của bạn hay của đoàn.
+                            </p>
+                          </details>
+                      </div>
+                    </details>
                   </div>
                   </StudyPlanWorkspace>
                 </>
