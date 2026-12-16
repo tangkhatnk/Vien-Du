@@ -43,7 +43,7 @@ export function JourneyMapView({
         draftSeconds={mapActive ? focused(mapActive) : 0}
         targetSeconds={mapActive?.target}
       />
-      {mode === "solo" && pendingSoloSeconds > 0 && <p className="overhead-hint">Vùng đã học được giữ trên thiết bị; các phiên đang chờ đồng bộ sẽ được máy chủ xác nhận khi có mạng.</p>}
+      {mode === "solo" && pendingSoloSeconds > 0 && <p className="overhead-hint">Vùng đã mở được lưu trên thiết bị. Phiên chưa đồng bộ sẽ được máy chủ xác nhận khi có mạng.</p>}
       <div className="station-list">
         {stations.map((s, i) => (
           <article
@@ -81,8 +81,7 @@ export function JourneyMapView({
         <section className="panel">
           <h2>Chọn ngã rẽ của hành trình</h2>
           <p>
-            Hết hạn {date(journey.voteUntil)}. Hòa phiếu hoặc không
-            có phiếu: qua núi.
+            Hết hạn {date(journey.voteUntil)}. Nếu hòa hoặc không ai bầu, tàu đi qua núi.
           </p>
           <div className="choice-row">
             {(["mountain", "coast"] as const).map((branch) => (
@@ -103,9 +102,7 @@ export function JourneyMapView({
       )}
       <p className="muted">
         Tuyến hiện tại:{" "}
-        {journey?.branch === "coast" ? "Ven biển" : "Qua núi"} · Mỗi
-        phút học hợp lệ tương ứng một đơn vị. Phần dư ở đích được
-        giữ lại.
+        {journey?.branch === "coast" ? "Ven biển" : "Qua núi"} · 1 phút học hợp lệ = 1 đơn vị tiến độ. Phần dư ở đích vẫn được giữ.
       </p>
     </>
   );

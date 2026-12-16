@@ -44,7 +44,7 @@ export function DurationPickerControls({
     : "Chưa nhập số phút";
   const sliderValueText = durationValid
     ? `${value} phút`
-    : `Giá trị nhập hiện tại: ${currentValueText}. Chọn từ 1 đến 240 phút.`;
+    : `Đang nhập: ${currentValueText}. Chọn từ 1 đến 240 phút.`;
 
   return (
     <>
@@ -110,7 +110,7 @@ export function DurationPickerControls({
         </span>
       </label>
       <small id={durationHelpId}>
-        {durationLocked ? "Thời lượng này do chủ chuyến đặt." : "Nhập từ 1 đến 240 phút, theo nhịp học của bạn."}
+        {durationLocked ? "Thời lượng này do chủ chuyến đặt." : "Nhập từ 1 đến 240 phút."}
       </small>
     </>
   );
@@ -176,7 +176,7 @@ export function DurationPicker({
   }
 
   const breakError = !breakCountValid
-    ? "Số lượt nghỉ phải là số nguyên từ 0 đến ít hơn số phút học, tối đa 10 lượt."
+    ? "Số lượt nghỉ là số nguyên từ 0 đến 10 và phải ít hơn số phút học."
     : !breakMinutesValid
       ? "Mỗi lượt nghỉ cần từ 1 đến 30 phút."
       : null;
@@ -235,7 +235,7 @@ export function DurationPicker({
             </label>
           </div>
           <small id={breakHelpId}>
-            Chọn 0 để học liền. Các trạm được chia đều tự động; giải lao không cộng XP và không bị tính xao nhãng. Rời phiên ngoài lịch nghỉ vẫn tính xao nhãng.
+            Chọn 0 để học liền. Lượt nghỉ được chia đều, không cộng XP và không tính xao nhãng. Rời phiên ngoài giờ nghỉ vẫn tính xao nhãng.
           </small>
           {breakError && (
             <p id={breakErrorId} className="duration-error" role="alert">
@@ -247,7 +247,7 @@ export function DurationPicker({
 
       {!durationValid && (
         <p id={durationErrorId} role="alert" className="duration-error">
-          Vui lòng nhập số phút nguyên từ 1 đến 240.
+          Nhập số phút nguyên từ 1 đến 240.
         </p>
       )}
 

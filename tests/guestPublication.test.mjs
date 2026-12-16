@@ -219,8 +219,8 @@ test("a removed guest trip keeps its explanation available when its summary is h
 
   assert.deepEqual(removedIds, ["trip-1"]);
   assert.equal(statuses.at(-1).status, "removed");
-  assert.match(globalNotices.at(-1), /đã được gỡ khỏi lịch sử máy chủ/u);
-  assert.match(globalNotices.at(-1), /đã ngừng gửi lại/u);
+  assert.match(globalNotices.at(-1), /gỡ phiên này khỏi lịch sử máy chủ/u);
+  assert.match(globalNotices.at(-1), /ngừng gửi lại/u);
   assert.doesNotMatch(globalNotices.at(-1), /được công khai|đã nhận/u);
 });
 

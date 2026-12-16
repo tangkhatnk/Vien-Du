@@ -8,7 +8,7 @@ export type GuestPublicationStatus = {
 /** Keep removed and failed-suppression explanations available outside the trip summary. */
 export function guestPublicationNotice(status: GuestPublicationStatus): string | null {
   if (status.status === "removed")
-    return status.message ?? "Phiên này đã được gỡ khỏi lịch sử máy chủ; thiết bị đã ngừng gửi lại.";
+    return status.message ?? "Đã gỡ phiên này khỏi lịch sử máy chủ và ngừng gửi lại.";
   if (status.status === "suppression-failed")
     return status.message ?? "Máy chủ đã gỡ chuyến này nhưng thiết bị chưa lưu trạng thái. Hãy thử lại.";
   return null;
@@ -75,7 +75,7 @@ export async function publishGuestSessions<
         onStatus({
           sessionId: session.id,
           status: "removed",
-          message: "Phiên này đã được gỡ khỏi lịch sử máy chủ; thiết bị đã ngừng gửi lại.",
+          message: "Đã gỡ phiên này khỏi lịch sử máy chủ và ngừng gửi lại.",
         });
         continue;
       }

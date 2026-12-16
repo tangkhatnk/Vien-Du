@@ -304,7 +304,7 @@ test("exercise preparation offers local file and image reading without replacing
   assert.match(markup, /type="file"/u);
   assert.match(markup, /\.pdf.*\.png.*\.jpg/iu);
   assert.match(markup, /đọc ngay trên thiết bị|đọc cục bộ/iu);
-  assert.match(markup, /thay thế hoặc nối vào đề/u);
+  assert.match(markup, /thay đề hoặc nối vào đề/u);
   assert.match(markup, /id="study-exercise-provided-text"/u);
   assert.match(markup, /class="study-exercises__mode study-exercises__mode--selected"/u);
   assert.match(markup, /class="study-exercises__confirmation"/u);

@@ -189,7 +189,7 @@ export function StudyJournal({ entries, onOpenSession }: StudyJournalProps) {
       ? <div className="study-journal-empty" role="status">
         <div className="study-journal-empty__label">
           <h3>Chưa có phiên học nào</h3>
-          <p>Nhật ký sẽ lưu lại những phiên học đã kết thúc.</p>
+          <p>Phiên học sẽ hiện ở đây sau khi kết thúc.</p>
         </div>
       </div>
       : <>

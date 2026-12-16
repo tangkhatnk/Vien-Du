@@ -172,6 +172,6 @@ test("source choice persistence completes before App receives the local source-m
 test("missing App control slots fail closed instead of advancing the tutorial", () => {
   const html = markup(tutorialAt(0), { goalControl: null });
 
-  assert.match(html, /Điều khiển này chưa sẵn sàng/u);
+  assert.match(html, /Phần này chưa sẵn sàng/u);
   assert.match(html, /class="primary" type="button" aria-label="Tiếp tục: Đã xem mục tiêu" disabled=""/u);
 });

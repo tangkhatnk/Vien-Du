@@ -359,7 +359,7 @@ test("a missing guest exercise set on a saved session explains how to prepare fo
   await new Promise(resolveState => setImmediate(resolveState));
   const result = runtime.render(() => flow.useStudyExerciseFlow(options));
 
-  assert.match(result.summaryAvailabilityMessage, /mở vé.*chuẩn bị lại.*buổi học tiếp theo/iu);
+  assert.match(result.summaryAvailabilityMessage, /mở vé.*chuẩn bị lại.*buổi sau/iu);
   runtime.unmount();
 });
 

@@ -97,13 +97,13 @@ test('DurationPicker summarizes valid plans and keeps exact intervals behind a d
       const breaks = inputs.filter(input => input.includes('-break-'));
 
       assert.ok(slider?.includes('aria-invalid="true"'));
-      assert.ok(slider?.includes('aria-valuetext="Giá trị nhập hiện tại:'));
+      assert.ok(slider?.includes('aria-valuetext="Đang nhập:'));
       assert.ok(slider?.includes(Number.isNaN(value) ? 'Chưa nhập số phút' : `${value} phút · không hợp lệ`));
       assert.ok(duration?.includes('aria-invalid="true"'));
       assert.equal(breaks.length, 2);
       assert.ok(breaks[0].includes('value="1"'));
       assert.ok(breaks[1].includes('value="7"'));
-      assert.match(html, /Vui lòng nhập số phút nguyên từ 1 đến 240\./u);
+      assert.match(html, /Nhập số phút nguyên từ 1 đến 240\./u);
       assert.match(html, /duration-total-invalid/u);
       assert.doesNotMatch(html, /<strong>12 phút<\/strong>|<details/u);
       assert.match(html, Number.isNaN(value) ? /Chưa nhập/u : new RegExp(`${value} phút`));

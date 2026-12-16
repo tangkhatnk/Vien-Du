@@ -36,7 +36,7 @@ test('a zero-duration session has no confident focus assessment', () => {
   assert.equal(result.focusedSeconds, 0);
   assert.equal(result.focusPercent, null);
   assert.equal(result.focusLabel, 'Chưa đủ dữ liệu');
-  assert.match(result.focusExplanation, /chưa đủ thời gian/i);
+  assert.match(result.focusExplanation, /chưa đánh giá được/i);
   assert.match(result.focusExplanation, /0 giây/i);
   assert.match(result.focusExplanation, /0 lần/i);
 });
@@ -103,8 +103,8 @@ test('focus explanation adds duration and interruption context without changing 
   assert.equal(uninterrupted.focusPercent, interrupted.focusPercent);
   assert.equal(uninterrupted.focusLabel, interrupted.focusLabel);
   assert.match(interrupted.focusExplanation, /1 phút 40 giây/);
-  assert.match(uninterrupted.focusExplanation, /0 lần rời phiên/);
-  assert.match(interrupted.focusExplanation, /3 lần rời phiên/);
+  assert.match(uninterrupted.focusExplanation, /rời phiên 0 lần/);
+  assert.match(interrupted.focusExplanation, /rời phiên 3 lần/);
   assert.match(interrupted.focusExplanation, /80%/);
   assert.match(interrupted.focusExplanation, /tắt thông báo/i);
 });

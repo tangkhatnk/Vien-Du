@@ -376,7 +376,7 @@ export function StudyPlanWorkspace({
         </section>}
         <StudyPlanStepNavigation steps={plan.steps} stepStates={stepStates ?? []} selectedStepId={selectedStep?.id ?? requestedStepId ?? ""}
           onSelectStep={onSelectStep ? selectPlanStep : undefined} />
-      </div> : <p className="study-plan-workspace__empty-plan">Bắt đầu với nội dung của bạn; có thể nhờ AI chia mục tiêu thành các bước rồi xem lại trước khi dùng.</p>}
+      </div> : <p className="study-plan-workspace__empty-plan">Bắt đầu với nội dung của bạn, hoặc nhờ AI chia mục tiêu thành các bước rồi xem lại trước khi dùng.</p>}
       {(stepDraftDirty || editNotice) && <p role="status" className="study-plan-workspace__edit-notice">
         {editNotice || "Hãy lưu hoặc hủy thay đổi trước khi chuyển bước hoặc tạo lại lộ trình."}
       </p>}
@@ -386,7 +386,7 @@ export function StudyPlanWorkspace({
       {sourceAvailable && onIncludeSourceChange && <label className="study-plan-workspace__source-consent">
         <input type="checkbox" checked={includeSource} disabled={!sourceReviewed || planStatus === "pending"}
           onChange={(event) => onIncludeSourceChange(event.target.checked)} />
-        <span>Gửi nội dung đã kiểm tra cùng mục tiêu cho AI lập kế hoạch. Chỉ gửi khi chọn ô này.</span>
+        <span>Cho phép gửi mục tiêu và nội dung đã kiểm tra để AI lập kế hoạch.</span>
       </label>}
       {planActionReason && <p className="study-plan-workspace__reason">{planActionReason}</p>}
       {planStatus === "pending" && onCancelPlan && <button className="study-plan-workspace__cancel" type="button" onClick={onCancelPlan}>Hủy yêu cầu</button>}

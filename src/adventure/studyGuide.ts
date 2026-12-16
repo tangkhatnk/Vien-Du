@@ -14,7 +14,7 @@ function checkedGuide(draft: StudyGuideDraft): StudyGuideDraft {
 
 export function studyGuideDownload(draft: StudyGuideDraft): string {
   const { title, text } = checkedGuide(draft);
-  return `${title}\n${"=".repeat(Math.min(title.length, 60))}\n\n${text}\n\nBản ôn tập được tạo bằng AI. Hãy đối chiếu kiến thức và chỉnh sửa trước khi sử dụng.\n`;
+  return `${title}\n${"=".repeat(Math.min(title.length, 60))}\n\n${text}\n\nBản ôn tập do AI tạo. Hãy đối chiếu kiến thức và chỉnh sửa trước khi dùng.\n`;
 }
 
 /** Generation alone never makes an AI guide a reviewed learning source. */
