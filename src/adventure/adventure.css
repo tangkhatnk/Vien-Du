@@ -1050,7 +1050,6 @@
   padding: 16px;
   margin: 16px 0 22px;
   border: 1px solid var(--border);
-  border-left: 4px solid var(--green);
   border-radius: 10px;
   background: var(--surface-raised);
 }
