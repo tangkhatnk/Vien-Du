@@ -74,8 +74,12 @@ test("boarding pass keeps the goal, route, and planned time on a concise ticket"
   assert.match(markup, /V-ABCDEF012345/u);
   assert.doesNotMatch(markup, /Kết thúc phiên|Nghỉ xen kẽ/u);
   assert.doesNotMatch(markup, /Thành phố Bình minh/u);
-  assert.match(markup, /<svg class="boarding-ticket__ornament" aria-hidden="true"/u);
-  assert.match(markup, /<svg class="boarding-ticket__landscape" aria-hidden="true"/u);
+  assert.match(markup, /<strong class="boarding-ticket__station">Rừng Sương mù<\/strong>/u);
+  assert.match(markup, /<h3>Review cell structure<\/h3>/u);
+  assert.match(markup, /<span class="boarding-ticket__tear" aria-hidden="true"><\/span>/u);
+  assert.ok(markup.indexOf("boarding-ticket__paper") < markup.indexOf("boarding-ticket__tear"));
+  assert.ok(markup.indexOf("boarding-ticket__tear") < markup.indexOf("boarding-ticket__stub"));
+  assert.doesNotMatch(markup, /boarding-ticket__(ornament|landscape)/u);
 });
 
 test("boarding pass uses shared-trip wording only for synchronized group sessions", () => {

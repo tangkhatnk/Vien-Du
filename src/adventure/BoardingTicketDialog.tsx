@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { TrainIcon } from "./icons";
 
 /** The last check before departure: boarding starts the session clock, going back keeps editing. */
 export function BoardingTicketDialog({
@@ -31,7 +32,7 @@ export function BoardingTicketDialog({
         {children}
         <div className="choice-row">
           <button type="button" onClick={onCancel}>Sửa lại</button>
-          <button type="button" className="primary" autoFocus disabled={busy} onClick={onBoard}>Lên tàu</button>
+          <button type="button" className="primary" autoFocus disabled={busy} onClick={onBoard}><TrainIcon />Lên tàu</button>
         </div>
       </section>
     </div>

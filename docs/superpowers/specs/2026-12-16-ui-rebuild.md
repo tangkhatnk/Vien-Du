@@ -130,3 +130,26 @@ Khung đăng nhập trong trang tài khoản (`AuthForm`) trước đây là m�
 - Chuyển động duy nhất: tiêu đề cuống vé trượt lên 6px khi đổi chế độ; tắt khi người dùng chọn giảm chuyển động.
 - Dưới 700px, cuống vé nằm trên, đường xé chạy ngang, danh sách ga ẩn đi để biểu mẫu ở gần đầu trang.
 - Ghi chú quyền riêng tư trỏ tới mục "Dữ liệu và quyền riêng tư" ở cuối trang, vì giữa hai phần còn khối công cụ nội bộ.
+
+# Đợt 3: vé lên tàu và màn tập trung
+
+Đợt này vẽ lại hộp thoại vé và màn tập trung. Luồng vé (mục "Vé lên tàu" của `2026-12-11-train-journey-return.md`), đồng hồ phiên, nghỉ theo lịch, tính xao nhãng, toàn màn hình và lưu phiên giữ nguyên.
+
+## Vé lên tàu
+
+- Vé cùng họ với vé đăng nhập: mép trên hổ phách, nửa giấy bên trái, cuống đêm bên phải, giữa là đường xé có hàng lỗ đục và hai khấc. Lỗ và khấc sơn bằng màu nền hộp thoại, như nhìn xuyên qua tấm vé.
+- Nửa giấy màu kem `#f4efe2`, chữ mực `#13233a`, giống nhau ở cả hai chế độ, nên tấm vé nổi lên trên hộp thoại đêm.
+- Trên nửa giấy: dải "Viễn Du" và kiểu chuyến (Một mình, Cùng đoàn, Cùng chuyến); ga đi viết bằng `--font-sign`, nối với tuyến (Qua núi, Ven biển) bằng một đoạn ray; rồi mục tiêu, chủ đề và toa.
+- Cuống đêm (`--rail-bg`, tối hơn hộp thoại một bậc): mã chuyến, thời gian tập trung, giải lao và tổng thời lượng. Tổng thời lượng là con số lớn nhất của cuống, màu hổ phách.
+- Bỏ tranh phong cảnh mờ và hình trang trí trên dải đầu vé. Đoạn ray giữa ga đi và tuyến đã nói điều đó.
+- Nút "Lên tàu" có biểu tượng đầu tàu. "Sửa lại", Esc và trả focus giữ như cũ.
+- Dưới 560px: cuống nằm dưới nửa giấy, đường xé chạy ngang.
+
+## Màn tập trung
+
+- Cảnh tàu và bảng phiên là một khung đêm liền. Từ 1200px, bảng đặt đè góc dưới trái của cảnh như trước. Dưới 1200px, bảng nối ngay dưới cảnh trong cùng khung, ngăn bằng một đường kẻ, không còn là hai khối rời.
+- Khi phiên có nghỉ theo lịch, dưới nhãn "Lượt học 2/3" có một dải ray: mỗi lượt học là một đoạn, mỗi lần nghỉ là một ga nhỏ giữa hai đoạn. Đoạn đã đi và ga đã qua sáng hổ phách, đoạn đang đi sáng một nửa. Dải chỉ để nhìn; nhãn chữ vẫn là thông tin cho trình đọc màn hình.
+- Đồng hồ lật là bảng giờ tàu: mỗi ô nền `--rail-bg`, đường bản lề tối ngang giữa, số màu kem.
+- Hàng điều khiển: "Toàn màn hình" (biểu tượng phóng to/thu nhỏ) và nút sáng/tối là nút phụ bên trái; "Kết thúc và lưu phiên" có biểu tượng cờ, viền rõ, nằm bên phải. Trạng thái toàn màn hình là một dòng chữ nhỏ dưới hàng nút.
+- "Tài liệu" và "Chi tiết phiên" bên dưới khung có mũi tên xoay khi mở, cùng chiều rộng với khung.
+- Không thêm chuyển động mới. Mũi tên xoay tắt khi bật giảm chuyển động.

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { FlipClock } from "./FlipClock";
+import { ExpandIcon } from "./icons";
 import "./quietFocusCanvas.css";
 
 export type QuietFocusCanvasProps = {
@@ -66,13 +67,13 @@ export function QuietFocusCanvas({
         <div className="quiet-focus-canvas__optional">
           {materials != null && (
             <details className="quiet-focus-canvas__disclosure">
-              <summary>Tài liệu</summary>
+              <summary><ExpandIcon />Tài liệu</summary>
               <div className="quiet-focus-canvas__disclosure-content">{materials}</div>
             </details>
           )}
           {details != null && (
             <details className="quiet-focus-canvas__disclosure">
-              <summary>Chi tiết phiên</summary>
+              <summary><ExpandIcon />Chi tiết phiên</summary>
               <div className="quiet-focus-canvas__disclosure-content">{details}</div>
             </details>
           )}

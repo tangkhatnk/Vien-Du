@@ -55,8 +55,8 @@ test("quiet focus gives the goal and live session state names while keeping esse
   const disclosures = [...markup.matchAll(/<details\b[^>]*>/gu)].map(([tag]) => tag);
   assert.equal(disclosures.length, 2);
   assert.ok(disclosures.every(tag => !/\bopen(?:=|\s|>)/u.test(tag)));
-  assert.match(markup, /<details[^>]*>[\s\S]*?<summary>Tài liệu<\/summary>[\s\S]*?Tài liệu về quang hợp[\s\S]*?<\/details>/u);
-  assert.match(markup, /<details[^>]*>[\s\S]*?<summary>Chi tiết phiên<\/summary>[\s\S]*?Bắt đầu lúc 09:00[\s\S]*?<\/details>/u);
+  assert.match(markup, /<details[^>]*>[\s\S]*?<summary><svg[^>]*aria-hidden="true"[\s\S]*?<\/svg>Tài liệu<\/summary>[\s\S]*?Tài liệu về quang hợp[\s\S]*?<\/details>/u);
+  assert.match(markup, /<details[^>]*>[\s\S]*?<summary><svg[^>]*aria-hidden="true"[\s\S]*?<\/svg>Chi tiết phiên<\/summary>[\s\S]*?Bắt đầu lúc 09:00[\s\S]*?<\/details>/u);
   assert.ok(markup.indexOf("Kết thúc phiên") < markup.indexOf("<details"));
 });
 

@@ -76,6 +76,12 @@
   /* A running trip dims everything else. */
   --quiet-bg: #f4f6f9;
 
+  /* Boarding ticket paper: the same cream and ink in both themes, like the night chrome. */
+  --ticket-paper: #f4efe2;
+  --ticket-ink: #13233a;
+  --ticket-ink-muted: #4a5a70;
+  --ticket-rule: #d6ccb6;
+
   /* Study journal notebook: ruled cream paper with a red margin line. */
   --journal-paper: #fbf8f1;
   --journal-paper-edge: #e4dccb;
