@@ -165,10 +165,22 @@ Khung đăng nhập trong trang tài khoản (`AuthForm`) trước đây là m�
 
 # Đợt 5: không gian học
 
-- Giữ khung hai cột của trang ga (nội dung ôn tập bên trái, thiết lập buổi học bên phải, cột phải nền nổi hơn một bậc).
+- Giữ khung hai cột của trang ga (nội dung ôn tập bên trái, thiết lập buổi học bên phải, cột phải nền nổi hơn một bậc). Đợt 6 thay bố cục này.
 - Bên trong khung, mỗi khối là một phần ngăn bằng đường kẻ, không còn là thẻ trong thẻ: "Giải bài tập bằng AI", khung "Nhờ AI soạn", ô nhập đề, giải lao giữa giờ, câu hỏi ôn tập cùng Quiz AI, và quy tắc chuyến đi. Ô "Tổng thời lượng" vẫn có viền vì đó là phần tóm tắt.
 - Việc làm phẳng chỉ áp dụng trong khung này. Bộ chọn thời lượng ở phần hướng dẫn và form chuyến nhanh vẫn giữ khung giải lao như cũ.
 - Ô tích "Chuẩn bị câu hỏi trong lúc học" nằm cạnh nhãn của nó (trước đây bị đẩy lên dòng riêng).
 - Nút chọn tệp được tạo kiểu như nút phụ.
 - Bỏ hai dòng phụ đề "Hành trang học tập" và "Lộ trình của bạn"; tiêu đề hai cột đã đủ.
 - Không đổi logic soạn lộ trình, nội dung ôn tập, bài tập, quiz hay thời lượng.
+
+# Đợt 6: vé chuyến tiếp theo ở trang ga
+
+Liên quan: #154. Trước đợt này, nút "Bắt đầu buổi học" nằm ở khoảng 4298px trên trang cao 4656px khi xem trên điện thoại 390px, sau phần nhập nội dung, bài tập AI, giải lao, câu hỏi và quy tắc.
+
+- Khung trang ga còn một cột. Khối đầu tiên là "Chuyến tiếp theo": mục tiêu, chủ đề, thời lượng (kèm giải lao) và nút bắt đầu, có mép trên hổ phách như vé lên tàu.
+- Từ 1100px trở lên, mục tiêu và chủ đề nằm bên trái, bộ chọn thời lượng bên phải, nút bắt đầu ở dưới.
+- Nội dung ôn tập (kể cả bài tập AI), câu hỏi sau buổi học và quy tắc chuyến đi nằm trong một mục mở rộng "Tùy chỉnh chuyến đi" ngay dưới vé. Dòng tóm tắt cho biết đã có nội dung hay chưa và số câu hỏi, hoặc báo "Số câu hỏi chưa hợp lệ".
+- Bên trong mục đó, nội dung ôn tập và câu hỏi giữ hai cột như trước; dưới 1100px xếp thành một cột.
+- Mục này đóng khi mở trang. Nó tự mở khi có điều đang chặn nút bắt đầu (bản ôn tập AI chờ xác nhận, đang đọc tệp, số câu hỏi sai) và khi một trang khác chuyển focus vào bên trong (nút "Thêm ghi chú", "Tải tài liệu", "Nhờ AI soạn" ở thư viện, hay mở lại nguồn đã ôn).
+- Các điều khiển bị ẩn vẫn được giữ trong trang, nên giá trị mặc định và phần chuẩn bị đang chạy không mất. Không đổi cách bắt đầu phiên, giải lao, tính xao nhãng hay hộp thoại vé.
+
