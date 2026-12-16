@@ -41,7 +41,7 @@ export function JourneyHero({ progress, scene }: {
           aria-valuenow={percent}
           aria-valuetext={atTerminal ? `Đã tới ga cuối, ${studiedMinutes} phút học thêm` : `${shownMinutes} trên ${stopMinutes} phút`}
         >
-          <span style={{ width: `${percent}%` }} />
+          <span style={{ transform: `scaleX(${percent / 100})` }} />
         </div>
         <p className="journey-hero__next">
           {atTerminal

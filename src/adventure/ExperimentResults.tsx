@@ -312,8 +312,8 @@ export function ExperimentResults() {
     {data && <><p>{data.total} phiên đã lưu</p>
       {data.runs.length ? <ExperimentRunList runs={data.runs} />
         : <div className="panel"><h2>Chưa có phiên học</h2><p>Phiên học đã lưu sẽ xuất hiện tự động tại đây.</p></div>}
-      <div className="choice-row"><button disabled={loading || offset === 0} onClick={() => { setLoading(true); setData(null); setOffset(Math.max(0, offset - 50)); }}>Trang trước</button>
-        <button disabled={loading || offset + 50 >= data.total} onClick={() => { setLoading(true); setData(null); setOffset(offset + 50); }}>Trang sau</button></div></>}
+      {(offset > 0 || data.total > 50) && <div className="choice-row"><button disabled={loading || offset === 0} onClick={() => { setLoading(true); setData(null); setOffset(Math.max(0, offset - 50)); }}>Trang trước</button>
+        <button disabled={loading || offset + 50 >= data.total} onClick={() => { setLoading(true); setData(null); setOffset(offset + 50); }}>Trang sau</button></div>}</>}
     <p className="material-hint">Khoảng học không tính giờ nghỉ; thời gian thực học không tính lúc xao nhãng. CSV có tối đa 10.000 phiên gần nhất.</p>
   </section>;
 }

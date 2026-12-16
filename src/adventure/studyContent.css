@@ -34,8 +34,7 @@
 .study-notes-input__help {
   padding: 10px 12px;
   background: var(--surface-inset);
-  border-left: 3px solid var(--accent);
-  border-radius: 0 8px 8px 0;
+  border-radius: 8px;
 }
 
 .study-notes-input textarea {

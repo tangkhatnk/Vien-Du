@@ -1,12 +1,22 @@
-import test from 'node:test';
+import test, { before } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { StudyGuideArticle, StudyGuideInlineText } from '../src/adventure/StudyGuideRenderer.ts';
+import { StudyGuideArticle, StudyGuideInlineText, loadStudyGuideMath } from '../src/adventure/StudyGuideRenderer.ts';
 import { createStudyGuideReviewState, hasPendingStudyGuide, reduceStudyGuideReview } from '../src/adventure/studyGuideReview.ts';
 
 const studyGuideStyles = readFileSync(new URL('../src/adventure/studyGuide.css', import.meta.url), 'utf8');
+const rendererSource = readFileSync(new URL('../src/adventure/StudyGuideRenderer.ts', import.meta.url), 'utf8');
+
+before(() => loadStudyGuideMath());
+
+test('KaTeX and its stylesheet load on demand, not with the first download', () => {
+  assert.doesNotMatch(rendererSource, /^import .*katex/mu);
+  assert.doesNotMatch(studyGuideStyles, /katex\.min\.css/u);
+  assert.match(rendererSource, /import\("katex"\)/u);
+  assert.match(rendererSource, /import\("katex\/dist\/katex\.min\.css"\)/u);
+});
 
 function renderArticle(title, text) {
   return renderToStaticMarkup(createElement(StudyGuideArticle, { title, text }));
