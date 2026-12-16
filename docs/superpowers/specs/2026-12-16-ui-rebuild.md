@@ -80,3 +80,38 @@ Mọi chuyển động của giao diện dùng chung token trong `theme.css`, th
 ## Các đợt sau
 
 Màn tập trung và vé; không gian học, bài tập, quiz, kết thúc; thư viện, nhật ký, lịch sử, báo cáo, tài khoản, quản trị.
+
+# Đợt 2: cảnh tàu, bản đồ, toa tàu
+
+Cảnh tàu chạy, bản đồ khám phá và trang Toa trước đây dùng ba cách vẽ khác nhau (đồng cỏ phấn màu, tờ giấy sáng, toa ban ngày), không theo tông "Đường ray đêm". Đợt này vẽ lại cả ba theo một ngôn ngữ chung. Hình học, chuyển động, sương và kích thước tàu giữ nguyên.
+
+## Ý chính
+
+Vùng quê đang ngủ, đoàn tàu là nguồn sáng ấm duy nhất đang chạy qua. Cả ba bề mặt là cảnh đêm ở cả chế độ sáng lẫn tối, giống phần chrome của tàu.
+
+- Đất xanh đêm ngả lục `#1d3b4c`, ruộng lúa nước `#183449` có vệt trăng, sông `#10263d`.
+- Ánh trăng `#c9d6e6` từ góc trên bên trái viền ngọn cây, mặt nước và mép đường ray.
+- Nhà dân là mái tối với một quầng đèn kem nhạt hắt ra sân, không dùng hổ phách.
+- Hổ phách `#f2b544` chỉ dành cho đoàn tàu: đèn pha và luồng sáng phía trước, cửa sổ sáng đèn, viền toa đang chọn, và vạch tuyến đã đi trên bản đồ.
+- Bốn màu toa giữ nguyên vì máy chủ kiểm tra đúng bốn giá trị đó; mỗi toa có viền kem để tách khỏi nền.
+
+## Cảnh tàu
+
+- Khung cảnh có lớp `night-surface`, nên thanh công cụ và chú thích cũng là chrome đêm.
+- Đường ray: đá ba-lát tối, tà vẹt tối, ray thép sáng nhạt.
+- Đầu tàu xanh đêm có đèn pha và một vệt sáng chiếu lên đường ray phía trước. Toa có hàng cửa sổ sáng hai bên và một dải sáng mờ hắt xuống ba-lát.
+- Ga, trạm nghỉ, ga cuối: sân ga đá nhạt, mái tối, hai đèn kem. Biển tên ga dùng `--font-sign` trên bảng xanh đêm.
+- Không có `filter` nào trong lớp cảnh đang trôi.
+
+## Bản đồ
+
+- Nền là hải đồ đêm `#13233a` có lưới kinh vĩ rất mờ. Hồ, biển, sông dùng cùng bảng màu với cảnh tàu.
+- Tuyến đã đi là vạch hổ phách có quầng sáng nhẹ. Ga đã mở là vòng hổ phách, tên ga dùng `--font-sign`.
+- Sương là màn sương đêm sáng hơn mặt đất một bậc, để vùng chưa tới vẫn đọc được là bị che.
+- Khối tiến độ khám phá và chú giải đọc token, nên đúng màu ở cả hai chế độ.
+
+## Trang Toa
+
+- Toa nhìn ngang dưới trăng, sau lưng là núi đá vôi, trước mặt là ruộng nước phản chiếu trăng.
+- Cửa sổ sáng đèn hổ phách, ánh đèn hắt xuống ruộng. Đồ trang trí ở cửa sổ đầu (chậu cây, chồng sách, dây sao giấy) vẽ bằng SVG thành bóng đen trên nền đèn, không còn dùng ký tự Unicode.
+- Gradient trong cảnh có `id` riêng theo `useId`, nên nhiều cảnh trên một trang không đè nhau.
