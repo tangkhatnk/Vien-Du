@@ -7,6 +7,7 @@ import { MaterialSourceReader } from "./MaterialSourceReader";
 import { QuietFocusCanvas } from "./QuietFocusCanvas";
 import { StudyExerciseQuestionViewer } from "./StudyExercisePreparation";
 import { FocusStudyCompanion } from "./StudySessionPresentation";
+import { ExitFullscreenIcon, FlagIcon, FullscreenIcon } from "./icons";
 import { ThemeToggle } from "./theme";
 import { useStudyFullscreen } from "./useStudyFullscreen";
 import { breakStatus, elapsedSeconds, focused, studyStageStatus, totalDuration, tripSceneTiming, type ActiveTrip } from "./focus";
@@ -105,6 +106,9 @@ export function FocusSessionView({
                 <p className="focus-phase-label">
                   {rest ? `Nghỉ giải lao ${rest.index}/${rest.count}` : `Lượt học ${(studyStage?.index ?? 0) + 1}/${studyStage?.count ?? 1}`}
                 </p>
+                {rest
+                  ? <FocusLegRail legs={rest.count + 1} leg={rest.index - 1} resting />
+                  : <FocusLegRail legs={studyStage?.count ?? 1} leg={studyStage?.index ?? 0} resting={false} />}
                 <p className="focus-next">
                   {rest
                     ? `Tự tiếp tục lượt học ${rest.index + 1}/${rest.count + 1} lúc ${new Date(rest.endsAt).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`
@@ -134,16 +138,25 @@ export function FocusSessionView({
               : undefined}
             essentialControls={
               <div className="focus-controls">
-                <ThemeToggle />
                 <div className="study-fullscreen-control">
-                  <button ref={fullscreenContinueRef} type="button" onClick={studyFullscreen.toggle} aria-pressed={studyFullscreen.isFullscreen} disabled={studyFullscreen.status === "pending" && !studyFullscreen.isFullscreen}>
-                    {studyFullscreen.isFullscreen ? "Thoát toàn màn hình" : "Toàn màn hình"}
+                  <button
+                    ref={fullscreenContinueRef}
+                    type="button"
+                    className="focus-icon-button"
+                    onClick={studyFullscreen.toggle}
+                    aria-pressed={studyFullscreen.isFullscreen}
+                    aria-label={studyFullscreen.isFullscreen ? "Thoát toàn màn hình" : "Toàn màn hình"}
+                    title={studyFullscreen.isFullscreen ? "Thoát toàn màn hình" : "Toàn màn hình"}
+                    disabled={studyFullscreen.status === "pending" && !studyFullscreen.isFullscreen}
+                  >
+                    {studyFullscreen.isFullscreen ? <ExitFullscreenIcon /> : <FullscreenIcon />}
                   </button>
-                  {studyFullscreen.message && !studyFullscreen.restorePrompt && <span className="study-fullscreen-status" role="status">{studyFullscreen.message}</span>}
                 </div>
-                <button disabled={deviceClockBehind} onClick={() => setConfirm("finish")}>
-                  Kết thúc và lưu phiên
+                <ThemeToggle />
+                <button className="focus-finish" disabled={deviceClockBehind} onClick={() => setConfirm("finish")}>
+                  <FlagIcon />Kết thúc và lưu phiên
                 </button>
+                {studyFullscreen.message && !studyFullscreen.restorePrompt && <span className="study-fullscreen-status" role="status">{studyFullscreen.message}</span>}
               </div>
             }
             materials={active.document || active.sources?.length || active.materials?.length || studyExercisePreparation?.plannedSessionId === active.id
@@ -180,4 +193,23 @@ export function FocusSessionView({
         </section>
     </>
   );
+}
+
+/**
+ * The session's study legs as a stretch of track: one segment per leg, one stop per
+ * scheduled break. Decorative; the phase label beside it carries the same facts.
+ * `leg` is the zero-based leg in progress, or while resting the leg just finished.
+ */
+export function FocusLegRail({ legs, leg, resting }: { legs: number; leg: number; resting: boolean }) {
+  if (legs < 2) return null;
+  const parts = [];
+  for (let i = 0; i < legs; i += 1) {
+    const legState = i < leg || (resting && i === leg) ? "done" : i === leg ? "current" : "ahead";
+    parts.push(<span key={`leg-${i}`} className="focus-leg-rail__leg" data-state={legState} />);
+    if (i < legs - 1) {
+      const stopState = i < leg ? "passed" : resting && i === leg ? "here" : "ahead";
+      parts.push(<span key={`stop-${i}`} className="focus-leg-rail__stop" data-state={stopState} />);
+    }
+  }
+  return <div className="focus-leg-rail" aria-hidden="true">{parts}</div>;
 }
