@@ -45,6 +45,10 @@ export type StudyFullscreenController = {
   readonly initialPrompt: boolean;
 };
 
+// A browser can leave requestFullscreen unsettled (for example in a background tab);
+// past this the request is reported as failed so the button can be pressed again.
+export const STUDY_FULLSCREEN_PENDING_TIMEOUT_MS = 5000;
+
 const messages: Record<StudyFullscreenStatus, string> = {
   idle: "",
   pending: "Đang bật toàn màn hình…",
@@ -76,6 +80,7 @@ export function createStudyFullscreenController(
   const pendingRequests = new Map<number, PendingRequest>();
   const ownedTargets = new Set<FullscreenTarget>();
   const exitingTargets = new Set<FullscreenTarget>();
+  let pendingTimer: ReturnType<typeof setTimeout> | undefined;
 
   const isFullscreen = () => {
     const current = document.fullscreenElement;
@@ -94,6 +99,7 @@ export function createStudyFullscreenController(
   };
 
   const emit = () => {
+    if (statusValue !== "pending") clearTimeout(pendingTimer);
     if (!disposed) onSnapshot(snapshot());
   };
 
@@ -248,6 +254,13 @@ export function createStudyFullscreenController(
     currentRequestId = requestId;
     pendingRequests.set(requestId, { target, confirmed: false });
     setStatus("pending");
+    clearTimeout(pendingTimer);
+    pendingTimer = setTimeout(() => {
+      if (disposed || requestId !== currentRequestId || statusValue !== "pending") return;
+      // A late fullscreenchange still marks the element as owned and active.
+      invalidateCurrentRequest();
+      setStatus("failed");
+    }, STUDY_FULLSCREEN_PENDING_TIMEOUT_MS);
 
     // Keep this invocation synchronous: browsers require the call itself to
     // remain in the user's gesture stack.
@@ -365,6 +378,7 @@ export function createStudyFullscreenController(
       if (document.fullscreenElement === target) exitExactOwnedTarget(target);
     }
 
+    clearTimeout(pendingTimer);
     statusValue = "idle";
     disposed = true;
     document.removeEventListener("fullscreenchange", handleFullscreenChange);
