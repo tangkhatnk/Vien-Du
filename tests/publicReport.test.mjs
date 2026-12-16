@@ -195,3 +195,14 @@ test("trend axis maximum used by the admin charts halves into whole units", asyn
   assert.equal(trendAxisMaximum([29], true), 120);
   assert.equal(trendAxisMaximum([3601], true), 3720);
 });
+
+test("an empty report period shows one empty state with one action instead of zeroed charts", () => {
+  const emptyReport = { ...report, totals: { ...report.totals, sessionCount: 0 } };
+  const html = renderToStaticMarkup(React.createElement(component.PublicReportContent, {
+    report: emptyReport, days: 7, loading: false, error: null, onRetry() {}, onDaysChange() {}, onStart() {},
+  }));
+  assert.match(html, /<h2>Chưa có chuyến học nào trong 7 ngày qua<\/h2>/u);
+  assert.equal(html.match(/<button/gu)?.length, 1);
+  assert.doesNotMatch(html, /public-report__stats|public-report__chart-grid|<table/u);
+  assert.match(html, /7:00 sáng giờ Việt Nam/u);
+});
