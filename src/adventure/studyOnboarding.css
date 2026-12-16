@@ -224,7 +224,7 @@
 .study-onboarding__step {
   margin: 24px 0;
   padding: 20px;
-  border-left: 3px solid var(--primary);
+  border-radius: var(--radius);
   background: color-mix(in srgb, var(--surface) 82%, var(--primary) 18%);
 }
 

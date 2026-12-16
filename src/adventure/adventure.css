@@ -330,7 +330,7 @@
 .page-heading p {
   font-size: var(--text-sm);
   margin-top: 13px;
-  max-width: 660px;
+  max-width: 68ch;
 }
 .orange {
   color: var(--orange);
@@ -826,6 +826,7 @@
   margin-bottom: 0;
 }
 .info-box p {
+  max-width: 72ch;
   font-size: var(--text-sm);
   margin-top: 8px;
 }
@@ -1050,7 +1051,6 @@
   padding: 16px;
   margin: 16px 0 22px;
   border: 1px solid var(--border);
-  border-left: 4px solid var(--green);
   border-radius: 10px;
   background: var(--surface-raised);
 }
@@ -1095,18 +1095,6 @@
   min-width: 170px;
   text-align: center;
   flex: 1;
-}
-.mini-car {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 85px;
-  height: 64px;
-  color: var(--on-fill);
-  font-size: 50px;
-  border-radius: 12px;
-  margin: 0 auto;
-  border-bottom: 8px solid var(--line-strong);
 }
 .member button {
   font-size: var(--text-xs);
@@ -1634,9 +1622,6 @@
 .modal-backdrop {
   backdrop-filter: blur(5px);
   animation: backdrop-dim var(--motion-standard) var(--ease-out) both;
-}
-.adventure .progress {
-  transition: width var(--motion-slow) var(--ease-in-out);
 }
 @keyframes modal-arrive {
   from {

@@ -1,9 +1,12 @@
-import test from 'node:test';
+import test, { before } from 'node:test';
 import assert from 'node:assert/strict';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MaterialSourceReader, MaterialSourceReviewButton } from '../src/adventure/MaterialSourceReader.ts';
 import { createMaterialSource, quizSourceText } from '../src/adventure/materialSources.ts';
+import { loadStudyGuideMath } from '../src/adventure/StudyGuideRenderer.ts';
+
+before(() => loadStudyGuideMath());
 
 test('shows a safe formatted source by default without changing the original or bypassing review', () => {
   const original = '# Phân tử nước\n\nNước có **vai trò** trong trao đổi chất.\n\n- Hòa tan chất\n- Điều hòa nhiệt độ\n\n<img src=x onerror=alert(1)>';
