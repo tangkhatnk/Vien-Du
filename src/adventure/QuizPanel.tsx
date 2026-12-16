@@ -191,12 +191,7 @@ export function QuizPanel({
   const correctedTotal = session.effectiveMetrics?.quizTotal ?? null;
   return (
     <section className="quiz-panel" aria-labelledby="quiz-panel-title">
-      <div className="quiz-panel-heading">
-        <div>
-          <span className="eyebrow">Ôn tập phiên học</span>
-          <h2 id="quiz-panel-title">Câu hỏi học tập</h2>
-        </div>
-      </div>
+      <h3 id="quiz-panel-title" className="quiz-panel-title">Câu hỏi học tập</h3>
       {hasCorrectedQuizResult && (
         <p className="quiz-corrected-result" role="status">
           Điểm theo lịch sử đã điều chỉnh: {correctedScore === null || correctedTotal === null
@@ -212,12 +207,12 @@ export function QuizPanel({
       )}
       {assessment ? (
         <div className="quiz-result" role="status">
-          <h3>{hasCorrectedQuizResult || hasCorrectedTopic ? "Điểm chấm ban đầu" : "Điểm"}: {assessment.score}/{assessment.total}</h3>
+          <h4>{hasCorrectedQuizResult || hasCorrectedTopic ? "Điểm chấm ban đầu" : "Điểm"}: {assessment.score}/{assessment.total}</h4>
           {assessment.feedback ? (
             <>
               {wrongAnswers.length ? (
                 <div>
-                  <h4>Kiến thức nên ôn lại</h4>
+                  <h5>Kiến thức nên ôn lại</h5>
                   {gaps.length ? <ul>
                     {gaps.map((gap) => (
                       <li key={gap.knowledgePoint.toLocaleLowerCase()}>

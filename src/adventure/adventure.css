@@ -1198,7 +1198,7 @@
   margin-top: 18px;
   padding-top: 4px;
 }
-.quiz-panel-heading h2 {
+.quiz-panel-title {
   margin: 2px 0 8px;
 }
 .quiz-panel > p,
@@ -1299,11 +1299,13 @@
   background: var(--surface-raised);
   padding: 18px;
 }
-.quiz-result h3 {
+.quiz-result h4 {
+  font-size: var(--text-lg);
   margin-top: 0;
 }
-.quiz-result h4 {
+.quiz-result h5 {
   margin-bottom: 4px;
+  font-size: var(--text-sm);
 }
 .quiz-result li {
   margin: 6px 0;
