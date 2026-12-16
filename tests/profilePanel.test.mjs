@@ -120,7 +120,8 @@ test("guest profile keeps the supplied sign-in form and explains how to reach pr
     authContent: React.createElement("form", { "aria-label": "Đăng nhập" }, "Form đăng nhập"),
   });
 
-  assert.match(markup, /Bạn lữ hành trên thiết bị này/u);
+  assert.match(markup, /Chế độ khách/u);
+  assert.match(markup, /<h2>Bạn lữ hành<\/h2>/u);
   assert.match(markup, /Form đăng nhập/u);
   assert.match(markup, /Đăng nhập bằng tài khoản được cấp quyền quản trị/u);
   assert.doesNotMatch(markup, /Đồng bộ tài khoản|Đăng xuất|Sao chép mã tài khoản/u);

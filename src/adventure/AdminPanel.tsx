@@ -469,7 +469,7 @@ export function AdminOverview({ report, scopeLabel }: { report: AdminReport; sco
       <MetricCard label="Phiên trong báo cáo" value={totals.sessionCount.toLocaleString("vi-VN")} note={`${report.matchingSessionCount.toLocaleString("vi-VN")} phiên khớp · giới hạn phân tích ${report.analysisLimit.toLocaleString("vi-VN")} phiên`} />
       <MetricCard label="Thời lượng học dự kiến" value={formatAdminDuration(totals.plannedStudySeconds)} />
       <MetricCard label="Thời gian học thực tế" value={formatAdminDuration(totals.actualStudySeconds)} note="Đã trừ thời gian nghỉ theo lịch" />
-      <MetricCard label="Thời gian tập trung" value={formatAdminDuration(totals.focusedSeconds)} note="Khoảng focus và học tài liệu đã lưu" />
+      <MetricCard label="Thời gian tập trung" value={formatAdminDuration(totals.focusedSeconds)} note="Gồm thời gian tập trung và ôn tài liệu đã lưu" />
       <MetricCard label="Đạt mục tiêu thời gian" value={`${totals.completedSessions} · ${percent(totals.completionPercent)}`} note="Đủ thời lượng học dự kiến" />
       <MetricCard label="Lượt xao nhãng" value={totals.distractions.toLocaleString("vi-VN")} />
       <MetricCard label="Độ phủ quiz" value={percent(totals.quizCoveragePercent)} note={`${totals.gradedQuizSessions} phiên có quiz đã chấm`} />
@@ -487,8 +487,8 @@ export function AdminOverview({ report, scopeLabel }: { report: AdminReport; sco
     <section className="admin-overview-section">
       <h3>Xu hướng hàng ngày · UTC</h3>
       <div className="admin-chart-grid">
-        <TrendChart chartId="admin-focus-trend" title="Thời gian tập trung" description="Tổng thời gian focus và học tài liệu đã lưu mỗi ngày." rows={report.daily} value={(row) => row.focusedSeconds} formatValue={formatAdminDuration} />
-        <TrendChart chartId="admin-session-trend" title="Số phiên mỗi ngày" description="Số phiên bắt đầu mỗi ngày UTC." rows={report.daily} value={(row) => row.sessionCount} />
+        <TrendChart chartId="admin-focus-trend" title="Thời gian tập trung" description="Tổng thời gian tập trung và ôn tài liệu đã lưu mỗi ngày." rows={report.daily} value={(row) => row.focusedSeconds} formatValue={formatAdminDuration} />
+        <TrendChart chartId="admin-session-trend" title="Số phiên mỗi ngày" description="Số phiên bắt đầu mỗi ngày." rows={report.daily} value={(row) => row.sessionCount} />
         <TrendChart chartId="admin-completion-trend" title="Hoàn tất / phiên" description="Tỷ lệ phiên đạt mục tiêu trong tổng số phiên của ngày; số phiên là mẫu số." rows={report.daily} value={(row) => row.sessionCount ? row.completionPercent : null} maximum={100} formatValue={percent} />
         <TrendChart chartId="admin-quiz-coverage-trend" title="Độ phủ quiz theo ngày" description="Phiên có quiz đã chấm trên tổng phiên của ngày; số phiên là mẫu số." rows={report.daily} value={(row) => row.sessionCount ? row.quizCoveragePercent : null} maximum={100} formatValue={percent} />
         <TrendChart chartId="admin-quiz-score-trend" title="Điểm quiz theo ngày" description="Điểm đạt trên tổng điểm ở các quiz đã chấm; ngày không có quiz đã chấm được để trống." rows={report.daily} value={(row) => row.quizScorePercent} maximum={100} formatValue={percent} />
@@ -1588,7 +1588,7 @@ export function AdminPanel({ onClose, onAccessDenied, currentUserId }: {
     </section>}
 
     <footer className="admin-panel-footer">
-      Thời gian tập trung là focus và học tài liệu đã lưu; thời gian học thực tế tính theo thời lượng phiên sau khi trừ nghỉ đã lên lịch. Điểm quiz chỉ tính các phiên có kết quả chấm.
+      Thời gian tập trung gồm phần tập trung và ôn tài liệu đã lưu; thời gian học thực tế tính theo thời lượng phiên sau khi trừ nghỉ đã lên lịch. Điểm quiz chỉ tính các phiên có kết quả chấm.
     </footer>
   </section>;
 }

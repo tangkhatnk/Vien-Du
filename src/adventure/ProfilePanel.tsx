@@ -100,9 +100,9 @@ export function ProfilePanel({ account, connectionLabel, journey, stats, admin, 
         {(account?.name.trim().slice(0, 1) || "B").toLocaleUpperCase("vi-VN")}
       </div>
       <div className="profile-identity-copy">
-        <p className="profile-card-kicker">{account ? "Tài khoản Viễn Du" : "Hành trình trên thiết bị này"}</p>
-          <h2>{account?.name ?? "Bạn lữ hành trên thiết bị này"}</h2>
-        <p>{account?.email ?? "Dữ liệu đang được lưu trên thiết bị này."}</p>
+        <p className="profile-card-kicker">{account ? "Tài khoản Viễn Du" : "Chế độ khách"}</p>
+          <h2>{account?.name ?? "Bạn lữ hành"}</h2>
+        {account && <p>{account.email}</p>}
         {connectionLabel && <span className="profile-connection-label">{connectionLabel}</span>}
       </div>
       {account && <div className="profile-account-id">
