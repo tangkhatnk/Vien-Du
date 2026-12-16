@@ -17,7 +17,7 @@ test("public report is reachable from navigation and registered on the API app",
   assert.match(adventure, /import \{ PublicReport \} from "\.\/PublicReport"/u);
   assert.match(frame, /\{ id: "report"[\s\S]*?label: "Báo cáo", mobileLabel: "Báo cáo" \}/u);
   assert.match(navigation, /"report"/u);
-  assert.match(adventure, /view === "report" && <PublicReport \/>/u);
+  assert.match(adventure, /view === "report" && <PublicReport onStart=\{\(\) => go\("station"\)\} \/>/u);
   assert.match(adventure, /view === "experiments" && <ExperimentResults \/>/u);
   assert.match(app, /import \{ publicReportRoutes \} from "\.\/publicReport\.js"/u);
   assert.match(app, /publicReportRoutes\(app, db\)/u);

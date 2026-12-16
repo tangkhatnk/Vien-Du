@@ -70,16 +70,18 @@ test("tutorial presents one current task with continue, back, and a direct works
 
 test("each guide step has one focused heading, visible progress, and only its matching live control", () => {
   const expected = [
-    ["1. Xem hoặc sửa mục tiêu", "Goal control"],
-    ["2. Chọn cách bắt đầu với nội dung", "Ghi nội dung"],
-    ["3. Điều chỉnh thời lượng", "Duration control"],
-    ["4. Tự kiểm tra sau khi tập trung", "Retrieval control"],
+    ["Xem hoặc sửa mục tiêu", "Goal control"],
+    ["Chọn cách bắt đầu với nội dung", "Ghi nội dung"],
+    ["Điều chỉnh thời lượng", "Duration control"],
+    ["Tự kiểm tra sau khi tập trung", "Retrieval control"],
   ];
 
   for (const [step, [heading, currentControl]] of expected.entries()) {
     const html = markup(tutorialAt(step));
     assert.match(html, new RegExp(`<h1[^>]*>${heading}<\\/h1>`, "u"));
-    assert.ok(html.includes(`<li aria-current="step"><span aria-hidden="true">${step + 1}</span>`));
+    // Tutorial steps follow the two survey steps on the same numbered list.
+    assert.ok(html.includes(`<li aria-current="step"><span aria-hidden="true">${step + 3}</span>`));
+    assert.ok(html.includes(`Hướng dẫn · bước ${step + 3}/6`));
     assert.ok(html.includes(currentControl), `step ${step + 1} should render its current control`);
     assert.match(html, />Bỏ qua hướng dẫn, học ngay<\/button>/u);
     for (const inactiveControl of ["Goal control", "Duration control", "Retrieval control"].filter((label) => label !== currentControl)) {

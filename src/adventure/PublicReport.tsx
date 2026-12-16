@@ -108,6 +108,7 @@ export function PublicReportContent({
   error,
   onRetry,
   onDaysChange,
+  onStart,
 }: {
   report: PublicReport | null;
   days: PublicReportPeriod;
@@ -115,7 +116,9 @@ export function PublicReportContent({
   error: string | null;
   onRetry: () => void;
   onDaysChange: (days: PublicReportPeriod) => void;
+  onStart?: () => void;
 }) {
+  const empty = report?.totals.sessionCount === 0;
   return <section className="public-report" aria-labelledby="public-report-title">
     <header className="public-report__header">
       <div>
@@ -137,7 +140,7 @@ export function PublicReportContent({
     </header>
 
     <p className="public-report__privacy">
-      Báo cáo chỉ có số liệu tổng hợp, không có thông tin tài khoản, mục tiêu cá nhân hay nội dung tài liệu. Ngày tính theo UTC.
+      Báo cáo chỉ có số liệu tổng hợp, không có thông tin tài khoản, mục tiêu cá nhân hay nội dung tài liệu. Mỗi ngày trong báo cáo bắt đầu lúc 7:00 sáng giờ Việt Nam (0:00 UTC).
     </p>
 
     {loading && <p className="public-report__message" role="status">Đang tải báo cáo…</p>}
@@ -150,8 +153,13 @@ export function PublicReportContent({
       Đã phân tích {numberFormat.format(report.recordsAnalyzed)} trên {numberFormat.format(report.matchingSessionCount)} phiên khớp trong {report.days} ngày gần nhất. Phân tích tối đa {numberFormat.format(report.analysisLimit)} phiên; số liệu, biểu đồ, bảng và CSV chỉ tính phần này.
     </p>}
 
-    {!loading && !error && report && <>
-      {report.totals.sessionCount === 0 && <p className="public-report__message" role="status">Chưa có dữ liệu tổng hợp.</p>}
+    {!loading && !error && empty && <div className="public-report__empty" role="status">
+      <h2>Chưa có chuyến học nào trong {days} ngày qua</h2>
+      <p>Khi có phiên học được lưu, số liệu và biểu đồ sẽ hiện ở đây.</p>
+      {onStart && <button type="button" className="primary" onClick={onStart}>Bắt đầu chuyến học</button>}
+    </div>}
+
+    {!loading && !error && report && !empty && <>
       <dl className="public-report__stats" aria-label="Số liệu tổng quan">
         <div><dt>Số chuyến học</dt><dd>{numberFormat.format(report.totals.sessionCount)}</dd></div>
         <div><dt>Thời gian học</dt><dd>{formatSeconds(report.totals.actualStudySeconds)}</dd></div>
@@ -165,7 +173,7 @@ export function PublicReportContent({
             <p className="public-report__eyebrow">{report.days} ngày gần nhất</p>
             <h2 id="public-report-daily-title">Xu hướng hàng ngày</h2>
           </div>
-          <p>Ngày bắt đầu phiên và các mốc trên biểu đồ dùng UTC.</p>
+          <p>Phiên được xếp theo ngày bắt đầu, tính từ 7:00 sáng giờ Việt Nam.</p>
         </div>
         <div className="public-report__chart-grid">
           <DailyTrendChart chartId="public-focus-trend" title="Thời gian tập trung" description="Tổng thời gian tập trung và ôn tài liệu đã lưu mỗi ngày." rows={report.daily} value={(row) => row.focusedSeconds} duration formatValue={formatSeconds} />
@@ -227,7 +235,7 @@ export function PublicReportContent({
   </section>;
 }
 
-export function PublicReport() {
+export function PublicReport({ onStart }: { onStart?: () => void }) {
   const [report, setReport] = useState<PublicReport | null>(null);
   const [days, setDays] = useState<PublicReportPeriod>(7);
   const [loading, setLoading] = useState(true);
@@ -255,5 +263,6 @@ export function PublicReport() {
     error={error}
     onRetry={() => setReload((value) => value + 1)}
     onDaysChange={setDays}
+    onStart={onStart}
   />;
 }

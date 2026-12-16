@@ -51,35 +51,21 @@ const FALLBACK_TOPICS: Topic[] = [
   { id: "other", name: "Môn khác" },
 ];
 
-const SURVEY_STATIONS = ["Mục tiêu", "Thời lượng"] as const;
-const TUTORIAL_STATIONS = ["Mục tiêu", "Nội dung", "Thời lượng", "Tự kiểm tra"] as const;
-
-/** currentStep -1 marks a segment not reached yet; steps.length marks one already passed. */
-function ProgressTrail({ name, label, steps, currentStep }: {
-  name: string;
-  label: string;
-  steps: readonly string[];
-  currentStep: number;
-}) {
-  return <div className="study-onboarding__segment" style={{ flexGrow: steps.length }}>
-    <span className="study-onboarding__segment-name" aria-hidden="true">{name}</span>
-    <ol className="study-onboarding__progress" aria-label={label}>
-      {steps.map((step, index) => <li key={step} aria-current={index === currentStep ? "step" : undefined}
-        data-complete={index < currentStep ? "true" : undefined}>
-        <span aria-hidden="true">{index + 1}</span>
-        <span>{step}</span>
-      </li>)}
-    </ol>
-  </div>;
-}
+/** Survey then tutorial, numbered as one run so the learner sees the whole count once. */
+const GUIDE_STATIONS = ["Mục tiêu", "Thời lượng", "Xem lại mục tiêu", "Nội dung", "Chỉnh thời lượng", "Tự kiểm tra"] as const;
+const SURVEY_STEPS = 2;
 
 /** The survey and the tutorial drawn as the first stations of one line that ends at the learner's own route. */
 function GuideLine({ phase, step }: { phase: "survey" | "tutorial"; step: number }) {
+  const current = phase === "survey" ? step : SURVEY_STEPS + step;
   return <div className="study-onboarding__line">
-    <ProgressTrail name="Khảo sát" label="Tiến trình khảo sát" steps={SURVEY_STATIONS}
-      currentStep={phase === "survey" ? step : SURVEY_STATIONS.length} />
-    <ProgressTrail name="Hướng dẫn" label="Tiến trình hướng dẫn" steps={TUTORIAL_STATIONS}
-      currentStep={phase === "tutorial" ? step : -1} />
+    <ol className="study-onboarding__progress" aria-label="Tiến trình khởi động">
+      {GUIDE_STATIONS.map((station, index) => <li key={station} aria-current={index === current ? "step" : undefined}
+        data-complete={index < current ? "true" : undefined}>
+        <span aria-hidden="true">{index + 1}</span>
+        <span>{station}</span>
+      </li>)}
+    </ol>
     <div className="study-onboarding__terminus">
       <span aria-hidden="true" />
       <span>Lộ trình của bạn</span>
@@ -191,7 +177,7 @@ export function StudyOnboarding({ progress, currentDraft, currentDuration, topic
   if (progress.phase === "skipped" || progress.phase === "complete") return null;
 
   if (progress.phase === "survey") return <section className="study-onboarding" aria-labelledby="study-onboarding-title">
-    <p className="study-onboarding__eyebrow">Khởi động không gian học · câu {progress.surveyStep + 1}/2</p>
+    <p className="study-onboarding__eyebrow">Khởi động không gian học · bước {progress.surveyStep + 1}/{GUIDE_STATIONS.length}</p>
     <h1 id="study-onboarding-title">
       {progress.surveyStep === 0 ? "Bắt đầu từ điều bạn muốn đạt được" : "Chọn thời lượng cho buổi học"}
     </h1>
@@ -280,9 +266,9 @@ export function StudyOnboarding({ progress, currentDraft, currentDuration, topic
         : null;
 
   return <section className="study-onboarding" aria-labelledby="study-onboarding-step-heading">
-    <p className="study-onboarding__eyebrow">Hướng dẫn · bước {step + 1}/4</p>
+    <p className="study-onboarding__eyebrow">Hướng dẫn · bước {SURVEY_STEPS + step + 1}/{GUIDE_STATIONS.length}</p>
     <h1 ref={tutorialStepHeading} id="study-onboarding-step-heading" tabIndex={-1}>
-      {["1. Xem hoặc sửa mục tiêu", "2. Chọn cách bắt đầu với nội dung", "3. Điều chỉnh thời lượng", "4. Tự kiểm tra sau khi tập trung"][step]}
+      {["Xem hoặc sửa mục tiêu", "Chọn cách bắt đầu với nội dung", "Điều chỉnh thời lượng", "Tự kiểm tra sau khi tập trung"][step]}
     </h1>
     <p className="study-onboarding__intro">Hướng dẫn không tự gửi gì cho AI. Mỗi tính năng AI sẽ nói rõ nội dung được gửi trước khi bạn dùng.</p>
     <GuideLine phase="tutorial" step={step} />

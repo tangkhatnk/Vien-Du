@@ -151,28 +151,29 @@ test("survey and tutorial show a clear progress hierarchy and each guide step ha
     topicLabel: "Hóa học",
   });
   const survey = markup(progress);
-  assert.match(survey, /aria-label="Tiến trình khảo sát"/u);
+  assert.match(survey, /aria-label="Tiến trình khởi động"/u);
   assert.match(survey, /aria-current="step"><span aria-hidden="true">1<\/span><span>Mục tiêu<\/span>/u);
 
   progress = reduceStudyOnboardingProgress(progress, { type: "survey/next" });
   const duration = markup(progress);
-  assert.match(duration, /aria-label="Tiến trình khảo sát"/u);
+  assert.match(duration, /aria-label="Tiến trình khởi động"/u);
   assert.match(duration, /aria-current="step"><span aria-hidden="true">2<\/span><span>Thời lượng<\/span>/u);
 
   progress = reduceStudyOnboardingProgress(progress, { type: "survey/next" });
   const goalStep = markup(progress, { currentDraft: progress.survey, currentDuration: 25 });
-  assert.match(goalStep, /aria-label="Tiến trình hướng dẫn"/u);
-  assert.match(goalStep, /id="study-onboarding-step-heading" tabindex="-1">1\. Xem hoặc sửa mục tiêu/u);
+  assert.match(goalStep, /Hướng dẫn · bước 3\/6/u);
+  assert.match(goalStep, /aria-current="step"><span aria-hidden="true">3<\/span><span>Xem lại mục tiêu<\/span>/u);
+  assert.match(goalStep, /id="study-onboarding-step-heading" tabindex="-1">Xem hoặc sửa mục tiêu/u);
 
   progress = reduceStudyOnboardingProgress(progress, { type: "tutorial/used", control: "goal" });
   progress = reduceStudyOnboardingProgress(progress, { type: "tutorial/used", control: "source", choice: "notes" });
   const durationStep = markup(progress, { currentDraft: progress.survey, currentDuration: 25 });
-  assert.match(durationStep, /aria-current="step"><span aria-hidden="true">3<\/span><span>Thời lượng<\/span>/u);
-  assert.match(durationStep, /id="study-onboarding-step-heading" tabindex="-1">3\. Điều chỉnh thời lượng/u);
+  assert.match(durationStep, /aria-current="step"><span aria-hidden="true">5<\/span><span>Chỉnh thời lượng<\/span>/u);
+  assert.match(durationStep, /id="study-onboarding-step-heading" tabindex="-1">Điều chỉnh thời lượng/u);
   assert.match(durationStep, /Chọn thời lượng từ 1 đến 240 phút/u);
 });
 
-test("survey and tutorial stations share one line that ends at the learner's route", () => {
+test("survey and tutorial stations are one numbered list that ends at the learner's route", () => {
   const listItems = (view, label) => {
     const list = view.match(new RegExp(`<ol[^>]*aria-label="${label}">(.*?)</ol>`, "u"));
     assert.ok(list, `missing ${label}`);
@@ -182,11 +183,11 @@ test("survey and tutorial stations share one line that ends at the learner's rou
   const survey = markup(progress);
   assert.match(survey, /class="study-onboarding__line"/u);
   assert.match(survey, /Lộ trình của bạn/u);
-  assert.deepEqual(listItems(survey, "Tiến trình hướng dẫn"), ["", "", "", ""]);
+  assert.deepEqual(listItems(survey, "Tiến trình khởi động"), [' aria-current="step"', "", "", "", "", ""]);
+  assert.equal(survey.match(/<ol/gu).length, 1);
 
   progress = reduceStudyOnboardingProgress(progress, { type: "survey/next" });
   progress = reduceStudyOnboardingProgress(progress, { type: "survey/next" });
   const tutorial = markup(progress, { currentDraft: progress.survey, currentDuration: 25 });
-  assert.deepEqual(listItems(tutorial, "Tiến trình khảo sát"), [' data-complete="true"', ' data-complete="true"']);
-  assert.equal(listItems(tutorial, "Tiến trình hướng dẫn")[0], ' aria-current="step"');
+  assert.deepEqual(listItems(tutorial, "Tiến trình khởi động").slice(0, 3), [' data-complete="true"', ' data-complete="true"', ' aria-current="step"']);
 });
