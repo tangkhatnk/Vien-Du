@@ -153,3 +153,12 @@ Khung đăng nhập trong trang tài khoản (`AuthForm`) trước đây là m�
 - Hàng điều khiển: "Toàn màn hình" (biểu tượng phóng to/thu nhỏ) và nút sáng/tối là nút phụ bên trái; "Kết thúc và lưu phiên" có biểu tượng cờ, viền rõ, nằm bên phải. Trạng thái toàn màn hình là một dòng chữ nhỏ dưới hàng nút.
 - "Tài liệu" và "Chi tiết phiên" bên dưới khung có mũi tên xoay khi mở, cùng chiều rộng với khung.
 - Không thêm chuyển động mới. Mũi tên xoay tắt khi bật giảm chuyển động.
+
+# Đợt 4: màn kết thúc phiên và quiz
+
+- Kết quả phiên nằm ngay dưới cảnh tàu về ga, trong cùng một khung đêm, giống cách màn tập trung ghép cảnh với bảng phiên. Bốn thẻ chỉ số rời và thẻ bạn đồng hành riêng được gộp thành một bảng: lời nhận xét của bạn đồng hành ở trên, bốn chỉ số ở dưới, ngăn nhau bằng đường kẻ thay vì thẻ.
+- Bốn chỉ số là một danh sách định nghĩa (`dl`). Câu "XP không đo mức độ thành thạo" vẫn giữ nguyên.
+- Bỏ dòng phụ đề "Mỗi phút đều có ý nghĩa" ở đầu trang; tiêu đề và mục tiêu của phiên đã đủ.
+- Câu hỏi học tập là một phần của "Ôn tập phiên học", nên tiêu đề quiz là `h3`, điểm là `h4`, phần kiến thức cần ôn là `h5`. Bỏ dòng phụ đề lặp lại "Ôn tập phiên học" trong khung quiz.
+- "Về lộ trình" là nút chính và đứng đầu hàng nút cuối trang; trên điện thoại các nút chiếm cả hàng.
+- Logic phiên, quiz và đồng bộ không đổi.

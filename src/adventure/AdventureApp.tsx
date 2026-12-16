@@ -21,7 +21,7 @@ import { PublicMaterialSummaryControl, type PublicMaterialSummaryScope } from ".
 import { studyGuideDownload, studyGuideSource, type StudyGuideDraft } from "./studyGuide";
 import { createStudyGuideReviewState, hasPendingStudyGuide as hasPendingGuideReview, reduceStudyGuideReview } from "./studyGuideReview";
 import { useStudyFullscreen } from "./useStudyFullscreen";
-import { SessionSummaryCompanion } from "./StudySessionPresentation";
+import { SessionResultBoard } from "./StudySessionPresentation";
 import { detectDeviceCategory } from "./device";
 import { explorationProgress, journeyExplorationFraction } from "./exploration";
 import { JourneyHero } from "./JourneyHero";
@@ -45,7 +45,7 @@ import {
 } from "./StudyExercisePreparation";
 import { StudyOnboarding } from "./StudyOnboarding";
 import { JourneyHubNav } from "./JourneyHubNav";
-import { ClockIcon, CloseIcon, DetourIcon, FlagIcon, SparkIcon, TrainIcon } from "./icons";
+import { CloseIcon, TrainIcon } from "./icons";
 import { PageNotice } from "./PageNotice";
 import { useScrollReveal } from "./scrollReveal";
 import { StudyJournal } from "./StudyJournal.tsx";
@@ -187,7 +187,7 @@ import {
   type Snapshot,
 } from "../../backend/src/adventure/domain";
 import { clock, date, stations } from "./adventureFormat";
-import { Empty, Heading, Stat } from "./AdventurePageParts";
+import { Empty, Heading } from "./AdventurePageParts";
 import { AdventureTopbar } from "./AdventureFrame";
 import { FocusSessionView } from "./FocusSessionView";
 import { CarriageView } from "./CarriageView";
@@ -4290,7 +4290,6 @@ function AdventureWorkspace() {
                 (summarySession ? (
                   <>
                     <Heading
-                      kicker="Mỗi phút đều có ý nghĩa"
                       title="Phiên học đã được lưu."
                       text={summarySession.goal}
                     />
@@ -4308,7 +4307,17 @@ function AdventureWorkspace() {
                         }}
                         motionAllowed={false}
                       />
+                      <SessionResultBoard
+                        completed={summaryCompleted}
+                        focusedSeconds={summaryAnalysis!.focusedSeconds}
+                        distractions={summaryAnalysis!.distractions}
+                        pending={saved.pending.some((s) => s.id === summarySession.id)}
+                      />
                     </div>
+                    <SessionCorrectionNotice
+                      correctionFlags={summarySession.correctionFlags}
+                      recordedEnd={date(summarySession.ended)}
+                    />
                     {summaryCuratedEvaluation ? (
                       <CuratedEvaluationReceipt evaluation={summaryCuratedEvaluation} />
                     ) : summaryLearningLesson && summaryLearningCourse && summaryLearningRun ? (
@@ -4323,54 +4332,14 @@ function AdventureWorkspace() {
                         onRetry={() => openLearningLesson(summaryInterruptedLesson.lesson)}
                       />
                     ) : null}
-                    <SessionSummaryCompanion
-                      completed={summaryCompleted}
-                      focusedSeconds={summaryAnalysis!.focusedSeconds}
-                    />
-                    <SessionCorrectionNotice
-                      correctionFlags={summarySession.correctionFlags}
-                      recordedEnd={date(summarySession.ended)}
-                    />
-                    <div className="stat-row summary-stats">
-                      <Stat
-                        icon={<ClockIcon />}
-                        label="Thời gian tập trung"
-                        value={clock(summaryAnalysis!.focusedSeconds)}
-                        detail="Đã loại khoảng xao nhãng"
-                      />
-                      <Stat
-                        icon={<SparkIcon />}
-                        label="Nỗ lực học"
-                        value={`${Math.floor(summaryAnalysis!.focusedSeconds / 60)} XP`}
-                        detail="XP ghi nhận thời gian tập trung, không đo mức độ thành thạo"
-                      />
-                      <Stat
-                        icon={<DetourIcon />}
-                        label="Số lần xao nhãng"
-                        value={`${summaryAnalysis!.distractions}`}
-                        detail="Mỗi lần rời phiên được ghi nhận một lần"
-                      />
-                      <Stat
-                        icon={<FlagIcon />}
-                        label="Trạng thái"
-                        value={
-                          saved.pending.some((s) => s.id === summarySession.id)
-                            ? "Đang chờ"
-                            : "Đã lưu"
-                        }
-                        detail="Quiz không chặn lưu thành quả"
-                      />
-                    </div>
-                    <section className="panel">
+                    <section className="panel summary-review">
                       <h2>Ôn tập phiên học</h2>
+                      <p className="summary-review-intro">Xem lại tài liệu và làm câu hỏi của phiên này.</p>
                       {!!saved.materials?.[summarySession.id]?.length && <details className="material-history"><summary>Tài liệu của phiên · {saved.materials[summarySession.id].length} tệp</summary><ul className="material-list">{saved.materials[summarySession.id].map((file, i) => <li key={`${i}:${file.name}`}><strong>{file.name}</strong><span>{file.message}</span></li>)}</ul></details>}
                       {!!saved.notes[summarySession.id]?.trim() && <details className="material-source" data-revision-source-id={JSON.stringify([summarySession.id, "notes"])}>
                         <summary>Ghi chú buổi học</summary>
                         <div className="material-source__notes">{saved.notes[summarySession.id]}</div>
                       </details>}
-                      <p>
-                        Phần học đã được lưu. Bạn có thể xem lại câu hỏi và tài liệu.
-                      </p>
                       {!!saved.materials?.[summarySession.id]?.length && !saved.sources?.[summarySession.id]?.length && <div className="info-box"><p>Tài liệu này lưu từ phiên bản cũ. Hãy khôi phục bản chép hoặc dán lại nội dung, rồi xác nhận để dùng làm nguồn câu hỏi.</p><button onClick={() => {const value = current.current;if(value.summarySessionId !== summarySession.id) return;invalidateQuizForSourceEdit(owner, summarySession.id);commitRef.current({...value,sources:{...value.sources,[summarySession.id]:[recoveredMaterialSource(value.notes[summarySession.id] ?? "",value.materials?.[summarySession.id] ?? [])]},quizDrafts:emptyQuizDraftForSourceEdit(value,summarySession.id)});}}>Khôi phục / nhập bản chép tài liệu cũ</button></div>}
                       {(saved.sources?.[summarySession.id] ?? []).map((source) => {
                         const fingerprintKey = JSON.stringify([summarySession.id, source.id]);
@@ -4480,14 +4449,14 @@ function AdventureWorkspace() {
                               ? `Phiên vẫn lưu trên thiết bị nhưng chưa đồng bộ được. ${guestPublication[summarySession.id].message ?? ""}`
                               : "Phiên khách đã lưu trên thiết bị; lịch sử chung cập nhật sau khi đồng bộ."}</p>
                     </section>}
-                    <div className="choice-row">
+                    <div className="choice-row summary-actions">
+                      <button className="primary" onClick={() => go("station")}>
+                        Về lộ trình
+                      </button>
                       <button onClick={() => go("experiments")}>Xem lịch sử phiên học</button>
                       {owner !== "guest" && saved.pending.some(session => session.id === summarySession.id) &&
                         <button disabled={busy || !online || needsLogin} onClick={() => void run(sync)}>Thử đồng bộ lại</button>}
                     </div>
-                    <button className="primary" onClick={() => go("station")}>
-                      Về lộ trình
-                    </button>
                   </>
                 ) : (
                   <Empty
