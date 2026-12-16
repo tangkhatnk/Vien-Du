@@ -191,7 +191,7 @@
 }
 .adventure .custom-duration input {
   width: 115px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--line-field);
   border-radius: 10px;
   padding: 8px 12px;
   background: var(--surface);
@@ -489,7 +489,7 @@
 .adventure input:not([type="radio"]):not([type="checkbox"]):not([type="range"]),
 .adventure select {
   width: 100%;
-  border: 1px solid var(--line-strong);
+  border: 1px solid var(--line-field);
   border-radius: var(--radius-sm);
   background: var(--surface);
   color: var(--text);
@@ -512,7 +512,7 @@
 }
 .ticket-card textarea {
   background: var(--surface-raised);
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-field);
   font-size: var(--text-xs);
   min-height: 73px;
 }
@@ -1315,7 +1315,7 @@
 .adventure .quiz-count-label input:not([type="radio"]):not([type="checkbox"]) {
   flex-shrink: 0;
   width: 90px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--line-field);
   border-radius: 9px;
   padding: 8px 10px;
   background: var(--surface);

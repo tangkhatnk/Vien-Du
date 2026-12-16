@@ -276,7 +276,7 @@ export function StudyOnboarding({ progress, currentDraft, currentDuration, topic
     : step === 2
       ? action("duration", "Đã chọn thời lượng")
       : step === 3
-        ? action("retrieval", "Tiếp tục sau khi chọn ôn tập")
+        ? action("retrieval", "Đã chọn cách ôn tập")
         : null;
 
   return <section className="study-onboarding" aria-labelledby="study-onboarding-step-heading">

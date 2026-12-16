@@ -149,7 +149,7 @@ test("history provides a labeled mobile card layout for the same trip", () => {
   assert.match(markup, /class="experiment-run-cards" aria-label="Lịch sử chuyến đã lưu"/u);
   assert.match(markup, /class="experiment-run-card"/u);
   assert.match(markup, /class="experiment-run-card__metrics"/u);
-  assert.match(markup, /<h3[^>]*>Sinh học/u);
+  assert.match(markup, /<h2[^>]*>Sinh học/u);
   assert.match(markup, /<span class="experiment-run-card__metric-label">Thời gian học<\/span>/u);
   assert.match(markup, /class="experiment-quiz-badge experiment-quiz-badge--scored"/u);
   assert.match(markup, /<div class="experiment-goal-summary"><span>Ôn tập cấu trúc tế bào và chức năng của các bào quan<\/span><\/div>/u);

@@ -49,7 +49,7 @@ function JournalPage({
     </header>
     <div className="study-journal-page__main">
       <p className="study-journal-page__topic">{entry.topic}</p>
-      <h3 className="study-journal-page__summary">{entry.summary}</h3>
+      <h2 className="study-journal-page__summary">{entry.summary}</h2>
       <dl className="study-journal-page__facts">
         <div>
           <dt>Thời gian tập trung</dt>
@@ -188,7 +188,7 @@ export function StudyJournal({ entries, onOpenSession }: StudyJournalProps) {
     {entries.length === 0
       ? <div className="study-journal-empty" role="status">
         <div className="study-journal-empty__label">
-          <h3>Chưa có phiên học nào</h3>
+          <h2>Chưa có phiên học nào</h2>
           <p>Phiên học sẽ hiện ở đây sau khi kết thúc.</p>
         </div>
       </div>

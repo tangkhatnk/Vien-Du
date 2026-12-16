@@ -47,6 +47,8 @@
   --surface-inset: #dde3eb;
   --line: #cdd5e0;
   --line-strong: #96a4b8;
+  /* Text field edges: 3:1 against every field and page surface (WCAG 1.4.11). */
+  --line-field: #748297;
   --text: #13233a;
   --text-muted: #3f4f66;
   --text-subtle: #556378;
@@ -129,6 +131,7 @@
   --surface-inset: #0f1c2f;
   --line: #2f4767;
   --line-strong: #4f6a8f;
+  --line-field: #6f89ad;
   --text: #f4efe2;
   --text-muted: #bcc6d5;
   --text-subtle: #9aa8bd;

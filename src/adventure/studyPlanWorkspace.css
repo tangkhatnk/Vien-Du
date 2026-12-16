@@ -115,7 +115,7 @@
 .study-plan-workspace__editor legend { padding: 0; color: var(--text); font-size: var(--text-sm); font-weight: 700; }
 .study-plan-workspace__editor-field { display: grid; gap: 5px; }
 .study-plan-workspace__editor-field label { color: var(--text-muted); font-size: var(--text-xs); font-weight: 700; }
-.study-plan-workspace__editor-field textarea { width: 100%; min-height: 76px; padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--text); font: inherit; line-height: 1.5; resize: vertical; }
+.study-plan-workspace__editor-field textarea { width: 100%; min-height: 76px; padding: 9px 11px; border: 1px solid var(--line-field); border-radius: 8px; background: var(--surface); color: var(--text); font: inherit; line-height: 1.5; resize: vertical; }
 .study-plan-workspace__editor-field textarea:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .study-plan-workspace__field-error { margin: 0; color: var(--danger); font-size: var(--text-xs); }
 .study-plan-workspace__save-error { margin: 0; color: var(--danger); font-size: var(--text-xs); line-height: 1.45; }
