@@ -1,6 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import {
-  ArrowRight, BookOpen, Check, ChevronLeft, ChevronRight, Circle, Clock, Compass, Flag, LocateFixed, Mountain, Route, Sparkles,
+  ArrowRight, BookOpen, Check, ChevronLeft, ChevronRight, Circle, Clock, Compass, Eye, EyeOff, Flag, LocateFixed, Mountain, Route, Sparkles,
   Sprout, Star, TrainFront, Undo2, WavesHorizontal, X,
 } from "lucide-react";
 
@@ -27,3 +27,5 @@ export const MountainIcon = icon(Mountain);
 export const WaveIcon = icon(WavesHorizontal);
 export const LocateIcon = icon(LocateFixed);
 export const RouteIcon = icon(Route);
+export const ShowIcon = icon(Eye);
+export const HideIcon = icon(EyeOff);
