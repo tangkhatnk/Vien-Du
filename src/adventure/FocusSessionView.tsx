@@ -100,7 +100,7 @@ export function FocusSessionView({
             status={
               <>
                 {active.state === "away" && <p className="focus-away-status" role="status">
-                  Tạm rời · đồng hồ vẫn chạy và khoảng này được ghi là xao nhãng.
+                  Đang rời phiên · đồng hồ vẫn chạy, khoảng này tính là xao nhãng.
                 </p>}
                 <p className="focus-phase-label">
                   {rest ? `Nghỉ giải lao ${rest.index}/${rest.count}` : `Lượt học ${(studyStage?.index ?? 0) + 1}/${studyStage?.count ?? 1}`}
@@ -120,13 +120,13 @@ export function FocusSessionView({
             warnings={deviceClockBehind || (active.syncClock && !synchronizedClockSupported) || studyExerciseFocusAvailabilityMessage
               ? <>
                 {deviceClockBehind && <div className="info-box">
-                  <p>Đồng hồ thiết bị đang chạy lùi. Hãy đặt lại giờ đúng để tiếp tục; dữ liệu phiên vẫn được giữ.</p>
+                  <p>Đồng hồ thiết bị bị lùi giờ. Hãy chỉnh lại giờ để tiếp tục; dữ liệu phiên vẫn được giữ.</p>
                   <button onClick={exportData}>Xuất bản sao phiên học</button>
                 </div>}
                 {active.syncClock && !synchronizedClockSupported && <div className="info-box" role="status">
                   <p>{clockSkewUnsupported
-                    ? "Đồng hồ thiết bị lệch quá 24 giờ so với máy chủ. Bật đặt ngày và giờ tự động, rồi đồng bộ để tiếp tục tính thời gian."
-                    : "Đang chờ mẫu giờ mới từ máy chủ. Thời gian học sẽ tiếp tục sau khi đồng hồ được xác nhận."}</p>
+                    ? "Đồng hồ thiết bị lệch hơn 24 giờ so với máy chủ. Hãy bật giờ tự động rồi đồng bộ lại."
+                    : "Đang chờ máy chủ xác nhận giờ. Thời gian học sẽ tiếp tục sau đó."}</p>
                   <button disabled={!online || busy} onClick={onSync}>Cập nhật tiến độ</button>
                 </div>}
                 {studyExerciseFocusAvailabilityMessage && <p className="study-exercises__error" role="alert">{studyExerciseFocusAvailabilityMessage}</p>}

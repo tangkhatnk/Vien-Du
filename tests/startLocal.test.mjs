@@ -58,7 +58,7 @@ test('reuses a healthy Viễn Du web server and starts only the local API', asyn
       return port !== LOCAL_PORTS.web;
     },
     probeHttp: async (_host, _port, path) => path === '/'
-      ? { status: 200, body: '<title>Viễn Du — Hành trình học tập</title>' }
+      ? { status: 200, body: '<title>Viễn Du · Hành trình học tập</title>' }
       : null,
     waitForReady: async (_child, _addresses, _port, _path, label) => readyServices.push(label),
     spawnChild: (_command, args) => {
