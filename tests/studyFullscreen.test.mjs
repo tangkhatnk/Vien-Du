@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createStudyFullscreenController } from "../src/adventure/studyFullscreen.ts";
+import { createStudyFullscreenController, STUDY_FULLSCREEN_PENDING_TIMEOUT_MS } from "../src/adventure/studyFullscreen.ts";
 
 function fakeDocument() {
   const listeners = new Map();
@@ -556,5 +556,36 @@ test("dismissing after a retry rejects still cancels an older request that grant
   await nextTurn();
   assert.equal(doc.exitCalls, 1);
   assert.equal(controller.isFullscreen, false);
+  controller.dispose();
+});
+
+test("a request the browser never settles stops reporting pending and can be retried", (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const doc = fakeDocument();
+  const target = {
+    calls: 0,
+    requestFullscreen() {
+      this.calls += 1;
+      return new Promise(() => {});
+    },
+  };
+  const controller = createStudyFullscreenController(doc, () => target);
+
+  controller.request();
+  assert.equal(controller.status, "pending");
+  t.mock.timers.tick(STUDY_FULLSCREEN_PENDING_TIMEOUT_MS - 1);
+  assert.equal(controller.status, "pending");
+  t.mock.timers.tick(1);
+  assert.equal(controller.status, "failed");
+  assert.match(controller.message, /Không bật được toàn màn hình/u);
+
+  controller.request();
+  assert.equal(target.calls, 2);
+  assert.equal(controller.status, "pending");
+
+  // The browser can still enter fullscreen late; that wins over the timeout.
+  doc.fullscreenElement = target;
+  doc.dispatch("fullscreenchange");
+  assert.equal(controller.isFullscreen, true);
   controller.dispose();
 });
