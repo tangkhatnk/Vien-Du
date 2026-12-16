@@ -22,6 +22,12 @@ export const clock = (seconds: number) =>
     .toString()
     .padStart(2, "0")}`;
 
+/** Focus time in words. Under a minute shows seconds, so a short session never reads "0 phút". */
+export const focusDuration = (seconds: number) => {
+  const whole = Math.floor(Math.max(0, seconds));
+  return whole < 60 ? `${whole} giây` : `${Math.floor(whole / 60)} phút`;
+};
+
 export const date = (time: number) =>
   new Date(time).toLocaleString("vi-VN", {
     day: "2-digit",
