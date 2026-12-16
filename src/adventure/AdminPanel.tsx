@@ -17,6 +17,7 @@ import {
   updateAdminAccountDeletion,
 } from "../services/admin";
 import { studyTopics } from "./topics";
+import { trendAxisMaximum } from "./trendAxis";
 import type {
   AdminAccount,
   AdminActionAudit,
@@ -397,7 +398,7 @@ function TrendChart({
   formatValue?: (item: number) => string;
 }) {
   const values = rows.map(value);
-  const chartMaximum = maximum ?? Math.max(1, ...values.filter((item): item is number => item !== null));
+  const chartMaximum = maximum ?? trendAxisMaximum(values);
   const path = adminTrendPath(values, chartMaximum);
   const width = 700;
   const height = 160;

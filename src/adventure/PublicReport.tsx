@@ -5,6 +5,7 @@ import {
   type PublicReport,
   type PublicReportPeriod,
 } from "@/services/publicReportApi";
+import { trendAxisMaximum } from "./trendAxis";
 import "./publicReport.css";
 
 const numberFormat = new Intl.NumberFormat("vi-VN");
@@ -58,6 +59,7 @@ function DailyTrendChart({
   rows,
   value,
   maximum,
+  duration = false,
   formatValue = (item) => numberFormat.format(item),
 }: {
   chartId: string;
@@ -66,10 +68,11 @@ function DailyTrendChart({
   rows: PublicReport["daily"];
   value: (row: PublicReport["daily"][number]) => number | null;
   maximum?: number;
+  duration?: boolean;
   formatValue?: (item: number) => string;
 }) {
   const values = rows.map(value);
-  const chartMaximum = maximum ?? Math.max(1, ...values.filter((item): item is number => item !== null));
+  const chartMaximum = maximum ?? trendAxisMaximum(values, duration);
   const width = 700;
   const height = 160;
   const padding = 16;
@@ -165,7 +168,7 @@ export function PublicReportContent({
           <p>Ngày bắt đầu phiên và các mốc trên biểu đồ dùng UTC.</p>
         </div>
         <div className="public-report__chart-grid">
-          <DailyTrendChart chartId="public-focus-trend" title="Thời gian tập trung" description="Tổng thời gian tập trung và ôn tài liệu đã lưu mỗi ngày." rows={report.daily} value={(row) => row.focusedSeconds} formatValue={formatSeconds} />
+          <DailyTrendChart chartId="public-focus-trend" title="Thời gian tập trung" description="Tổng thời gian tập trung và ôn tài liệu đã lưu mỗi ngày." rows={report.daily} value={(row) => row.focusedSeconds} duration formatValue={formatSeconds} />
           <DailyTrendChart chartId="public-session-trend" title="Số chuyến mỗi ngày" description="Số phiên bắt đầu mỗi ngày." rows={report.daily} value={(row) => row.sessionCount} />
           <DailyTrendChart chartId="public-completion-trend" title="Hoàn tất / phiên" description="Tỷ lệ phiên đạt mục tiêu trong tổng số phiên của ngày." rows={report.daily} value={(row) => row.sessionCount ? row.completionPercent : null} maximum={100} formatValue={formatPercent} />
           <DailyTrendChart chartId="public-quiz-coverage-trend" title="Độ phủ quiz theo ngày" description="Phiên có quiz đã chấm trên tổng số phiên của ngày." rows={report.daily} value={(row) => row.sessionCount ? row.quizCoveragePercent : null} maximum={100} formatValue={formatPercent} />

@@ -160,3 +160,38 @@ test("a truncated public report explains the sample limit without exposing sourc
   assert.match(html, /số liệu, biểu đồ, bảng và CSV chỉ tính phần này/u);
   assert.doesNotMatch(html, /PRIVATE|learner@example\.test|exam answer key|classmate name/u);
 });
+
+test("trend chart axis labels stay distinct whole units for small values", () => {
+  const scales = (daily) => {
+    const html = renderToStaticMarkup(React.createElement(component.PublicReportContent, {
+      report: { ...report, daily }, days: 7, loading: false, error: null, onRetry() {}, onDaysChange() {},
+    }));
+    return [...html.matchAll(/class="public-report__chart-scale"[^>]*>(.*?)<\/div>/gu)]
+      .map(([, inner]) => [...inner.matchAll(/<span>(.*?)<\/span>/gu)].map(([, label]) => label));
+  };
+  const empty = { ...dailyMetrics, sessionCount: 0, focusedSeconds: 0, quizScorePercent: null };
+  for (const daily of [
+    [{ dateUtc: "2026-10-27", ...empty }],
+    [{ dateUtc: "2026-10-27", ...dailyMetrics, sessionCount: 1, focusedSeconds: 1 }],
+    [{ dateUtc: "2026-10-27", ...dailyMetrics, sessionCount: 3, focusedSeconds: 70 }],
+    [{ dateUtc: "2026-10-27", ...dailyMetrics, sessionCount: 1, focusedSeconds: 30 }],
+  ]) {
+    const labels = scales(daily);
+    assert.equal(labels.length, 5);
+    for (const axis of labels) {
+      assert.equal(new Set(axis).size, 3, `axis labels repeat: ${axis.join(" / ")}`);
+      assert.doesNotMatch(axis.join(" "), /\d,\d/u);
+    }
+  }
+});
+
+test("trend axis maximum used by the admin charts halves into whole units", async () => {
+  const { trendAxisMaximum } = await vite.ssrLoadModule("/src/adventure/trendAxis.ts");
+  assert.equal(trendAxisMaximum([]), 2);
+  assert.equal(trendAxisMaximum([null, 1]), 2);
+  assert.equal(trendAxisMaximum([3, 0]), 4);
+  assert.equal(trendAxisMaximum([70]), 70);
+  assert.equal(trendAxisMaximum([28], true), 28);
+  assert.equal(trendAxisMaximum([29], true), 120);
+  assert.equal(trendAxisMaximum([3601], true), 3720);
+});

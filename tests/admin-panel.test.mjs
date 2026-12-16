@@ -18,6 +18,10 @@ const topicCompiled = ts.transpileModule(topicSource, {
 }).outputText;
 const topicsModule = { exports: {} };
 new Function("require", "module", "exports", topicCompiled)(require, topicsModule, topicsModule.exports);
+const trendAxisModule = { exports: {} };
+new Function("require", "module", "exports", ts.transpileModule(readFileSync(resolve("src/adventure/trendAxis.ts"), "utf8"), {
+  compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+}).outputText)(require, trendAxisModule, trendAxisModule.exports);
 const panelModule = { exports: {} };
 class TestApiError extends Error {
   constructor(status, message) { super(message); this.status = status; }
@@ -25,6 +29,7 @@ class TestApiError extends Error {
 const panelRequire = (specifier) => {
   if (specifier === "./admin.css") return {};
   if (specifier === "./topics") return topicsModule.exports;
+  if (specifier === "./trendAxis") return trendAxisModule.exports;
   if (specifier === "../services/api") return { ApiError: TestApiError };
   if (specifier === "../services/admin") return {};
   return require(specifier);
