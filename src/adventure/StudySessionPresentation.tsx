@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { isValidBreakPlan, totalDurationSeconds } from "../../backend/src/adventure/domain.ts";
-import { clock } from "./adventureFormat";
+import { clock, focusDuration } from "./adventureFormat";
 import { LearningBuddy } from "./LearningPathView";
 import type { ActiveTrip } from "./focus";
 
@@ -104,7 +104,7 @@ export function FocusStudyCompanion({
       <div className="study-companion__content">
         <p className="study-companion__status">{status}</p>
         <div className="study-companion__progress-label">
-          <span>{Math.floor(focused / 60)} phút tập trung</span>
+          <span>{focusDuration(focused)} tập trung</span>
           <strong>{Math.min(100, Math.round((focused / target) * 100))}%</strong>
         </div>
         <progress className="study-companion__progress" value={Math.min(focused, target)} max={target} aria-label="Thời gian tập trung" />
@@ -136,7 +136,7 @@ export function SessionResultBoard({
         <div className="study-companion__buddy"><LearningBuddy compact /></div>
         <div>
           <p className="summary-board__status" data-completed={completed}>{completed ? "Đã hoàn thành" : "Đã dừng sớm"}</p>
-          <p className="summary-board__detail">Bạn đã tập trung {minutes} phút. Phần học được lưu trong lịch sử riêng.</p>
+          <p className="summary-board__detail">Bạn đã tập trung {focusDuration(focusedSeconds)}. Phần học được lưu trong lịch sử riêng.</p>
         </div>
       </div>
       <dl className="summary-stats">
@@ -148,7 +148,11 @@ export function SessionResultBoard({
         <div>
           <dt>Nỗ lực học</dt>
           <dd>{minutes} XP</dd>
-          <dd className="summary-stats__note">Ghi nhận thời gian tập trung, không đo mức độ thành thạo</dd>
+          <dd className="summary-stats__note">
+            {minutes === 0
+              ? "Mỗi phút tập trung trọn vẹn được 1 XP, nên phiên dưới 1 phút chưa có XP. XP không đo mức độ thành thạo"
+              : "Ghi nhận thời gian tập trung, không đo mức độ thành thạo"}
+          </dd>
         </div>
         <div>
           <dt>Số lần xao nhãng</dt>
