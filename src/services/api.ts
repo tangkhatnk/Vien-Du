@@ -168,12 +168,18 @@ async function decode<T>(response: Response, path?: string): Promise<T> {
             : REGISTRATION_PASSWORD_HINT);
       }
     }
-    throw new ApiError(
-      response.status,
-      typeof problem.detail === "string" ? problem.detail : "Yêu cầu thất bại.",
-    );
+    throw new ApiError(response.status, problemMessage(response.status, problem.detail));
   }
   return body as T;
+}
+// Server messages meant for students are written in Vietnamese; English ones are
+// internal ("Gemini is not configured") and must not reach the page.
+const VIETNAMESE_LETTER = /[À-ỹ]/u;
+export function problemMessage(status: number, detail: unknown): string {
+  if (typeof detail === "string" && (status < 500 || VIETNAMESE_LETTER.test(detail))) return detail;
+  if (status === 503) return "Dịch vụ này đang tạm ngưng. Hãy thử lại sau ít phút.";
+  if (status >= 500) return `Máy chủ tạm thời không phản hồi (HTTP ${status}). Hãy thử lại sau.`;
+  return "Yêu cầu thất bại.";
 }
 export async function restoreTokens() {
   if (!refreshing || refreshing.generation !== generation) {
