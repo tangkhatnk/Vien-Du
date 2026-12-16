@@ -3926,7 +3926,6 @@ function AdventureWorkspace() {
                   >
                   <div className="boarding-preparation">
                     <section className="panel form departure-materials">
-                      <div className="eyebrow">Hành trang học tập</div>
                       <h2>Nội dung ôn tập</h2>
                       <p className="departure-intro">Dán nội dung, chọn tệp hoặc nhờ AI soạn bản ôn tập theo mục tiêu.</p>
                       <div className="departure-source-options" role="group" aria-label="Chọn cách chuẩn bị nội dung">
@@ -4061,7 +4060,6 @@ function AdventureWorkspace() {
                       />}
                     </section>
                     <section className="panel form departure-settings">
-                      <div className="eyebrow">Lộ trình của bạn</div>
                       <h2>Thiết lập buổi học</h2>
                       <StudyWorkspaceSettings
                         goal={goal}
