@@ -1,10 +1,39 @@
-import { createElement, useId, type ReactNode } from "react";
-import katex from "katex";
-import "katex/contrib/mhchem";
+import { createElement, useEffect, useId, useSyncExternalStore, type ReactNode } from "react";
 import { normalizeStudyGuideAiTextForDisplay, parseStudyGuideInline, parseStudyGuideMarkdown, type StudyGuideBlock, type StudyGuideInlineNode, type StudyGuideMathPart } from "./studyGuideMarkdown.ts";
 import { isValidStudyGuideIllustrations, type StudyGuideIllustration, type StudyGuideIllustrationSection } from "./studyGuideIllustrations.ts";
 
+type Katex = typeof import("katex").default;
+let katex: Katex | null = null;
+let loadingMath: Promise<void> | null = null;
+const mathListeners = new Set<() => void>();
+
+/**
+ * KaTeX, mhchem and their stylesheet are about 280 kB, so they stay out of the first
+ * download and load when a study guide first renders. Until then notation shows as source.
+ */
+export function loadStudyGuideMath(): Promise<void> {
+  loadingMath ??= import("katex").then(async (module) => {
+    await import("katex/contrib/mhchem");
+    if (typeof document !== "undefined") await import("katex/dist/katex.min.css");
+    katex = module.default;
+    for (const listener of mathListeners) listener();
+  });
+  return loadingMath;
+}
+function subscribeToMath(listener: () => void) {
+  mathListeners.add(listener);
+  return () => { mathListeners.delete(listener); };
+}
+function useStudyGuideMath() {
+  useSyncExternalStore(subscribeToMath, () => katex, () => katex);
+  useEffect(() => {
+    loadStudyGuideMath().catch((error: unknown) => console.error("Study guide notation failed to load.", error));
+  }, []);
+}
+
 function renderMath(source: string, key: string, displayMode: boolean): ReactNode {
+  if (!katex)
+    return createElement(displayMode ? "div" : "code", { key, className: "study-guide__notation study-guide__notation--pending" }, source);
   try {
     const html = katex.renderToString(source, {
       displayMode,
@@ -194,12 +223,14 @@ function renderArticleContent(blocks: StudyGuideBlock[], illustrations: StudyGui
 }
 
 export function StudyGuideInlineText({ text }: { text: string }) {
+  useStudyGuideMath();
   return createElement("span", { className: "study-guide__inline-text" }, renderInline(parseStudyGuideInline(text), "study-guide-inline"));
 }
 
 export function StudyGuideArticle({ title, text, label = "Bản xem trước", aiGenerated = false, illustrations }: {
   title: string; text: string; label?: string; aiGenerated?: boolean; illustrations?: StudyGuideIllustration[];
 }) {
+  useStudyGuideMath();
   const idPrefix = useId();
   const displayText = aiGenerated ? normalizeStudyGuideAiTextForDisplay(text) : text;
   const blocks = parseStudyGuideMarkdown(displayText);
