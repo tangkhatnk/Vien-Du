@@ -1,6 +1,7 @@
+/* Ticket-first hub: the next trip leads; content, quiz and rules sit behind one disclosure below it. */
 .boarding-preparation {
   display: grid;
-  grid-template-columns: minmax(0, 1.16fr) minmax(280px, .84fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: 0;
   margin: 22px 0;
   align-items: start;
@@ -58,10 +59,55 @@
 }
 .boarding-preparation > .departure-settings {
   position: static;
-  min-height: 100%;
-  border-left: 1px solid var(--border);
+  /* The amber edge of the boarding ticket, so the hub reads as the ticket for the next trip. */
+  border-top: 3px solid var(--accent);
   background: var(--surface-raised);
 }
+.departure-settings .study-workspace-settings { display: grid; gap: 17px; }
+.trip-customize { border-top: 1px solid var(--border); }
+.trip-customize > summary {
+  display: flex;
+  list-style: none;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-4) clamp(18px, 2vw, 28px);
+  cursor: pointer;
+}
+.trip-customize__title { color: var(--text); font-weight: 650; }
+.trip-customize > summary::-webkit-details-marker { display: none; }
+.trip-customize__chevron {
+  display: inline-flex;
+  margin-left: auto;
+  align-self: center;
+  color: var(--text-muted);
+  transition: rotate var(--motion-quick) var(--ease-out);
+}
+.trip-customize__chevron .ui-icon { width: 18px; height: 18px; }
+.trip-customize[open] .trip-customize__chevron { rotate: 180deg; }
+@media (prefers-reduced-motion: reduce) { .trip-customize__chevron { transition: none; } }
+.trip-customize__state { color: var(--text-muted); font-size: var(--text-xs); }
+.trip-customize > summary:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+@media (hover: hover) and (pointer: fine) {
+  .trip-customize > summary:hover .trip-customize__title { color: var(--primary-text); }
+}
+.trip-customize__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.16fr) minmax(280px, .84fr);
+  border-top: 1px solid var(--line);
+}
+.trip-customize__body > .panel {
+  min-width: 0;
+  margin: 0;
+  padding: clamp(18px, 2vw, 28px);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.trip-customize__body > .departure-quiz { border-left: 1px solid var(--line); }
+.trip-customize__body > .panel > h2 { margin-top: 0; }
+.trip-customize__body > details.trip-rules { grid-column: 1 / -1; margin: 0; padding: var(--space-4) clamp(18px, 2vw, 28px); }
 .departure-intro { color: var(--text-muted); line-height: 1.65; }
 .departure-source-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 5px; border-radius: 12px; background: var(--surface-inset); }
 .departure-source-options button { padding: 11px 7px; font-size: var(--text-xs); border: 1px solid transparent; background: transparent; border-radius: 9px; }
@@ -74,9 +120,22 @@
 .departure-settings .departure-companion-title { margin: 2px 0 0; font-size: var(--text-md); }
 .departure-settings .choice-row { margin: 0; }
 .departure-settings .primary { width: 100%; }
+@media (min-width: 1100px) {
+  /* Goal and subject on the left, the duration picker beside them, the start button under both. */
+  .departure-settings .study-workspace-settings {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    /* The last row takes the picker's extra height, so goal and subject stay together at the top. */
+    grid-template-rows: auto auto 1fr;
+    column-gap: var(--space-6);
+    align-items: start;
+  }
+  .departure-settings .study-workspace-settings > label { grid-column: 1; }
+  .departure-settings .study-workspace-settings > :not(label) { grid-column: 2; grid-row: 1 / span 3; }
+  .departure-settings > .primary { align-self: flex-start; width: min(100%, 420px); }
+}
 .departure-settings .ticket-editor-fields { gap: 14px; }
 .departure-settings .duration-presets { flex-wrap: wrap; }
-.departure-settings .departure-quiz-hint { display: block; margin: -4px 0 12px; color: var(--muted); font-size: var(--text-xs); line-height: 1.5; }
+.departure-quiz .departure-quiz-hint { display: block; margin: -4px 0 12px; color: var(--muted); font-size: var(--text-xs); line-height: 1.5; }
 .study-tutorial-return-cue {
   display: flex;
   flex-wrap: wrap;
@@ -129,8 +188,8 @@
 .boarding-preparation > .panel > h2 { margin-top: 0; }
 .departure-materials .study-exercises,
 .departure-settings .duration-breaks,
-.departure-settings .quiz-review-preference,
-.departure-settings .trip-rules {
+.departure-quiz .quiz-review-preference,
+.trip-customize .trip-rules {
   margin: 0;
   padding: var(--space-5) 0 0;
   border: 0;
@@ -148,7 +207,7 @@
   background: transparent;
 }
 .departure-settings .duration-breaks legend,
-.departure-settings .quiz-prefetch-options legend {
+.departure-quiz .quiz-prefetch-options legend {
   float: left;
   width: 100%;
   margin-bottom: var(--space-3);
@@ -157,7 +216,7 @@
   font-size: var(--text-sm);
   font-weight: 650;
 }
-.departure-settings .quiz-prefetch-options {
+.departure-quiz .quiz-prefetch-options {
   width: 100%;
   margin: var(--space-3) 0 0;
   padding: 0;
@@ -175,7 +234,7 @@
   border-color: var(--line);
   background: var(--surface);
 }
-.departure-settings .trip-rules { padding-bottom: 0; }
+
 .boarding-preparation input[type="file"]::file-selector-button {
   margin-right: var(--space-3);
   padding: var(--space-2) var(--space-3);
@@ -191,8 +250,8 @@
   .boarding-preparation input[type="file"]:not(:disabled)::file-selector-button:hover { border-color: var(--primary); }
 }
 @media (max-width: 1100px) {
-  .boarding-preparation { grid-template-columns: minmax(0, 1fr); }
-  .boarding-preparation > .departure-settings { border-left: 0; border-top: 1px solid var(--border); }
+  .trip-customize__body { grid-template-columns: minmax(0, 1fr); }
+  .trip-customize__body > .departure-quiz { border-left: 0; border-top: 1px solid var(--line); }
 }
 @media (max-width: 520px) {
   .study-companion.study-preparation-summary { margin: 0 0 10px; padding: 12px; gap: 10px; }
