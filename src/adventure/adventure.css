@@ -1095,18 +1095,6 @@
   text-align: center;
   flex: 1;
 }
-.mini-car {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 85px;
-  height: 64px;
-  color: var(--on-fill);
-  font-size: 50px;
-  border-radius: 12px;
-  margin: 0 auto;
-  border-bottom: 8px solid var(--line-strong);
-}
 .member button {
   font-size: var(--text-xs);
 }
