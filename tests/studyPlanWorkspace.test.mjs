@@ -606,7 +606,7 @@ test("retrieval tutorial renders a compact local count-and-skip control instead 
   assert.match(view, /AI chỉ chạy khi bạn chủ động chọn/u);
   assert.match(view, /Số câu hỏi ôn tập/u);
   assert.match(view, /Bỏ qua ôn tập/u);
-  assert.match(view, /Tiếp tục sau khi chọn ôn tập/u);
+  assert.match(view, /aria-label="Tiếp tục: Đã chọn cách ôn tập"/u);
   assert.doesNotMatch(view, /Chuẩn bị câu hỏi trong lúc học|Cho phép gửi nội dung/u);
   assert.doesNotMatch(view, /Tôi đã biết bước tự kiểm tra/u);
 });

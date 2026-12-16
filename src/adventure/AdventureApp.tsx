@@ -384,6 +384,19 @@ function AdventureWorkspace() {
   const [studyGuideReview, dispatchStudyGuideReview] = useReducer(reduceStudyGuideReview, createStudyGuideReviewState());
   const studyGuideNeedsConfirmation = hasPendingGuideReview(studyGuideReview);
   const [studyInput, setStudyInput] = useState<"notes" | "files" | "ai">("notes");
+  // Set by the library's add buttons; the station view focuses it once it has rendered.
+  const pendingSourceFocus = useRef<"notes" | "files" | "ai" | null>(null);
+  useEffect(() => {
+    const mode = pendingSourceFocus.current;
+    if (view !== "station" || !mode) return;
+    pendingSourceFocus.current = null;
+    const target = mode === "notes"
+      ? document.querySelector<HTMLTextAreaElement>(".study-notes-input__field textarea:not(:disabled)")
+      : document.querySelector<HTMLButtonElement>(".departure-source-options [aria-pressed=\"true\"]");
+    if (!target) return;
+    target.scrollIntoView({ behavior: "auto", block: "center" });
+    target.focus({ preventScroll: true });
+  }, [view]);
   const [studyPlanStatus, setStudyPlanStatus] = useState<"idle" | "pending" | "ready" | "error" | "cancelled">("idle");
   const [studyPlanError, setStudyPlanError] = useState("");
   const [includeStudyPlanSource, setIncludeStudyPlanSource] = useState(false);
@@ -3687,6 +3700,7 @@ function AdventureWorkspace() {
       return;
     }
     setStudyInput(mode);
+    pendingSourceFocus.current = mode;
     go("station");
   }
   function persistQuickTripStudyDraft(changes: Partial<QuickTripDraft>) {
