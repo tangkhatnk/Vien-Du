@@ -415,3 +415,16 @@
     animation-delay: 0s !important;
   }
 }
+
+/* On touch screens the header's icon buttons reach a 44px target. */
+@media (pointer: coarse) {
+  .adventure .top-actions .avatar {
+    width: 44px;
+    height: 44px;
+  }
+
+  .adventure .top-actions .theme-toggle {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}

@@ -183,3 +183,11 @@
   color: var(--accent-text);
   line-height: 1.5;
 }
+
+/* The track stays thin; the touch area around the thumb grows to 44px. */
+@media (pointer: coarse) {
+  .duration-slider {
+    min-height: 44px;
+    margin: 0;
+  }
+}
