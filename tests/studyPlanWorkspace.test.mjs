@@ -602,8 +602,8 @@ test("retrieval tutorial renders a compact local count-and-skip control instead 
     onProgressChange: () => {},
   }));
 
-  assert.match(view, /Hướng dẫn không tự gửi yêu cầu/u);
-  assert.match(view, /thao tác AI chỉ chạy khi bạn chủ động chọn/u);
+  assert.match(view, /Hướng dẫn không tự gửi gì cho AI/u);
+  assert.match(view, /AI chỉ chạy khi bạn chủ động chọn/u);
   assert.match(view, /Số câu hỏi ôn tập/u);
   assert.match(view, /Bỏ qua ôn tập/u);
   assert.match(view, /Tiếp tục sau khi chọn ôn tập/u);

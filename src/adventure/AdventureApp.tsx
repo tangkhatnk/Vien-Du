@@ -475,7 +475,7 @@ function AdventureWorkspace() {
       return true;
     } catch {
       setError(
-        "Không lưu được trên thiết bị. Có thể bộ nhớ đã đầy. Hãy xuất dữ liệu; phiên hiện tại chưa bị xóa.",
+        "Không lưu được trên thiết bị, có thể bộ nhớ đã đầy. Hãy xuất dữ liệu; phiên hiện tại chưa bị xóa.",
       );
       return false;
     }
@@ -942,7 +942,7 @@ function AdventureWorkspace() {
   const studyPlanStartBlockReason = goal.trim().length < 3
     ? "Nhập mục tiêu học ít nhất 3 ký tự để bật nút bắt đầu."
     : mode !== "group" && selectedStudyPlan && !studyPlanStepStartAllowed
-      ? "Bước đang chọn chưa mở hoặc bản nháp đã cũ. Hãy chọn bước đang mở trong lộ trình phía trên."
+      ? "Bước này chưa mở hoặc bản nháp đã cũ. Hãy chọn bước đang mở trong lộ trình."
       : "";
   const sourceForStudyPlan = useMemo(() => {
     try {
@@ -956,9 +956,9 @@ function AdventureWorkspace() {
   const studyPlanAccessReason = !isValidStudyMinutes(minutes)
     ? "Thời lượng cần là số nguyên từ 1 đến 240 phút trước khi lập kế hoạch."
     : !online || authOffline
-    ? "Kết nối mạng để yêu cầu AI chia mục tiêu. Bạn vẫn có thể học trực tiếp từ nội dung của mình."
+    ? "Cần kết nối mạng để nhờ AI chia mục tiêu. Bạn vẫn có thể học ngay với nội dung của mình."
     : owner !== "guest" && (!user || needsLogin)
-      ? "Phiên đăng nhập đã hết hạn. Đăng nhập lại để yêu cầu AI chia mục tiêu."
+      ? "Phiên đăng nhập đã hết hạn. Đăng nhập lại để nhờ AI chia mục tiêu."
       : !exclusive
         ? "Đang chờ quyền mở dữ liệu riêng trên thiết bị này."
         : saved.active
@@ -1898,7 +1898,7 @@ function AdventureWorkspace() {
     if (run.phase === "review") {
       const session = historySessions(value, ownerRef.current).find((item) => item.id === run.sessionId);
       if (!session) {
-        setError("Không tìm thấy phiên đã lưu cho bài tự kiểm tra này. Hãy mở nhật ký học tập để xem dữ liệu trên thiết bị.");
+        setError("Không tìm thấy phiên đã lưu của bài tự kiểm tra này. Hãy xem nhật ký học tập.");
         return;
       }
       commit({ ...value, summarySessionId: session.id });
@@ -1988,11 +1988,11 @@ function AdventureWorkspace() {
       savedSessionIds: saved.snapshot?.sessions.map((session) => session.id) ?? [],
     });
     if (!recoveredId) {
-      setError("Phiên đã liên kết nhưng chưa có bản cục bộ để tiếp tục. Hãy kết thúc và đồng bộ phiên đang chạy trước.");
+      setError("Phiên đã liên kết nhưng thiết bị chưa có bản để tiếp tục. Hãy kết thúc và đồng bộ phiên đang chạy trước.");
       return;
     }
     if (!restoreSynchronizedDraft(recoveredId, trip, group.id)) {
-      setError("Không tìm thấy kế hoạch riêng đã sẵn sàng trên thiết bị này. Hãy mở chuyến trên thiết bị đã chuẩn bị trước đó để khôi phục.");
+      setError("Thiết bị này không có kế hoạch riêng đã chuẩn bị. Hãy mở chuyến trên thiết bị bạn đã dùng để chuẩn bị.");
       return;
     }
     const sessionId = groupDraftSessionId(draftSessionIdsRef.current, group.id, recoveredId);
@@ -2006,7 +2006,7 @@ function AdventureWorkspace() {
     const ownTripStatus = group?.members.find((member) => member.id === user?.id)?.tripStatus;
     const synchronized = Boolean(synchronizedTrip);
     if (mode === "group" && !sharedTrip) {
-      setError("Đoàn cũ chỉ giữ lịch sử và các phiên đã liên kết. Hãy lập chuyến mới để bắt đầu phiên chung.");
+      setError("Đoàn cũ chỉ còn lịch sử và các phiên đã liên kết. Hãy lập chuyến mới để học chung.");
       return;
     }
     if (sharedTrip?.status === "closed") {
@@ -2015,14 +2015,14 @@ function AdventureWorkspace() {
     }
     if (synchronized && !synchronizedClockSupported) {
       setError(clockSkewUnsupported
-        ? "Đồng hồ thiết bị lệch quá 24 giờ so với máy chủ. Hãy bật đặt giờ tự động rồi cập nhật tiến độ trước khi khởi hành hoặc khôi phục phiên."
+        ? "Đồng hồ thiết bị lệch hơn 24 giờ so với máy chủ. Hãy bật giờ tự động rồi cập nhật tiến độ."
         : "Đang chờ đồng bộ đồng hồ máy chủ. Hãy cập nhật tiến độ rồi thử lại.");
       return;
     }
     if (synchronizedTrip && synchronizedTrip.ownSessionId && group &&
         (synchronizedTrip.status === "departed" || ownTripStatus === "ready") &&
         !synchronizedTripDraftForSession(current.current.readyTripDrafts, synchronizedTrip.ownSessionId, group.id)) {
-      setError("Không tìm thấy kế hoạch riêng đã sẵn sàng trên thiết bị này. Hãy mở chuyến trên thiết bị đã chuẩn bị trước đó để khôi phục.");
+      setError("Thiết bị này không có kế hoạch riêng đã chuẩn bị. Hãy mở chuyến trên thiết bị bạn đã dùng để chuẩn bị.");
       return;
     }
     if (synchronizedTrip && synchronizedTrip.status === "waiting" && ownTripStatus !== "ready") {
@@ -2039,7 +2039,7 @@ function AdventureWorkspace() {
     }
     const currentStudyStorage = current.current.studyPlanStorage;
     if (mode !== "group" && currentStudyStorage && !canStartSelectedStudyPlanStep(currentStudyStorage, draftTripId)) {
-      setError("Bước được chọn chưa khớp với bản nháp hoặc còn khóa. Hãy chọn bước đang mở trước khi bắt đầu.");
+      setError("Bước này chưa khớp với bản nháp hoặc còn khóa. Hãy chọn bước đang mở.");
       return;
     }
     const startGoal = synchronizedTrip ? goal.trim() : isSynchronizedTrip(sharedTrip) ? goal.trim() : sharedTrip?.goal ?? goal.trim();
@@ -2288,7 +2288,7 @@ function AdventureWorkspace() {
             return;
           }
           if (synchronizedTrip && sharedTrip.status === "waiting" && !synchronizedControls.canLaunch) {
-            setError("Chưa sẵn sàng khởi hành. Cần từ hai đến sáu thành viên đã tham gia, mọi người đều sẵn sàng và đồng hồ đã đồng bộ.");
+            setError("Chưa thể khởi hành. Cần 2 đến 6 thành viên, tất cả đã sẵn sàng và đồng hồ đã đồng bộ.");
             return;
           }
           if (tripStartInFlight.current) return;
@@ -2344,7 +2344,7 @@ function AdventureWorkspace() {
                   if (synchronizedTrip) {
                     const serverOffset = serverClockOffsetMs.current;
                     if (serverOffset === null) {
-                      setError("Đồng hồ thiết bị lệch quá 24 giờ so với máy chủ. Hãy bật đặt giờ tự động rồi cập nhật tiến độ.");
+                      setError("Đồng hồ thiết bị lệch hơn 24 giờ so với máy chủ. Hãy bật giờ tự động rồi cập nhật tiến độ.");
                       return;
                     }
                     const commonStartedAt = binding.tripStart.startedAt!;
@@ -2489,7 +2489,7 @@ function AdventureWorkspace() {
         : null;
       value.studyPlanStorage = completedStorage ?? clearStudyPlanActiveBinding(value.studyPlanStorage, s.id);
       if (qualifies && !completedStorage)
-        setError("Không thể cập nhật bước đã hoàn thành. Phiên vẫn được lưu; có thể tiếp tục học tự do.");
+        setError("Không cập nhật được bước đã hoàn thành. Phiên vẫn được lưu; bạn có thể học tự do tiếp.");
     }
     const personalStorage = trip.groupId
       ? value.studyPlanStorage ?? createStudyPlanStorage({ legacyActivity: true })
@@ -2615,7 +2615,7 @@ function AdventureWorkspace() {
       for (const [sourceId, file] of originals) originalFiles.current.set(sourceId, file);
       setSources(nextSources);
       setMaterials(nextMaterials);
-      setNotice("Đã giữ nguồn tài liệu riêng với ghi chú. Kiểm tra kết quả đọc trước khi tạo câu hỏi.");
+      setNotice("Đã thêm tài liệu, tách riêng với ghi chú. Hãy kiểm tra kết quả đọc trước khi tạo câu hỏi.");
     } catch (e) {
       if (isCurrent()) setError(e instanceof Error ? e.message : "Không đọc được tài liệu.");
     } finally {
@@ -2671,7 +2671,7 @@ function AdventureWorkspace() {
       noteStudyExerciseSourceChange(draftTripId, sourceId);
       setSources(nextSources);
       setMaterials(nextMaterials);
-      setNotice("AI đã đọc tệp và đề xuất khôi phục chỗ mờ khi có đủ ngữ cảnh. Kiểm tra các chỗ [suy luận] hoặc [không rõ] trước khi xác nhận.");
+      setNotice("AI đã đọc tệp và đoán lại chỗ mờ khi đủ ngữ cảnh. Hãy kiểm tra các chỗ [suy luận] và [không rõ] trước khi xác nhận.");
     } catch(e) { if (isCurrent()) setError(e instanceof Error ? e.message : "Không đọc được tài liệu."); }
     finally { if (materialRequest.current === controller) { materialRequest.current = null; if(workspaceLive.current && ownerRef.current === id) {setBusy(false);setMaterialProgress(null);} } }
   }
@@ -2743,7 +2743,7 @@ function AdventureWorkspace() {
     if (busy || !studyGuideNeedsConfirmation) return;
     dispatchStudyGuideReview({ type: "discard" });
     setError("");
-    setNotice("Đã bỏ bản ôn tập AI. Bạn có thể chọn mục tiêu hoặc nguồn học khác.");
+    setNotice("Đã bỏ bản ôn tập AI.");
   }
   function downloadStudyGuide(draft: StudyGuideDraft) {
     try { downloadData(studyGuideDownload(draft), "vien-du-on-tap.txt", "text/plain;charset=utf-8"); }
@@ -2828,7 +2828,7 @@ function AdventureWorkspace() {
       throw new Error("Chuyến đã đổi trước khi quiz được tạo.");
     const canonical = resolveCurrentQuizSession(session.id);
     if (canonical.quiz)
-      throw new Error("Phiên này đã có điểm. Hãy mở một phiên ôn tập mới để làm thêm câu hỏi.");
+      throw new Error("Phiên này đã có điểm. Hãy mở phiên ôn tập mới để làm thêm câu hỏi.");
     const initial = buildQuizScope(canonical, count);
     const requestIdentity = {
       ownerId: id,
@@ -2850,7 +2850,7 @@ function AdventureWorkspace() {
         throw new Error("Chuyến đã đổi trước khi quiz được lưu.");
       const latest = resolveCurrentQuizSession(session.id);
       if (latest.quiz)
-        throw new Error("Phiên này đã có điểm. Hãy mở một phiên ôn tập mới để làm thêm câu hỏi.");
+        throw new Error("Phiên này đã có điểm. Hãy mở phiên ôn tập mới để làm thêm câu hỏi.");
       if (quizPrefetchScopeKey(buildQuizScope(latest, count).scope) !== quizPrefetchScopeKey(initial.scope))
         throw new Error("Thông tin chuyến đã thay đổi. Hãy tạo lại câu hỏi theo dữ liệu mới.");
       setQuizPrefetchUi((previous) => isSameRequest(previous)
@@ -2993,7 +2993,7 @@ function AdventureWorkspace() {
     }
     if (current.current.active) {
       go("focus");
-      setNotice("Chuyến hiện tại vẫn đang chạy. Kết thúc chuyến đó trước khi chuẩn bị chuyến ôn tập.");
+      setNotice("Chuyến hiện tại vẫn đang chạy. Hãy kết thúc trước khi chuẩn bị chuyến ôn tập.");
       return;
     }
     const plan = reviewPlan(
@@ -3276,7 +3276,7 @@ function AdventureWorkspace() {
     const selectedPlanId = storage.draft.selectedPlanId;
     if (!selectedPlanId || storage.draft.selectedStepId !== stepId ||
         !canSelectStudyPlanStep(storage, selectedPlanId, stepId)) {
-      setError("Bước này chưa mở hoặc không còn là bước đang chọn. Hãy chọn bước được phép học trước.");
+      setError("Bước này chưa mở hoặc không còn được chọn. Hãy chọn bước đang mở.");
       return false;
     }
     const identity = selectedStudyWorkspaceIdentity(storage);
@@ -3286,7 +3286,7 @@ function AdventureWorkspace() {
     }
     const nextStorage = applyStudyPlanStepPatch(storage, stepId, patch, Date.now());
     if (!nextStorage) {
-      setError("Mỗi nội dung bước học cần từ 3 đến 400 ký tự. Hãy kiểm tra rồi lưu lại.");
+      setError("Mỗi ô của bước học cần từ 3 đến 400 ký tự.");
       return false;
     }
     if (!commit({ ...value, studyPlanStorage: nextStorage })) return false;
@@ -3312,7 +3312,7 @@ function AdventureWorkspace() {
     let storage = value.studyPlanStorage ?? createStudyPlanStorage();
     const selectedIdentity = selectedStudyWorkspaceIdentity(storage);
     if (selectedIdentity.planId && selectedIdentity.sessionId !== draftTripIdRef.current) {
-      setError("Bản nháp nội dung không còn khớp với bước đang chọn. Hãy mở lại bước trước khi chỉnh sửa.");
+      setError("Bản nháp không còn khớp với bước đang chọn. Hãy mở lại bước rồi sửa.");
       return false;
     }
     const identity = selectedIdentity.planId
@@ -3504,7 +3504,7 @@ function AdventureWorkspace() {
     const selectedStep = plan.steps.find((step) => step.id === stepId);
     if (!selectedStep) return false;
     if (!canSelectStudyPlanStep(currentStorage, plan.id, stepId)) {
-      setError("Bước này chưa mở. Hoàn thành các bước trước hoặc chọn bước đang được phép học.");
+      setError("Bước này chưa mở. Hãy hoàn thành các bước trước hoặc chọn bước đang mở.");
       return false;
     }
     const usedSessionIds = new Set([
@@ -3678,7 +3678,7 @@ function AdventureWorkspace() {
     setStudyInput("files");
     go("station");
     setError("");
-    setNotice("Đã thêm bản sao riêng của tài liệu vào buổi học. Hãy xem lại nguồn trước khi gửi cho AI.");
+    setNotice("Đã thêm bản sao tài liệu vào buổi học. Hãy xem lại trước khi gửi cho AI.");
     focusRevisionSource(JSON.stringify([draftTripId, copiedSource.id]));
   }
   function openWorkspaceSourceMode(mode: "notes" | "files" | "ai") {
@@ -3808,7 +3808,7 @@ function AdventureWorkspace() {
             </div>
           )}
           </div>
-          {needsLogin && <div className="sync-banner"><span>Hành trình đang dùng dữ liệu trên thiết bị. Đăng nhập lại để đồng bộ; bạn vẫn có thể tiếp tục học.</span><button onClick={() => go("account")}>Đăng nhập lại</button></div>}
+          {needsLogin && <div className="sync-banner"><span>Đang dùng dữ liệu trên thiết bị. Đăng nhập lại để đồng bộ; bạn vẫn có thể học tiếp.</span><button onClick={() => go("account")}>Đăng nhập lại</button></div>}
           {saved.pending.length > 0 && (
             <div className="sync-banner">
               <span>
@@ -3826,7 +3826,7 @@ function AdventureWorkspace() {
           {!loaded ? (
             <div className="empty">
               <h1>{storageError ? "Cần khôi phục dữ liệu hành trình" : error ? "Chưa mở được hành trình" : "Đang mở toa của bạn…"}</h1>
-              <p>{storageError ? "Tải bản dữ liệu gốc để giữ lại trước khi tạo hành trình mới trên thiết bị này." : "Dữ liệu hành trình sẽ xuất hiện tại đây."}</p>
+              <p>{storageError ? "Hãy tải dữ liệu gốc về máy trước khi tạo hành trình mới trên thiết bị này." : "Dữ liệu hành trình sẽ xuất hiện tại đây."}</p>
               {storageError && <div className="choice-row">
                 <button className="primary" onClick={exportRawData}>Tải dữ liệu gốc</button>
                 <button onClick={() => setConfirm("reset")}>Tạo lại hành trình cục bộ</button>
@@ -3870,7 +3870,7 @@ function AdventureWorkspace() {
                   onResume={resumeLearningPathRun}
                 />
               ) : (
-                <Empty title="Bài học không còn trong lộ trình" text="Tiến độ cũ vẫn được giữ trong nhật ký. Hãy chọn một bài hiện có để tiếp tục." action="Mở lộ trình" onClick={() => go("station")} />
+                <Empty title="Bài học không còn trong lộ trình" text="Tiến độ cũ vẫn có trong nhật ký. Hãy chọn một bài khác để tiếp tục." action="Mở lộ trình" onClick={() => go("station")} />
               ))}
               {!firstUseNeedsWorkspace && !saved.active && (view === "station" || view === "ticket") && (
                 <JourneyHero
@@ -3928,7 +3928,7 @@ function AdventureWorkspace() {
                     <section className="panel form departure-materials">
                       <div className="eyebrow">Hành trang học tập</div>
                       <h2>Nội dung ôn tập</h2>
-                      <p className="departure-intro">Dán nội dung đã có, chọn tệp hoặc nhờ AI soạn bản ôn tập theo mục tiêu buổi học.</p>
+                      <p className="departure-intro">Dán nội dung, chọn tệp hoặc nhờ AI soạn bản ôn tập theo mục tiêu.</p>
                       <div className="departure-source-options" role="group" aria-label="Chọn cách chuẩn bị nội dung">
                         <button disabled={busy || !!active || studyGuideNeedsConfirmation || privateTripDraftLocked} aria-pressed={studyInput === "notes"} onClick={() => setStudyInput("notes")}>Dán nội dung</button>
                         <button disabled={busy || !!active || studyGuideNeedsConfirmation || privateTripDraftLocked} aria-pressed={studyInput === "files"} onClick={() => setStudyInput("files")}>Tải tài liệu</button>
@@ -3956,7 +3956,7 @@ function AdventureWorkspace() {
                           <input type="checkbox" checked={preferAiReading} disabled={busy || !!active || studyGuideNeedsConfirmation || privateTripDraftLocked} onChange={(e) => setPreferAiReading(e.target.checked)} aria-describedby="material-ai-help" />
                         <span>Ưu tiên dùng AI để đọc PDF/ảnh</span>
                       </label>
-                      <p id="material-ai-help" className="material-hint">Thông thường, ứng dụng đọc chữ trên thiết bị. Với ảnh/PDF khó đọc, AI dùng chính API Google AI Studio (Gemini) đã tích hợp. Tệp chỉ được gửi khi bạn bấm “Đọc bằng AI”; tệp trên 3 MiB được lưu tạm trên máy chủ và xóa ngay sau khi đọc. Phiên khách không cần tài khoản.</p>
+                      <p id="material-ai-help" className="material-hint">Ứng dụng thường đọc chữ ngay trên thiết bị. Ảnh/PDF khó đọc có thể nhờ AI (Google Gemini) đọc. Tệp chỉ được gửi khi bạn bấm “Đọc bằng AI”; tệp trên 3 MiB được lưu tạm trên máy chủ và xóa ngay sau khi đọc. Phiên khách không cần tài khoản.</p>
                       <label className="file-label">
                         Chọn tệp tài liệu
                         <input
@@ -3970,7 +3970,7 @@ function AdventureWorkspace() {
                           }}
                         />
                       </label>
-                      <details className="material-formats"><summary>Định dạng và giới hạn tệp</summary><p className="material-hint">Word (.docx), PowerPoint (.pptx), Excel (.xlsx/.xls), PDF, OpenDocument và văn bản. OCR đọc tiếng Việt và tiếng Anh từ PDF quét, ảnh PNG/JPG/WebP/BMP ngay trên thiết bị. Tối đa 32 MiB/tệp, 10 tệp/chuyến, 50.000 ký tự; ảnh tối đa 20 megapixel, PDF tối đa 20 trang được đọc và 20 trang dùng OCR. Tệp chưa hỗ trợ đọc vẫn hiển thị tên và báo trạng thái.</p></details>
+                      <details className="material-formats"><summary>Định dạng và giới hạn tệp</summary><p className="material-hint">Word (.docx), PowerPoint (.pptx), Excel (.xlsx/.xls), PDF, OpenDocument và văn bản. OCR đọc tiếng Việt và tiếng Anh trong PDF quét và ảnh PNG/JPG/WebP/BMP ngay trên thiết bị. Tối đa 32 MiB/tệp, 10 tệp/chuyến, 50.000 ký tự; ảnh tối đa 20 megapixel, PDF tối đa 20 trang được đọc và 20 trang dùng OCR. Tệp chưa đọc được vẫn hiện tên và trạng thái.</p></details>
                       {materialProgress && <div className="material-progress">
                         <p role="status"><strong>{materialProgress.file}</strong><br/>
                           {{ loading: "Đang nạp bộ đọc", recognizing: "Đang nhận diện chữ (OCR)", rendering: "Đang dựng trang", extracting: "Đang đọc văn bản" }[materialProgress.phase]}
@@ -3979,7 +3979,7 @@ function AdventureWorkspace() {
                         <progress aria-label="Tiến độ đọc tài liệu" max={1} value={materialProgress.progress} />
                         <button onClick={() => materialRequest.current?.abort()}>Hủy đọc tài liệu</button>
                       </div>}
-                      <p className="material-hint">AI đọc cả chữ in và chữ viết tay, đồng thời đề xuất khôi phục phần mờ dựa trên ngữ cảnh. Chỗ suy luận được đánh dấu [suy luận: …]; chỗ thiếu căn cứ giữ [không rõ]. Hãy kiểm tra trước khi dùng làm tài liệu.</p>
+                      <p className="material-hint">AI đọc cả chữ in và chữ viết tay, và đoán lại phần mờ dựa trên ngữ cảnh. Chỗ đoán được đánh dấu [suy luận: …]; chỗ không đủ căn cứ ghi [không rõ]. Hãy kiểm tra trước khi dùng làm tài liệu.</p>
                       </div>
                       {sources.map((source) => {
                         const targetView = view as "station" | "ticket";
@@ -4104,7 +4104,7 @@ function AdventureWorkspace() {
                         onPrefetchChange={(enabled) => updateQuizPrefetchPreference({ enabled })}
                         onSourceConsentChange={(sourceConsent) => updateQuizPrefetchPreference({ sourceConsent })}
                       />
-                      <p className="material-hint">Mục tiêu có thể xuất hiện trong lịch sử phiên học. Tránh ghi thông tin riêng tư vào mục tiêu.</p>
+                      <p className="material-hint">Mục tiêu có thể hiện trong lịch sử phiên học, nên tránh ghi thông tin riêng tư.</p>
                       <button
                         ref={boardingStartRef}
                         className="primary"
@@ -4137,7 +4137,7 @@ function AdventureWorkspace() {
                       </>}
                       {studyExerciseStartPrompt && pendingStudyExercise?.ownerId === owner &&
                         pendingStudyExercise.plannedSessionId === draftTripId && <div className="info-box study-exercise-start-prompt" role="group" aria-label="Bài tập đang được tạo">
-                          <p>AI vẫn đang tạo đề. Bạn có thể hủy lần bắt đầu này để chờ, hoặc bỏ qua bài tập và bắt đầu phiên học ngay.</p>
+                          <p>AI vẫn đang tạo đề. Bạn có thể chờ thêm, hoặc bỏ qua bài tập và học ngay.</p>
                           <div className="choice-row">
                             <button type="button" onClick={() => setStudyExerciseStartPrompt(false)}>Hủy và chờ đề</button>
                             <button type="button" className="primary" onClick={() => start(true)}>Bỏ qua bài tập và bắt đầu phiên học</button>
@@ -4151,20 +4151,18 @@ function AdventureWorkspace() {
                       )}
                       <details className="info-box trip-rules">
                         <summary>Quy tắc chuyến đi & dữ liệu lịch sử</summary>
-                        <p>Phiên đã lưu tự động xuất hiện trong lịch sử chung; tóm tắt mục tiêu tối đa 200 ký tự được hiển thị. Tránh ghi thông tin riêng tư vào mục tiêu. Lịch sử không gửi email, mã tài khoản, tài liệu hay câu trả lời chi tiết thành các trường riêng.</p>
+                        <p>Phiên đã lưu tự động hiện trong lịch sử chung, kèm mục tiêu rút gọn tối đa 200 ký tự. Tránh ghi thông tin riêng tư vào mục tiêu. Lịch sử không có trường riêng cho email, mã tài khoản, tài liệu hay câu trả lời chi tiết.</p>
                         <p>
-                          Khi bạn rời cửa sổ, đồng hồ vẫn tiếp tục nhưng khoảng đó được ghi là
-                          xao nhãng và không cộng vào thời gian học. Khi quay lại, phiên tiếp
-                          tục ngay. Bạn có thể kết thúc và lưu phần đã học bất cứ lúc nào.
+                          Khi bạn rời cửa sổ, đồng hồ vẫn chạy nhưng khoảng đó tính là xao nhãng và
+                          không cộng vào thời gian học. Quay lại là học tiếp ngay. Bạn có thể kết thúc
+                          và lưu phần đã học bất cứ lúc nào.
                         </p>
                         <p>
-                          Web và bản desktop này chỉ nhắc tập trung; không chặn
-                          ứng dụng khác.
+                          Bản web và desktop chỉ nhắc bạn tập trung, không chặn ứng dụng khác.
                         </p>
                         <p>Đồng bộ phiên trong 30 ngày từ lúc bắt đầu. Khi offline, hãy giữ dữ liệu trình duyệt hoặc xuất bản sao.</p>
                         <p>
-                          Quiz là tùy chọn. Điểm thấp không trừ tiến độ của bạn
-                          hoặc đoàn.
+                          Quiz là tùy chọn. Điểm thấp không trừ tiến độ của bạn hay của đoàn.
                         </p>
                       </details>
                     </section>
@@ -4371,9 +4369,9 @@ function AdventureWorkspace() {
                         <div className="material-source__notes">{saved.notes[summarySession.id]}</div>
                       </details>}
                       <p>
-                        Bạn có thể xem lại câu hỏi và tài liệu. Phần học của bạn đã được lưu.
+                        Phần học đã được lưu. Bạn có thể xem lại câu hỏi và tài liệu.
                       </p>
-                      {!!saved.materials?.[summarySession.id]?.length && !saved.sources?.[summarySession.id]?.length && <div className="info-box"><p>Tài liệu này được lưu bằng phiên bản cũ. Khôi phục bản chép đã lưu hoặc dán nội dung đúng, rồi xác nhận làm nguồn câu hỏi.</p><button onClick={() => {const value = current.current;if(value.summarySessionId !== summarySession.id) return;invalidateQuizForSourceEdit(owner, summarySession.id);commitRef.current({...value,sources:{...value.sources,[summarySession.id]:[recoveredMaterialSource(value.notes[summarySession.id] ?? "",value.materials?.[summarySession.id] ?? [])]},quizDrafts:emptyQuizDraftForSourceEdit(value,summarySession.id)});}}>Khôi phục / nhập bản chép tài liệu cũ</button></div>}
+                      {!!saved.materials?.[summarySession.id]?.length && !saved.sources?.[summarySession.id]?.length && <div className="info-box"><p>Tài liệu này lưu từ phiên bản cũ. Hãy khôi phục bản chép hoặc dán lại nội dung, rồi xác nhận để dùng làm nguồn câu hỏi.</p><button onClick={() => {const value = current.current;if(value.summarySessionId !== summarySession.id) return;invalidateQuizForSourceEdit(owner, summarySession.id);commitRef.current({...value,sources:{...value.sources,[summarySession.id]:[recoveredMaterialSource(value.notes[summarySession.id] ?? "",value.materials?.[summarySession.id] ?? [])]},quizDrafts:emptyQuizDraftForSourceEdit(value,summarySession.id)});}}>Khôi phục / nhập bản chép tài liệu cũ</button></div>}
                       {(saved.sources?.[summarySession.id] ?? []).map((source) => {
                         const fingerprintKey = JSON.stringify([summarySession.id, source.id]);
                         const fingerprintState = materialSummaryFingerprints[fingerprintKey];
@@ -4469,18 +4467,18 @@ function AdventureWorkspace() {
                     </section>
                     {owner === "guest" && <section className="panel">
                       <h2>Lịch sử phiên học</h2>
-                      <p>Phiên học đã lưu sẽ xuất hiện tự động trong lịch sử chung sau khi đồng bộ với máy chủ.</p>
+                      <p>Phiên đã lưu sẽ tự hiện trong lịch sử chung sau khi đồng bộ.</p>
                       <p role={guestPublication[summarySession.id]?.status === "suppression-failed" ? "alert" : "status"}>{guestPublication[summarySession.id]?.status === "suppression-failed"
                         ? guestPublication[summarySession.id].message ?? "Máy chủ đã gỡ phiên này nhưng thiết bị chưa lưu trạng thái. Hãy thử lại."
                         : saved.guestPublished?.includes(summarySession.id)
-                          ? "Phiên khách đã được máy chủ lưu và sẽ xuất hiện trong lịch sử tự động."
+                          ? "Máy chủ đã lưu phiên khách; phiên sẽ tự hiện trong lịch sử."
                         : guestPublication[summarySession.id]?.status === "save-failed"
-                          ? "Máy chủ đã nhận bản lưu khách, nhưng thiết bị chưa lưu xác nhận. Hãy đồng bộ lại để cập nhật lịch sử."
+                          ? "Máy chủ đã nhận phiên khách nhưng thiết bị chưa ghi nhận. Hãy đồng bộ lại."
                           : guestPublication[summarySession.id]?.status === "sending"
                             ? "Đang đồng bộ phiên đã lưu với máy chủ."
                             : guestPublication[summarySession.id]?.status === "failed"
-                              ? `Phiên vẫn lưu trên thiết bị; chưa đồng bộ được với máy chủ. ${guestPublication[summarySession.id].message ?? ""}`
-                              : "Phiên khách đã lưu trên thiết bị; lịch sử chung sẽ cập nhật sau khi đồng bộ."}</p>
+                              ? `Phiên vẫn lưu trên thiết bị nhưng chưa đồng bộ được. ${guestPublication[summarySession.id].message ?? ""}`
+                              : "Phiên khách đã lưu trên thiết bị; lịch sử chung cập nhật sau khi đồng bộ."}</p>
                     </section>}
                     <div className="choice-row">
                       <button onClick={() => go("experiments")}>Xem lịch sử phiên học</button>
@@ -4544,25 +4542,25 @@ function AdventureWorkspace() {
                     <div className="info-box">
                       <h3>Dữ liệu và quyền riêng tư</h3>
                       <p>
-                        Nội dung tài liệu được giữ trên thiết bị. Tạo câu hỏi gửi nguồn đã kiểm tra cho AI;
-                        “Đọc bằng AI” gửi riêng tệp gốc đã chọn tới Google Gemini để nhận diện chữ.
-                        Dữ liệu học của tài khoản được lưu trên máy chủ; đoàn chỉ xem toa và tiến độ chung.
+                        Tài liệu được giữ trên thiết bị. Khi tạo câu hỏi, nguồn đã kiểm tra được gửi cho AI;
+                        “Đọc bằng AI” chỉ gửi tệp gốc bạn chọn tới Google Gemini để nhận diện chữ.
+                        Dữ liệu học của tài khoản lưu trên máy chủ; đoàn chỉ thấy toa và tiến độ chung.
                       </p>
-                      <p>Phiên đã lưu tự động xuất hiện trong lịch sử chung; tóm tắt mục tiêu tối đa 200 ký tự được hiển thị. Tránh ghi thông tin riêng tư vào mục tiêu. Lịch sử không gửi email, mã tài khoản, tài liệu hay câu trả lời chi tiết thành các trường riêng.</p>
+                      <p>Phiên đã lưu tự động hiện trong lịch sử chung, kèm mục tiêu rút gọn tối đa 200 ký tự. Tránh ghi thông tin riêng tư vào mục tiêu. Lịch sử không có trường riêng cho email, mã tài khoản, tài liệu hay câu trả lời chi tiết.</p>
                       <p>
-                        Ở chế độ khách, tiến độ và tài liệu được giữ trong trình duyệt này;
-                        phiên khách xuất hiện trong lịch sử chung sau khi đồng bộ với máy chủ.
-                        Xuất bản sao trước khi xóa dữ liệu trình duyệt.
+                        Ở chế độ khách, tiến độ và tài liệu nằm trong trình duyệt này;
+                        phiên khách hiện trong lịch sử chung sau khi đồng bộ.
+                        Hãy xuất bản sao trước khi xóa dữ liệu trình duyệt.
                       </p>
-                      <p>Tên tài khoản gần nhất được giữ trên thiết bị để mở lại phiên offline. Đăng xuất sẽ xóa thông tin này; mật khẩu và token không được lưu lâu dài.</p>
+                      <p>Thiết bị nhớ tên tài khoản gần nhất để mở lại khi offline. Đăng xuất sẽ xóa thông tin này; mật khẩu và token không được lưu lâu dài.</p>
                     </div>
                   }
                 />
                 {legacyGroupCleanupAvailable && <section className="panel legacy-group-cleanup" aria-labelledby="legacy-group-cleanup-title">
                   <h2 id="legacy-group-cleanup-title">Đoàn cũ</h2>
                   <p>{ownsWaitingLegacyTrip
-                    ? "Đoàn vẫn có một chuyến đang chờ. Hủy chuyến này sẽ gỡ mọi thành viên khỏi chuyến."
-                    : "Tư cách thành viên cũ không còn phiên đang chạy. Bạn có thể rời đoàn mà vẫn giữ nguyên lịch sử học."}</p>
+                    ? "Đoàn còn một chuyến đang chờ. Hủy chuyến sẽ gỡ mọi thành viên khỏi chuyến."
+                    : "Đoàn cũ không còn phiên đang chạy. Bạn có thể rời đoàn mà vẫn giữ lịch sử học."}</p>
                   <button type="button" disabled={busy} onClick={() => setConfirm("leave")}>
                     {ownsWaitingLegacyTrip ? "Hủy chuyến chờ cũ" : "Rời đoàn cũ"}
                   </button>

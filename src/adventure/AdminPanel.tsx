@@ -439,7 +439,7 @@ function TopicComparison({ rows }: { rows: AdminReport["topics"] }) {
   const maxFocus = Math.max(1, ...displayed.map((row) => row.focusedSeconds));
   return <section className="admin-overview-section">
     <h3>So sánh chủ đề</h3>
-    <p className="admin-analysis-note">Tám chủ đề đầu theo thời gian tập trung. Hoàn tất dùng số phiên hoàn tất / tổng phiên; độ phủ quiz dùng phiên đã chấm / tổng phiên; điểm quiz dùng điểm đạt / tổng điểm ở các quiz đã chấm.</p>
+    <p className="admin-analysis-note">Tám chủ đề có thời gian tập trung cao nhất. Hoàn tất = phiên hoàn tất / tổng phiên; độ phủ quiz = phiên đã chấm / tổng phiên; điểm quiz = điểm đạt / tổng điểm của các quiz đã chấm.</p>
     <div className="admin-overview-scroll" role="region" aria-label="So sánh chủ đề theo phiên, tập trung, hoàn tất và quiz" tabIndex={0}>
       <table className="admin-data-table admin-topic-compare">
         <thead><tr><th>Chủ đề</th><th>Thời gian tập trung</th><th>Hoàn tất / phiên</th><th>Điểm quiz</th><th>Độ phủ quiz</th></tr></thead>
@@ -463,7 +463,7 @@ export function AdminOverview({ report, scopeLabel }: { report: AdminReport; sco
       {report.fromUtc.slice(0, 10)} đến {report.asOfUtc.slice(0, 10)} · Mọi mốc thời gian dùng UTC. {scopeLabel ? `Phạm vi: ${scopeLabel}.` : "Bao gồm phiên khách và phiên tài khoản đã lưu."}
     </p>
     {report.truncated && <p className="admin-truncated" role="status">
-      Đã phân tích {report.recordsAnalyzed.toLocaleString("vi-VN")} trên {report.matchingSessionCount.toLocaleString("vi-VN")} phiên khớp khoảng thời gian, với giới hạn tối đa {report.analysisLimit.toLocaleString("vi-VN")} phiên. Các tổng, biểu đồ, bảng và CSV chỉ tính phần đã phân tích.
+      Đã phân tích {report.recordsAnalyzed.toLocaleString("vi-VN")} trên {report.matchingSessionCount.toLocaleString("vi-VN")} phiên khớp khoảng thời gian (tối đa {report.analysisLimit.toLocaleString("vi-VN")} phiên). Số liệu, biểu đồ, bảng và CSV chỉ tính phần này.
     </p>}
     <dl className="admin-metrics">
       <MetricCard label="Phiên trong báo cáo" value={totals.sessionCount.toLocaleString("vi-VN")} note={`${report.matchingSessionCount.toLocaleString("vi-VN")} phiên khớp · giới hạn phân tích ${report.analysisLimit.toLocaleString("vi-VN")} phiên`} />
@@ -482,7 +482,7 @@ export function AdminOverview({ report, scopeLabel }: { report: AdminReport; sco
         <MetricCard label="Xao nhãng mỗi giờ học" value={indicators.distractionsPerHour === null ? "Chưa có dữ liệu" : `${indicators.distractionsPerHour.toLocaleString("vi-VN", { maximumFractionDigits: 1 })} lượt/giờ`} note="Chuẩn hóa theo thời gian học thực tế, đã trừ nghỉ" />
         <MetricCard label="Thời lượng trung bình mỗi phiên" value={indicators.averageStudySeconds === null ? "Chưa có dữ liệu" : formatAdminDuration(indicators.averageStudySeconds)} note="Tính cả các chuyến kết thúc sớm" />
       </dl>
-      <p className="admin-analysis-note">Đối chiếu số phiên và độ phủ quiz khi so sánh chủ đề. Tỷ lệ hoàn tất = phiên đạt mục tiêu / tổng phiên. Độ phủ quiz = phiên có kết quả chấm / tổng phiên. Điểm quiz = điểm đạt / tổng điểm ở quiz đã chấm; đây là mô tả số liệu, không giải thích nguyên nhân.</p>
+      <p className="admin-analysis-note">Đối chiếu số phiên và độ phủ quiz khi so sánh chủ đề. Tỷ lệ hoàn tất = phiên đạt mục tiêu / tổng phiên. Độ phủ quiz = phiên có kết quả chấm / tổng phiên. Điểm quiz = điểm đạt / tổng điểm ở quiz đã chấm. Các số này chỉ mô tả, không giải thích nguyên nhân.</p>
     </section>
     <section className="admin-overview-section">
       <h3>Xu hướng hàng ngày · UTC</h3>
@@ -610,8 +610,8 @@ export function AdminMutationConfirmation({ account, currentUserId, action, busy
     <p>Mã tài khoản: <code>{account.id}</code></p>
     <p>Thay đổi: <strong>{current}</strong> → <strong>{next}</strong>. Phiên bản hiện tại: <strong>{account.adminStateVersion}</strong>.</p>
     {action.kind === "deletion" && <p className="admin-analysis-note">{action.value
-      ? "Xóa có thể khôi phục: giữ lại dữ liệu học, thu hồi quyền quản trị và các phiên đăng nhập. Tài khoản không thể đăng nhập khi đã xóa."
-      : "Giữ lại dữ liệu học. Người dùng cần đăng nhập lại; quyền quản trị đã thu hồi không tự được cấp lại. Tài khoản đang tạm ngưng vẫn cần được bỏ tạm ngưng."}</p>}
+      ? "Xóa có thể khôi phục: giữ lại dữ liệu học, thu hồi quyền quản trị và các phiên đăng nhập. Tài khoản đã xóa không đăng nhập được."
+      : "Giữ lại dữ liệu học. Người dùng cần đăng nhập lại; quyền quản trị đã thu hồi không tự được cấp lại. Nếu tài khoản đang tạm ngưng, cần bỏ tạm ngưng riêng."}</p>}
     {blockReason && <p className="admin-error" role="alert">{blockReason}</p>}
     {error && <p className="admin-error" role="alert">{error}</p>}
     <form onSubmit={submit}>
@@ -1030,7 +1030,7 @@ function SessionsView({
   };
 
   return <section className="admin-detail" aria-live="polite">
-    <div className="admin-detail-heading"><div><h3>Phiên học của {label}</h3><p>Danh sách chỉ hiển thị chỉ số phiên, không hiển thị mục tiêu riêng hoặc nội dung tài liệu.</p></div></div>
+    <div className="admin-detail-heading"><div><h3>Phiên học của {label}</h3><p>Chỉ hiện số liệu phiên, không có mục tiêu riêng hay nội dung tài liệu.</p></div></div>
     <AdminSessionFilters days={days} durationBasis={durationBasis} onDaysChange={onDaysChange} onDurationBasisChange={onDurationBasisChange} />
     {loading && <p role="status">Đang tải phiên học…</p>}
     {error && <p className="admin-error" role="alert">{error} <button type="button" onClick={onRetry}>Thử lại</button></p>}

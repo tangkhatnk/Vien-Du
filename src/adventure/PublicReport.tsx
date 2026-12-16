@@ -134,7 +134,7 @@ export function PublicReportContent({
     </header>
 
     <p className="public-report__privacy">
-      Báo cáo chỉ hiển thị số liệu tổng hợp; không chứa thông tin tài khoản, mục tiêu cá nhân hay nội dung tài liệu. Xu hướng theo ngày dùng mốc UTC.
+      Báo cáo chỉ có số liệu tổng hợp, không có thông tin tài khoản, mục tiêu cá nhân hay nội dung tài liệu. Ngày tính theo UTC.
     </p>
 
     {loading && <p className="public-report__message" role="status">Đang tải báo cáo…</p>}
@@ -144,7 +144,7 @@ export function PublicReportContent({
     </div>}
 
     {!loading && !error && report?.truncated && <p className="public-report__truncated" role="status">
-      Đã phân tích {numberFormat.format(report.recordsAnalyzed)} trên {numberFormat.format(report.matchingSessionCount)} phiên khớp trong {report.days} ngày gần nhất. Giới hạn tối đa {numberFormat.format(report.analysisLimit)} phiên; các tổng, biểu đồ, bảng và CSV chỉ tính phần đã phân tích.
+      Đã phân tích {numberFormat.format(report.recordsAnalyzed)} trên {numberFormat.format(report.matchingSessionCount)} phiên khớp trong {report.days} ngày gần nhất. Phân tích tối đa {numberFormat.format(report.analysisLimit)} phiên; số liệu, biểu đồ, bảng và CSV chỉ tính phần này.
     </p>}
 
     {!loading && !error && report && <>

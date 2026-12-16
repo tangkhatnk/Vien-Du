@@ -94,7 +94,7 @@ test("report view names its aggregate scope and provides the matching CSV", () =
   assert.match(html, /7 ngày/u);
   assert.match(html, /Khác/u);
   assert.match(html, /href="http:\/\/localhost:3000\/api\/v1\/public\/report\/export\.csv\?days=7"[^>]*download/u);
-  assert.match(html, /không chứa thông tin tài khoản/u);
+  assert.match(html, /không có thông tin tài khoản/u);
   assert.doesNotMatch(html, /PRIVATE|learner@example\.test|exam answer key|classmate name/u);
 
   const monthHtml = renderToStaticMarkup(React.createElement(component.PublicReportContent, {
@@ -156,7 +156,7 @@ test("a truncated public report explains the sample limit without exposing sourc
   }));
 
   assert.match(html, /Đã phân tích 5\.000 trên 6\.200 phiên khớp trong 7 ngày gần nhất/u);
-  assert.match(html, /Giới hạn tối đa 5\.000 phiên/u);
-  assert.match(html, /các tổng, biểu đồ, bảng và CSV chỉ tính phần đã phân tích/u);
+  assert.match(html, /Phân tích tối đa 5\.000 phiên/u);
+  assert.match(html, /số liệu, biểu đồ, bảng và CSV chỉ tính phần này/u);
   assert.doesNotMatch(html, /PRIVATE|learner@example\.test|exam answer key|classmate name/u);
 });

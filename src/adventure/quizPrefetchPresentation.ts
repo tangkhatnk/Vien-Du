@@ -37,7 +37,7 @@ export function quizPrefetchNotice(
   if (status === "failed")
     return {
       role: "status",
-      message: failureMessage || "Chưa chuẩn bị sẵn được. Bạn có thể thử tạo câu hỏi ngay bây giờ.",
+      message: failureMessage || "Chưa chuẩn bị trước được câu hỏi. Bạn có thể tạo ngay bây giờ.",
     };
   return null;
 }

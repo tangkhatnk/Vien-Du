@@ -93,7 +93,7 @@ export function PublicMaterialSummaryControl({
     setSelected([]);
     setDraft("");
     setPreview(null);
-    setNotice("Trạng thái chia sẻ đã thay đổi. Hãy chọn thao tác phù hợp với trạng thái mới.");
+    setNotice("Trạng thái chia sẻ vừa thay đổi. Hãy xem lại rồi chọn thao tác.");
   }, [mode, status]);
 
   useEffect(() => {
@@ -275,7 +275,7 @@ export function PublicMaterialSummaryControl({
   if (!isScopeCurrent(scope)) return null;
   return <section className="public-material-summary" aria-labelledby={`public-summary-title-${scope.sessionId}`}>
     <h3 id={`public-summary-title-${scope.sessionId}`}>Chia sẻ tóm tắt tài liệu</h3>
-    <p className="material-hint">Chỉ bản tóm tắt bạn duyệt mới xuất hiện dưới mục tiêu trong lịch sử chung. Tên tệp và nội dung nguồn vẫn riêng tư.</p>
+    <p className="material-hint">Chỉ bản tóm tắt bạn duyệt mới hiện dưới mục tiêu trong lịch sử chung. Tên tệp và nội dung nguồn vẫn riêng tư.</p>
     {loading && <p role="status">Đang tải trạng thái chia sẻ…</p>}
     {!loading && status === null && error && <button type="button" disabled={!canManage} onClick={() => {
       setError(""); setLoading(true); setReloadGeneration((value) => value + 1);
@@ -307,12 +307,12 @@ export function PublicMaterialSummaryControl({
             onChange={(event) => selectSource(candidate.sourceId, event.currentTarget.checked)} />
           <span>{candidate.sourceName}</span>
         </label>)}
-      </fieldset> : <p className="material-hint">Chưa có tóm tắt riêng tư phù hợp. Hãy kiểm tra nguồn và tạo tóm tắt trước khi chia sẻ.</p>}
+      </fieldset> : <p className="material-hint">Chưa có tóm tắt phù hợp. Hãy kiểm tra nguồn và tạo tóm tắt trước.</p>}
       <label htmlFor={`public-summary-draft-${scope.sessionId}`}>Bản nháp công khai</label>
       <textarea id={`public-summary-draft-${scope.sessionId}`} value={draft} disabled={busy} rows={5}
         onChange={(event) => { setDraft(event.currentTarget.value); setPreview(null); }} />
       <p className={length > 500 ? "public-material-summary__count public-material-summary__count--error" : "public-material-summary__count"}>
-        {length}/500 ký tự{length > 500 && " · Hãy rút gọn; nội dung sẽ không bị cắt tự động."}
+        {length}/500 ký tự{length > 500 && " · Hãy rút gọn, ứng dụng không tự cắt bớt."}
       </p>
       {!canManage && disabledReason && <p className="material-hint">{disabledReason}</p>}
       <div className="choice-row">

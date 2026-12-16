@@ -79,7 +79,7 @@ function renderSequence(illustration: Extract<StudyGuideIllustration, { kind: "s
       createElement("span", { className: "study-guide__sequence-number", "aria-hidden": "true" }, String(index + 1).padStart(2, "0")),
       createElement("strong", null, step.label),
       step.detail ? createElement("span", { className: "study-guide__sequence-detail" }, step.detail) : null))),
-    createElement("p", { className: "study-guide__illustration-note" }, "Hình minh họa do AI đề xuất; hãy đối chiếu với phần nội dung trước khi sử dụng."));
+    createElement("p", { className: "study-guide__illustration-note" }, "Hình minh họa do AI đề xuất. Hãy đối chiếu với nội dung trước khi dùng."));
 }
 
 function plotX(value: number, min: number, max: number) {
@@ -145,7 +145,7 @@ function renderPlot(illustration: Extract<StudyGuideIllustration, { kind: "coord
       illustration.series.map((series, index) => createElement("li", { key: `${key}-legend-${index}` },
         createElement("span", { className: `study-guide__legend-swatch study-guide__legend-swatch--${index}`, "aria-hidden": "true" }), series.label)),
       ...(illustration.markers ?? []).map((marker, index) => createElement("li", { key: `${key}-marker-legend-${index}` }, createElement("span", { className: "study-guide__plot-marker-number", "aria-hidden": "true" }, String(index + 1)), marker.label))),
-    createElement("p", { className: "study-guide__illustration-note" }, "Hình minh họa do AI đề xuất; hãy đối chiếu với phần nội dung trước khi sử dụng."));
+    createElement("p", { className: "study-guide__illustration-note" }, "Hình minh họa do AI đề xuất. Hãy đối chiếu với nội dung trước khi dùng."));
 }
 
 function renderIllustration(illustration: StudyGuideIllustration, key: string) {

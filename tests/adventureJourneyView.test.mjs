@@ -132,7 +132,7 @@ test("study notes describe a goal for the study session", () => {
     hasDocuments: false,
   }));
 
-  assert.match(markup, /Mục tiêu buổi học cho biết/u);
+  assert.match(markup, /Mục tiêu là điều bạn muốn đạt được/u);
   assert.doesNotMatch(markup, /Mục tiêu chuyến đi/u);
 });
 
@@ -151,10 +151,10 @@ test("pending AI guide review exposes a clearly primary confirmation and explici
   }));
 
   assert.match(markup, /<button class="primary"[^>]*>Xác nhận và dùng làm tài liệu<\/button>/u);
-  assert.match(markup, /Bản AI chưa là tài liệu/u);
+  assert.match(markup, /Bản AI chưa phải tài liệu học/u);
   assert.match(markup, /Bỏ bản nháp AI/u);
   assert.match(markup, /Liệt kê từ vựng tiếng Anh về các môn thể thao/u);
-  assert.match(markup, /Bản ôn tập sẽ theo yêu cầu của bạn/u);
+  assert.match(markup, /Mô tả nội dung cần học và cách trình bày bạn muốn/u);
   assert.doesNotMatch(markup, /Bố cục bản ôn tập|đúng 8 mục|Lý thuyết \(chi tiết nhất\)/u);
 });
 
@@ -176,7 +176,7 @@ test("a reviewed AI guide requires an explicit append, replace, or preserve-and-
   assert.match(markup, /role="group" aria-label="Cách dùng bản ôn tập"/u);
   assert.match(markup, /Thêm vào nội dung hiện có/u);
   assert.match(markup, /Thay thế nội dung hiện có/u);
-  assert.match(markup, /Giữ nguyên nội dung, hủy bản nháp/u);
+  assert.match(markup, /Hủy bản nháp, giữ nội dung cũ/u);
   assert.doesNotMatch(markup, /Xác nhận và dùng làm tài liệu/u);
 });
 
@@ -278,7 +278,7 @@ test("an ungraded private quiz asks the learner to regenerate the expired deck",
     onStartReview() {},
   }));
 
-  assert.match(markup, /Bộ câu hỏi này không còn gắn với phiên AI riêng tư hiện tại\. Hãy tạo lại bộ câu hỏi trước khi trả lời\./u);
+  assert.match(markup, /Bộ câu hỏi này không còn thuộc phiên AI riêng tư hiện tại\. Hãy tạo lại trước khi trả lời\./u);
   assert.match(markup, /Tạo lại câu hỏi bằng AI/u);
   assert.match(markup, /<fieldset disabled="">/u);
   assert.doesNotMatch(markup, /Đăng nhập/u);
@@ -298,7 +298,7 @@ test("a skipped review stays closed after the session and offers an explicit opt
     onStartReview: () => {},
   }));
 
-  assert.match(markup, /Đã bỏ qua câu hỏi ôn tập/u);
+  assert.match(markup, /Đã bỏ qua ôn tập cho phiên này/u);
   assert.match(markup, /Bật ôn tập/u);
   assert.doesNotMatch(markup, /Tạo câu hỏi bằng AI/u);
 });
@@ -315,17 +315,17 @@ test("departure review preference uses an explicit skip toggle and hides the cou
   assert.match(enabledMarkup, /type="number"[^>]*value="3"/u);
   assert.match(enabledMarkup, /aria-pressed="false"[^>]*>Bỏ qua ôn tập/u);
   assert.match(enabledMarkup, /Quiz AI là tùy chọn/u);
-  assert.match(enabledMarkup, /Bạn có thể tạo câu hỏi sau buổi học mà không cần tài khoản/u);
+  assert.match(enabledMarkup, /Quiz AI là tùy chọn và không cần tài khoản/u);
   assert.match(enabledMarkup, /Chuẩn bị câu hỏi trong lúc học \(tùy chọn\)/u);
-  assert.match(enabledMarkup, /Chuẩn bị trước chỉ bắt đầu nếu bạn bật tùy chọn bên dưới/u);
-  assert.match(enabledMarkup, /Không gửi nội dung hay chuẩn bị câu hỏi khi tùy chọn này đang tắt/u);
+  assert.match(enabledMarkup, /Câu hỏi chỉ được chuẩn bị sẵn nếu bạn bật tùy chọn bên dưới/u);
+  assert.match(enabledMarkup, /Khi tắt, ứng dụng không gửi nội dung và không chuẩn bị câu hỏi/u);
   assert.doesNotMatch(enabledMarkup, /chỉ khi đăng nhập/u);
 
   const skippedMarkup = control(true);
   assert.doesNotMatch(skippedMarkup, /type="number"/u);
   assert.match(skippedMarkup, /aria-pressed="true"[^>]*>Bật ôn tập/u);
-  assert.match(skippedMarkup, /không chuẩn bị câu hỏi/u);
-  assert.match(skippedMarkup, /Sau phiên, bạn vẫn có thể tự tạo Quiz AI mà không cần tài khoản/u);
+  assert.match(skippedMarkup, /Không chuẩn bị câu hỏi trong lúc học/u);
+  assert.match(skippedMarkup, /Sau phiên, bạn vẫn có thể tạo Quiz AI, không cần tài khoản/u);
 
   const busyMarkup = control(false, true);
   assert.match(busyMarkup, /<input[^>]*disabled=""/u);
@@ -363,8 +363,8 @@ test("corrected summary notice separates effective metrics from the recorded end
   }));
 
   assert.match(markup, /Một số nội dung hoặc số liệu phiên này đã được hiệu chỉnh/u);
-  assert.match(markup, /Mốc kết thúc ghi nhận vẫn là thời điểm đã đo: 22\/10, 11:30/u);
-  assert.match(markup, /Thời lượng hiệu lực đã được hiệu chỉnh riêng/u);
+  assert.match(markup, /Thời điểm kết thúc vẫn giữ theo lúc đo: 22\/10, 11:30/u);
+  assert.match(markup, /riêng thời lượng đã được chỉnh/u);
 });
 
 test("summary correction notice stays absent when no correction is active", () => {

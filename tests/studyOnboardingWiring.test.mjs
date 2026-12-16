@@ -79,8 +79,8 @@ test("tutorial renders real controls and explicit choices without triggering foc
   progress = reduceStudyOnboardingProgress(progress, { type: "tutorial/used", control: "duration" });
   const retrieval = markup(progress);
   assert.match(retrieval, /Tự kiểm tra sau khi tập trung/u);
-  assert.match(retrieval, /Hướng dẫn không tự gửi yêu cầu/u);
-  assert.match(retrieval, /thao tác AI chỉ chạy khi bạn chủ động chọn/u);
+  assert.match(retrieval, /Hướng dẫn không tự gửi gì cho AI/u);
+  assert.match(retrieval, /AI chỉ chạy khi bạn chủ động chọn/u);
   assert.doesNotMatch(retrieval, /Tôi đã biết bước tự kiểm tra/u);
   assert.doesNotMatch(retrieval, /Bắt đầu phiên|Tạo bản ôn tập bằng AI/u);
   progress = reduceStudyOnboardingProgress(progress, { type: "tutorial/used", control: "retrieval" });
@@ -124,8 +124,8 @@ test("the guide itself never starts an AI request and copy permits explicit AI a
 
   assert.equal(progress.phase, "tutorial");
   const tutorial = markup(progress, { currentDraft: progress.survey, currentDuration: 25 });
-  assert.match(tutorial, /Hướng dẫn không tự gửi yêu cầu AI/u);
-  assert.match(tutorial, /Bạn vẫn có thể chủ động dùng tính năng AI/u);
+  assert.match(tutorial, /Hướng dẫn không tự gửi gì cho AI/u);
+  assert.match(tutorial, /Mỗi tính năng AI sẽ nói rõ nội dung được gửi/u);
   assert.doesNotMatch(component, /postGuestAi|generateStudyPlan|await request\(/u);
 });
 
@@ -169,7 +169,7 @@ test("survey and tutorial show a clear progress hierarchy and each guide step ha
   const durationStep = markup(progress, { currentDraft: progress.survey, currentDuration: 25 });
   assert.match(durationStep, /aria-current="step"><span aria-hidden="true">3<\/span><span>Thời lượng<\/span>/u);
   assert.match(durationStep, /id="study-onboarding-step-heading" tabindex="-1">3\. Điều chỉnh thời lượng/u);
-  assert.match(durationStep, /Đi tới thời lượng/u);
+  assert.match(durationStep, /Chọn thời lượng từ 1 đến 240 phút/u);
 });
 
 test("survey and tutorial stations share one line that ends at the learner's route", () => {

@@ -12,9 +12,9 @@ export function SessionCorrectionNotice({
 
   return <aside className="info-box session-correction-notice" role="note">
     <strong>Một số nội dung hoặc số liệu phiên này đã được hiệu chỉnh.</strong>
-    <p>Các mục đã chỉnh hiển thị giá trị hiệu lực trong lịch sử.</p>
+    <p>Lịch sử hiển thị giá trị sau khi chỉnh.</p>
     {correctionFlags?.elapsedSeconds && <p>
-      Mốc kết thúc ghi nhận vẫn là thời điểm đã đo: {recordedEnd}. Thời lượng hiệu lực đã được hiệu chỉnh riêng.
+      Thời điểm kết thúc vẫn giữ theo lúc đo: {recordedEnd}; riêng thời lượng đã được chỉnh.
     </p>}
   </aside>;
 }

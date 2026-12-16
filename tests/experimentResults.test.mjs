@@ -134,13 +134,13 @@ test("history explains that saved sessions appear automatically and summarizes g
   const markup = renderToStaticMarkup(React.createElement(ExperimentResults));
 
   assert.match(markup, /<h1>Lịch sử phiên học<\/h1>/u);
-  assert.match(markup, /phiên đã lưu tự động xuất hiện/u);
+  assert.match(markup, /Phiên đã lưu tự động hiện trong lịch sử chung/u);
   assert.match(markup, /tối đa 200 ký tự/u);
   assert.match(markup, /Tránh ghi thông tin riêng tư vào mục tiêu/u);
-  assert.match(markup, /Nếu bạn xác nhận chia sẻ tóm tắt tài liệu, bản đó sẽ hiện dưới mục tiêu/u);
-  assert.match(markup, /CSV không chứa tóm tắt/u);
-  assert.match(markup, /email, mã tài khoản, tên tệp, nội dung nguồn và câu trả lời chi tiết không được gửi thành các trường riêng/u);
-  assert.match(markup, /Khoảng học đã diễn ra không tính giờ nghỉ; thời gian thực học không tính xao nhãng/u);
+  assert.match(markup, /Tóm tắt tài liệu bạn chọn chia sẻ sẽ hiện dưới mục tiêu/u);
+  assert.match(markup, /CSV không có tóm tắt/u);
+  assert.match(markup, /không có trường riêng cho email, mã tài khoản, tên tệp, nội dung nguồn hay câu trả lời chi tiết/u);
+  assert.match(markup, /Khoảng học không tính giờ nghỉ; thời gian thực học không tính lúc xao nhãng/u);
   assert.doesNotMatch(markup, /chọn công khai|Phiên riêng tư|Mức hoàn thành là tự đánh giá/u);
 });
 
@@ -189,7 +189,7 @@ test("public history keeps corrected timing provenance without inferring goal ac
 
   assert.match(markup, /<dt>Giải lao thực tế<\/dt><dd>0 giây<\/dd>/u);
   assert.doesNotMatch(markup, /<dt>Trạng thái mục tiêu|Đạt mục tiêu|Chưa đạt mục tiêu/u);
-  assert.match(markup, /Mốc bắt đầu và kết thúc.*dữ kiện đo ban đầu.*thời lượng chuyến đã được hiệu chỉnh/u);
+  assert.match(markup, /Giờ bắt đầu và kết thúc giữ theo lúc đo.*thời lượng chuyến đã được chỉnh/u);
   assert.doesNotMatch(markup, /theo đồng hồ/u);
 });
 

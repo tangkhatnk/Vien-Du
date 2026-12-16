@@ -185,7 +185,7 @@ test("StudyJournal exports its session-detail callback surface", () => {
 test("empty journal has a clear start state without fake pages", () => {
   const markup = renderJournal([]);
   assert.match(markup, /Nhật ký học tập/u);
-  assert.match(markup, /Nhật ký sẽ lưu lại những phiên học đã kết thúc/u);
+  assert.match(markup, /Phiên học sẽ hiện ở đây sau khi kết thúc/u);
   assert.doesNotMatch(markup, /Trang trước|Trang sau/u);
 });
 

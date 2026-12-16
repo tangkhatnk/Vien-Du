@@ -27,11 +27,11 @@ export function AdventureConfirmDialog({
         </h2>
         <p>
           {confirm === "finish"
-            ? "Phần thời gian học hợp lệ sẽ được lưu. Bạn không mất kinh nghiệm đã kiếm được."
-            : confirm === "reset" ? "Dữ liệu cục bộ của tài khoản này sẽ bị xóa. Hãy tải dữ liệu gốc trước. Dữ liệu đã đồng bộ trên máy chủ vẫn được giữ."
+            ? "Thời gian học hợp lệ sẽ được lưu, XP đã nhận vẫn giữ nguyên."
+            : confirm === "reset" ? "Dữ liệu của tài khoản này trên thiết bị sẽ bị xóa; dữ liệu đã đồng bộ lên máy chủ vẫn còn. Hãy tải dữ liệu gốc trước."
               : ownsWaitingLegacyTrip
                 ? "Chuyến đang chờ sẽ bị hủy cho tất cả thành viên. Lịch sử và phiên học đã lưu vẫn được giữ."
-                : "Chỉ tư cách thành viên của đoàn cũ sẽ được gỡ. Phiên học và lịch sử của bạn được giữ nguyên."}
+                : "Bạn chỉ rời khỏi đoàn cũ. Phiên học và lịch sử vẫn giữ nguyên."}
         </p>
         <div className="choice-row">
           <button autoFocus onClick={onCancel}>

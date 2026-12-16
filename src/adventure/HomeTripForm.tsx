@@ -29,7 +29,7 @@ function HomeTripFormView({ draftRef, topics, hasActiveTrip, onPrepare, onDraftC
         đi một chặng xa.
       </h2>
       <p>
-        Chọn mục tiêu và thời lượng phù hợp để bắt đầu buổi học.
+        Chọn mục tiêu và thời lượng để bắt đầu.
       </p>
       <div className="ticket-divider" />
       <label className="field-label" htmlFor="quick-goal">
@@ -52,7 +52,7 @@ function HomeTripFormView({ draftRef, topics, hasActiveTrip, onPrepare, onDraftC
         >
           {topics.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
         </select>
-        <small>Chủ đề đã chọn sẽ được giữ trên tấm vé của bạn.</small>
+        <small>Chủ đề sẽ được in trên vé của bạn.</small>
       </div>
       <DurationPicker
         value={draft.minutes}

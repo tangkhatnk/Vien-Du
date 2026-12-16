@@ -138,11 +138,11 @@ export function StudyOnboarding({ progress, currentDraft, currentDuration, topic
     const result = commitStudyOnboardingAction(liveProgress, action, onProgressChange, options);
     if (result.status === "unchanged") return false;
     if (result.status === "rejected") {
-      setFeedback("Kiểm tra lựa chọn trong ô bên cạnh rồi thử tiếp tục lại.");
+      setFeedback("Kiểm tra lựa chọn trong ô bên cạnh rồi thử lại.");
       return false;
     }
     if (result.status === "failed") {
-      setFeedback("Không lưu được bước hướng dẫn trên thiết bị. Bạn vẫn ở màn hình này; hãy thử lại.");
+      setFeedback("Không lưu được bước hướng dẫn trên thiết bị. Hãy thử lại.");
       return false;
     }
     setFeedback("");
@@ -195,7 +195,7 @@ export function StudyOnboarding({ progress, currentDraft, currentDuration, topic
     <h1 id="study-onboarding-title">
       {progress.surveyStep === 0 ? "Bắt đầu từ điều bạn muốn đạt được" : "Chọn thời lượng cho buổi học"}
     </h1>
-    <p className="study-onboarding__intro">Thông tin này điền vào buổi học của bạn. Bạn có thể sửa lại bất cứ lúc nào.</p>
+    <p className="study-onboarding__intro">Thông tin này dùng cho buổi học và có thể sửa bất cứ lúc nào.</p>
     <GuideLine phase="survey" step={progress.surveyStep} />
     {progress.surveyStep === 0 ? renderGoalAndTopic(false) : <div className="study-onboarding__fields">
       <div>
@@ -217,7 +217,7 @@ export function StudyOnboarding({ progress, currentDraft, currentDuration, topic
           <option value="4">Muốn thử nâng cao</option>
         </select>
       </label>
-      <p className="study-onboarding__privacy">Cấp/lớp chỉ gửi khi bạn chủ động yêu cầu AI lập kế hoạch. Mức tự tin chỉ được giữ trên thiết bị và không gửi đi.</p>
+      <p className="study-onboarding__privacy">Cấp/lớp chỉ được gửi khi bạn nhờ AI lập kế hoạch. Mức tự tin chỉ lưu trên thiết bị.</p>
     </div>}
     {!surveyValid(progress.survey, progress.surveyStep) && <p className="study-onboarding__validation-hint" role="status">
       {progress.surveyStep === 0
@@ -249,7 +249,7 @@ export function StudyOnboarding({ progress, currentDraft, currentDuration, topic
     <div className="study-onboarding__control-spotlight" role="group" aria-label={label}>
       <span className="study-onboarding__guide-arrow" aria-hidden="true" />
       <div className="study-onboarding__control-slot">
-        {hasControl(control) ? content : <p role="status">Điều khiển này chưa sẵn sàng. Bạn có thể quay lại hoặc bắt đầu học ngay.</p>}
+        {hasControl(control) ? content : <p role="status">Phần này chưa sẵn sàng. Bạn có thể quay lại hoặc học ngay.</p>}
       </div>
     </div>;
   const action = (control: "goal" | "duration" | "retrieval", label: string) => <button className="primary" type="button"
@@ -284,14 +284,14 @@ export function StudyOnboarding({ progress, currentDraft, currentDuration, topic
     <h1 ref={tutorialStepHeading} id="study-onboarding-step-heading" tabIndex={-1}>
       {["1. Xem hoặc sửa mục tiêu", "2. Chọn cách bắt đầu với nội dung", "3. Điều chỉnh thời lượng", "4. Tự kiểm tra sau khi tập trung"][step]}
     </h1>
-    <p className="study-onboarding__intro">Hướng dẫn không tự gửi yêu cầu AI. Bạn vẫn có thể chủ động dùng tính năng AI; từng tính năng sẽ nêu rõ nội dung cần gửi và điều kiện sử dụng.</p>
+    <p className="study-onboarding__intro">Hướng dẫn không tự gửi gì cho AI. Mỗi tính năng AI sẽ nói rõ nội dung được gửi trước khi bạn dùng.</p>
     <GuideLine phase="tutorial" step={step} />
     <div className="study-onboarding__step" key={step}>
     {step === 0 && <>
       {controlSpotlight("goal", "Mục tiêu buổi học", goalControl)}
     </>}
     {step === 1 && <>
-      <p>Bạn có thể ghi chú, chọn tài liệu từ thiết bị, hoặc chọn chưa có tài liệu.</p>
+      <p>Bạn có thể ghi chú, chọn tệp từ thiết bị hoặc cho biết chưa có tài liệu.</p>
       <div className="study-onboarding__control-spotlight">
         <span className="study-onboarding__guide-arrow" aria-hidden="true" />
         <div className="study-onboarding__choices" role="group" aria-label="Chọn cách chuẩn bị nội dung">
@@ -302,11 +302,11 @@ export function StudyOnboarding({ progress, currentDraft, currentDuration, topic
       </div>
     </>}
     {step === 2 && <>
-      <p>Đi tới thời lượng phù hợp bằng bộ điều khiển ngay tại đây, từ 1 đến 240 phút.</p>
+      <p>Chọn thời lượng từ 1 đến 240 phút.</p>
       {controlSpotlight("duration", "Thời lượng buổi học", durationControl)}
     </>}
     {step === 3 && <>
-      <p>Chọn số câu hỏi hoặc tùy chọn Quiz AI ngay tại đây. Hướng dẫn không tự gửi yêu cầu; thao tác AI chỉ chạy khi bạn chủ động chọn.</p>
+      <p>Chọn số câu hỏi hoặc tùy chọn Quiz AI. AI chỉ chạy khi bạn chủ động chọn.</p>
       {controlSpotlight("retrieval", "Tự kiểm tra sau buổi học", retrievalControl)}
     </>}
     </div>

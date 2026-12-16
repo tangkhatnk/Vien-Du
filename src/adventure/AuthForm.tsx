@@ -89,7 +89,7 @@ export function AuthForm({ busy, blocked, disableRegistration, lockedEmail, onAu
           {errorText("confirmation")}
         </label>
       </>}
-      {blocked && <p className="auth-lock-note" role="status">Lưu phiên khách đang chạy trước khi đổi sang tài khoản. Hành trình hiện tại vẫn được giữ.</p>}
+      {blocked && <p className="auth-lock-note" role="status">Hãy lưu phiên khách đang chạy trước khi đổi tài khoản. Hành trình hiện tại vẫn được giữ.</p>}
       {lockedEmail && <p className="auth-lock-note">Đăng nhập lại tài khoản này để tiếp tục đồng bộ phiên đang học.</p>}
       <button className="primary auth-submit" type="submit" disabled={disabled}>{busy ? "Đang kết nối…" : registration ? "Tạo tài khoản và lên tàu" : "Đăng nhập"}</button>
       <p className="auth-privacy-note">Email và mật khẩu không xuất hiện trong lịch sử chuyến đi công khai. Xem mục Dữ liệu và quyền riêng tư ở cuối trang.</p>

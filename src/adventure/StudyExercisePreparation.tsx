@@ -148,7 +148,7 @@ export function StudyExerciseTextImportPanel({
   return <div className="study-exercises__file-import">
     <div>
       <h4>Nhập đề từ tệp hoặc ảnh</h4>
-      <p>Tệp được đọc ngay trên thiết bị. Sau khi đọc, bạn xem lại rồi chọn thay thế hoặc nối vào đề. Chỉ nội dung bạn xác nhận mới được gửi cho AI.</p>
+      <p>Tệp được đọc ngay trên thiết bị. Xem lại kết quả rồi chọn thay đề hoặc nối vào đề. Chỉ nội dung bạn xác nhận mới được gửi cho AI.</p>
     </div>
     <label htmlFor="study-exercise-file">Tệp đề bài hoặc ảnh
       <input id="study-exercise-file" type="file"
@@ -532,7 +532,7 @@ export function StudyExercisePreparation({
     return <section className="study-exercises" aria-labelledby="study-exercises-title">
       <h3 id="study-exercises-title">Giải bài tập bằng AI</h3>
       <p className="material-hint" role="status">
-        Đăng nhập để lưu bài tập riêng tư và nhận lời giải sau khi phiên học hoàn tất. Bạn vẫn có thể bắt đầu phiên học như bình thường.
+        Đăng nhập để lưu bài tập riêng tư và nhận lời giải sau phiên học. Bạn vẫn có thể học như bình thường.
       </p>
     </section>;
   }
@@ -541,7 +541,7 @@ export function StudyExercisePreparation({
     return <section className="study-exercises" aria-labelledby="study-exercises-title">
       <div className="study-exercises__heading">
         <div><h3 id="study-exercises-title">Giải bài tập bằng AI</h3>
-          <p className="material-hint">Chỉ hiện đề trong phiên học. Lời giải được yêu cầu sau khi máy chủ xác nhận phiên đã hoàn tất.</p></div>
+          <p className="material-hint">Trong phiên chỉ hiện đề. Lời giải mở sau khi máy chủ xác nhận phiên đã hoàn tất.</p></div>
       </div>
       <StudyExerciseQuestionViewer preparation={activePreparation} phase="focus" />
       <div className="study-exercises__actions">
@@ -572,7 +572,7 @@ export function StudyExercisePreparation({
   return <section className="study-exercises" aria-labelledby="study-exercises-title">
     <div className="study-exercises__heading">
       <div><h3 id="study-exercises-title">Giải bài tập bằng AI</h3>
-        <p className="material-hint">Dán đề bài để nhận lời giải sau phiên học, hoặc chọn nguồn đã xem lại để tạo các dạng bài đã chọn. Chỉ nội dung bạn xác nhận mới được gửi.</p></div>
+        <p className="material-hint">Dán đề để nhận lời giải sau phiên, hoặc tạo bài tập từ nguồn đã xem lại. Chỉ nội dung bạn xác nhận mới được gửi.</p></div>
     </div>
 
     <fieldset className="study-exercises__modes" disabled={disabled || pending || invalidating}>
@@ -601,7 +601,7 @@ export function StudyExercisePreparation({
         <label htmlFor="study-exercise-source-preview">{selectedSource.reviewed ? "Xem lại nội dung nguồn đã xác nhận" : "Nội dung nguồn cần kiểm tra"}
           <textarea id="study-exercise-source-preview" rows={5} value={selectedSource.text} readOnly aria-readonly="true" />
         </label>
-        {!selectedSource.reviewed && <p className="material-hint" role="status">Hãy xem lại và xác nhận nguồn trong phần Tài liệu trước khi chép vào đề.</p>}
+        {!selectedSource.reviewed && <p className="material-hint" role="status">Hãy xác nhận nguồn trong phần Tài liệu trước khi chép vào đề.</p>}
         {selectedSource.text.length > STUDY_EXERCISE_TEXT_LIMIT &&
           <p className="study-exercises__error" role="alert">Nguồn vượt 20.000 ký tự. Hãy chọn một phần ngắn hơn trong tài liệu.</p>}
         <div className="study-exercises__import-actions">
@@ -635,7 +635,7 @@ export function StudyExercisePreparation({
           </option>)}
         </select>
       </label>
-      {sourceNeedsReview && <p className="material-hint" role="status">Hãy kiểm tra và xác nhận nội dung trong phần Tài liệu trước khi dùng nguồn này.</p>}
+      {sourceNeedsReview && <p className="material-hint" role="status">Hãy xác nhận nguồn này trong phần Tài liệu trước khi dùng.</p>}
       {sourceTooLong && <p className="study-exercises__error" role="alert">Nguồn vượt 20.000 ký tự. Hãy chọn phần cần học.</p>}
       {selectedSource && selectedSource.reviewed && <label htmlFor="study-exercise-source-preview">Xem lại đúng nội dung sẽ gửi
         <textarea id="study-exercise-source-preview" rows={5} value={selectedSource.text} readOnly aria-readonly="true" />
@@ -674,7 +674,7 @@ export function StudyExercisePreparation({
         Bỏ qua bài tập
       </button>}
     </div>
-    {pending && <p className="material-hint" role="status">Đang tạo đề. Bạn có thể hủy yêu cầu; phiên tập trung vẫn hoạt động bình thường.</p>}
+    {pending && <p className="material-hint" role="status">Đang tạo đề. Bạn có thể hủy; phiên tập trung không bị ảnh hưởng.</p>}
     {error && <p className="study-exercises__error" role="alert">{error}</p>}
   </section>;
 }

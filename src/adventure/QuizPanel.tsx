@@ -227,7 +227,7 @@ export function QuizPanel({
                         ))}
                       </li>
                     ))}
-                  </ul> : <p>Có câu trả lời sai nhưng máy chủ chưa gửi nhãn kiến thức để nhóm nội dung cần ôn.</p>}
+                  </ul> : <p>Có câu sai nhưng máy chủ chưa cho biết phần kiến thức cần ôn.</p>}
                 </div>
               ) : (
                 <p>Không có câu trả lời sai trong lượt quiz này.</p>
@@ -249,7 +249,7 @@ export function QuizPanel({
               </details>
             </>
           ) : (
-            <p>Kết quả được lưu trên máy chủ. Chi tiết câu hỏi của lượt cũ không có trong bản lưu.</p>
+            <p>Kết quả đã lưu trên máy chủ, nhưng không có chi tiết câu hỏi của lượt cũ.</p>
           )}
           <button className="primary" onClick={onStartReview}>Bắt đầu phiên ôn tập</button>
         </div>
@@ -257,11 +257,11 @@ export function QuizPanel({
         <>
           <p>{isGuest
             ? "Câu hỏi dùng chủ đề, mục tiêu và nguồn bạn đã xác nhận. Bộ câu hỏi và kết quả riêng tư không đi vào lịch sử công khai."
-            : "Câu hỏi dùng nguồn tài liệu đã kiểm tra. Khi không có tệp, AI dùng chủ đề, mục tiêu và ghi chú của phiên học."}</p>
-          {staleGuestDeck && <p className="quiz-prefetch-status" role="status">Bộ câu hỏi này không còn gắn với phiên AI riêng tư hiện tại. Hãy tạo lại bộ câu hỏi trước khi trả lời.</p>}
+            : "Câu hỏi dựa trên tài liệu đã kiểm tra. Nếu không có tệp, AI dùng chủ đề, mục tiêu và ghi chú của phiên."}</p>
+          {staleGuestDeck && <p className="quiz-prefetch-status" role="status">Bộ câu hỏi này không còn thuộc phiên AI riêng tư hiện tại. Hãy tạo lại trước khi trả lời.</p>}
           {draft.reviewSkipped ? (
             <div className="quiz-review-skipped" role="status">
-              <p>Đã bỏ qua câu hỏi ôn tập cho phiên này. Phần học và lịch sử phiên học đã được lưu.</p>
+              <p>Đã bỏ qua ôn tập cho phiên này. Phần học và lịch sử vẫn được lưu.</p>
               <button type="button" onClick={() => saveDraft({ ...draft, correctionVersion, reviewSkipped: false })}>
                 Bật ôn tập
               </button>
@@ -299,7 +299,7 @@ export function QuizPanel({
           ) : (
             <div className="choice-row">
               <p>{isGuest
-                ? "Kết nối mạng để tạo câu hỏi AI riêng tư. Các bài học có sẵn vẫn dùng được khi ngoại tuyến."
+                ? "Cần kết nối mạng để tạo câu hỏi AI riêng tư. Bài học có sẵn vẫn dùng được khi ngoại tuyến."
                 : needsLogin ? "Đăng nhập lại để tạo quiz AI." : "Quiz AI cần tài khoản đã đăng nhập."}</p>
               {!isGuest && <button onClick={onLogin}>Đăng nhập</button>}
             </div>

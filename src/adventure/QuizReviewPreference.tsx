@@ -44,7 +44,7 @@ export function QuizReviewPreference({
       </label>
       <small id="departure-quiz-hint" className="departure-quiz-hint">
         {isQuizCount(Number(count))
-          ? "Quiz AI là tùy chọn. Bạn có thể tạo câu hỏi sau buổi học mà không cần tài khoản. Chuẩn bị trước chỉ bắt đầu nếu bạn bật tùy chọn bên dưới."
+          ? "Quiz AI là tùy chọn và không cần tài khoản. Câu hỏi chỉ được chuẩn bị sẵn nếu bạn bật tùy chọn bên dưới."
           : "Chọn số câu hỏi là số nguyên từ 1 đến 30."}
       </small>
     </>}
@@ -61,9 +61,9 @@ export function QuizReviewPreference({
         <span>Cho phép gửi nội dung đã kiểm tra để chuẩn bị Quiz AI</span>
       </label>}
       {prefetchEnabled && sourcePresent && !sourceReviewed && <small role="status">
-        Hãy kiểm tra nguồn trước. Câu hỏi sẽ chưa được chuẩn bị cho tới khi bạn xác nhận nguồn và cho phép gửi.
+        Câu hỏi chỉ được chuẩn bị sau khi bạn xác nhận nguồn và cho phép gửi.
       </small>}
-      {!prefetchEnabled && <small>Không gửi nội dung hay chuẩn bị câu hỏi khi tùy chọn này đang tắt.</small>}
+      {!prefetchEnabled && <small>Khi tắt, ứng dụng không gửi nội dung và không chuẩn bị câu hỏi.</small>}
     </fieldset>
     <button
       type="button"
@@ -75,7 +75,7 @@ export function QuizReviewPreference({
       {skipped ? "Bật ôn tập" : "Bỏ qua ôn tập"}
     </button>
     {skipped && <small id="departure-quiz-hint" className="departure-quiz-hint">
-      Ứng dụng không chuẩn bị câu hỏi trong lúc học. Sau phiên, bạn vẫn có thể tự tạo Quiz AI mà không cần tài khoản.
+      Không chuẩn bị câu hỏi trong lúc học. Sau phiên, bạn vẫn có thể tạo Quiz AI, không cần tài khoản.
     </small>}
   </div>;
 }

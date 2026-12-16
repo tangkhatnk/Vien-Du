@@ -120,8 +120,7 @@ export const TopDownMap = memo(function TopDownMap({
         </div>
       </div>
       <p className="overhead-hint">
-        {carriages.length} toa · 1 đầu tàu · Kéo thanh cuộn để khám phá, chọn
-        toa để xem tên.
+        {carriages.length} toa · 1 đầu tàu · Kéo để xem bản đồ, chọn toa để xem tên.
       </p>
       <div
         className="overhead-viewport"
@@ -350,7 +349,7 @@ export const TopDownMap = memo(function TopDownMap({
           aria-label="Tiến độ khám phá hành trình"
           aria-valuetext={`${stage + 1} trên 5 trạm đã mở${stage < 4 ? `, ${Math.round(fraction * 100)} phần trăm tới trạm kế tiếp` : ""}`}
         />
-        <small>{stage === 4 ? "Toàn bộ tuyến đường đã được khám phá." : "Tuyến và cảnh quan phía trước vẫn được che bởi sương."}</small>
+        <small>{stage === 4 ? "Toàn bộ tuyến đường đã được khám phá." : "Sương vẫn che phần đường phía trước."}</small>
       </div>
       <div className="overhead-carriages" aria-label="Danh sách toa tàu">
         {carriages.map((car, i) => (
@@ -376,8 +375,7 @@ export const TopDownMap = memo(function TopDownMap({
       )}
       {draftSeconds > 0 && (
         <p className="overhead-hint">
-          Vị trí gồm thời gian học của phiên này; tiến độ chính thức được lưu
-          khi kết thúc phiên.
+          Vị trí đã tính phiên đang học; tiến độ chỉ được lưu khi kết thúc phiên.
         </p>
       )}
       <div className="overhead-legend">

@@ -126,12 +126,12 @@ export function LearningPathHome({
   const active = progress.activeRun;
   const recommendedLesson = difficulty.kind === "worked-review" ? reviewLesson : nextLesson;
   const difficultyCopy = difficulty.kind === "step-up"
-    ? "Các câu tự kiểm tra gần đây đạt từ 80% trở lên. Bài vận dụng tiếp theo đang mở."
+    ? "Các câu tự kiểm tra gần đây đạt từ 80%. Bài vận dụng tiếp theo đã mở."
     : difficulty.kind === "worked-review"
-      ? "Các câu tự kiểm tra gần đây đạt không quá 50%. Bạn có thể xem lại bài có kết quả thấp nhất."
+      ? "Các câu tự kiểm tra gần đây đạt không quá 50%. Hãy xem lại bài có kết quả thấp nhất."
       : difficulty.kind === "stay"
-        ? "Kết quả nằm trong khoảng 51–79%. Tiếp tục theo nhịp hiện tại."
-        : "Chưa đủ ba lần đánh giá và mười câu trả lời để cá nhân hóa độ khó.";
+        ? "Kết quả trong khoảng 51–79%. Cứ giữ nhịp hiện tại."
+        : "Cần ít nhất ba lần đánh giá và mười câu trả lời để điều chỉnh độ khó.";
   const difficultyTitle = difficulty.kind === "step-up"
     ? "Thử bài vận dụng"
     : difficulty.kind === "worked-review"
@@ -141,7 +141,7 @@ export function LearningPathHome({
         : "Gợi ý ban đầu";
   const durationCopy = duration.source === "recent-sessions"
     ? `Trung vị ${Math.round(duration.medianFocusedMinutes ?? 0)} phút từ ${duration.sampleCount} phiên học đã hoàn thành.`
-    : `Ước lượng ngắn cho môn học này; hiện có ${duration.sampleCount}/3 phiên đủ điều kiện.`;
+    : `Ước lượng ban đầu; mới có ${duration.sampleCount}/3 phiên đủ điều kiện.`;
   const todayLabel = new Date().toLocaleDateString("vi-VN", { weekday: "long", day: "numeric", month: "long" });
 
   return (
@@ -182,8 +182,8 @@ export function LearningPathHome({
             <span className="learning-path-kicker">Lộ trình cụ thể</span>
             <h2 id="learning-route-title">{course.title}</h2>
             <p className="learning-route__description">
-              <span className="learning-route__description-full">{course.description} Nhóm bài thử nghiệm, không đại diện toàn bộ chương trình lớp học.</span>
-              <span className="learning-route__description-short">Nhóm bài thử nghiệm, không bao quát toàn bộ chương trình lớp.</span>
+              <span className="learning-route__description-full">{course.description} Nhóm bài thử nghiệm, chưa bao quát toàn bộ chương trình lớp.</span>
+              <span className="learning-route__description-short">Nhóm bài thử nghiệm, chưa bao quát toàn bộ chương trình lớp.</span>
             </p>
           </div>
           <div className="learning-route-legend" aria-label="Trạng thái bài học">
@@ -267,7 +267,7 @@ export function LearningPathHome({
         <div className="learning-daily__heading">
           <span className="learning-path-kicker">Ghi nhận hôm nay</span>
           <h2 id="learning-daily-title">Tiến độ từ các phiên đã lưu</h2>
-          <p>Thời gian tập trung và bài tự kiểm tra được ghi riêng; phút học không dùng để suy ra mức độ thành thạo.</p>
+          <p>Thời gian tập trung và bài tự kiểm tra được ghi riêng; số phút học không phản ánh mức độ thành thạo.</p>
         </div>
         <div className="learning-daily__metrics">
           <div><span>Tập trung thực tế</span><strong>{formatMinutes(daily.focusedSeconds)}</strong><small>{daily.sessionCount} phiên đã lưu</small></div>
@@ -297,7 +297,7 @@ export function LearningPathHome({
           <button type="button" onClick={() => onNavigate("carriage")}>Toa của tôi</button>
         </div>
       </details>
-      <p className="learning-path-footnote">Không cần đăng nhập để học các bài có sẵn và lưu tiến độ trên thiết bị.</p>
+      <p className="learning-path-footnote">Không cần đăng nhập để học bài có sẵn; tiến độ được lưu trên thiết bị.</p>
     </div>
   );
 }
@@ -315,7 +315,7 @@ export function LearningPathRetryNotice({
       <div>
         <span className="learning-path-kicker">Chặng học dừng sớm</span>
         <h2 id="learning-retry-title">{lessonTitle} chưa hoàn thành</h2>
-        <p>Thời lượng tập trung chưa đủ theo kế hoạch. Phiên này vẫn được lưu; hãy bắt đầu lại để mở bài tiếp theo.</p>
+        <p>Chưa tập trung đủ thời lượng. Phiên này vẫn được lưu; hãy học lại để mở bài tiếp theo.</p>
       </div>
       <button className="learning-primary-action" type="button" onClick={onRetry}>Bắt đầu lại từ đầu</button>
     </section>
@@ -384,7 +384,7 @@ export function LearningPathLessonDetail({
         </article>
         <aside className="learning-prepare">
           <div className="learning-prepare__heading"><span className="learning-step">02</span><div><span className="learning-path-kicker">Chuẩn bị</span><h2>Mục tiêu và thời lượng</h2></div></div>
-          <p>Chặng này sẽ đi qua vé học và bộ đếm giờ hiện có. Bạn có thể thêm ghi chú hoặc tài liệu ở bước chuẩn bị.</p>
+          <p>Bạn có thể thêm ghi chú hoặc tài liệu ở bước chuẩn bị.</p>
           <label htmlFor="lesson-duration">Thời lượng tập trung</label>
           <div className="learning-duration-choice"><strong>{selectedMinutes} phút</strong><span>{override === undefined ? "Gợi ý" : "Bạn đã điều chỉnh"}</span></div>
           <input
@@ -401,7 +401,7 @@ export function LearningPathLessonDetail({
           <p id={descriptionId} className="learning-duration-explanation">
             {duration.source === "recent-sessions"
               ? `Trung vị ${Math.round(duration.medianFocusedMinutes ?? 0)} phút từ ${duration.sampleCount} phiên đã hoàn thành cùng môn.`
-              : `Ước lượng ban đầu cho môn học; mới có ${duration.sampleCount}/3 phiên đủ điều kiện.`}
+              : `Ước lượng ban đầu; mới có ${duration.sampleCount}/3 phiên đủ điều kiện.`}
           </p>
           {active ? (
             <button className="learning-primary-action" type="button" onClick={onResume}>Tiếp tục chặng</button>
@@ -410,7 +410,7 @@ export function LearningPathLessonDetail({
               {replay ? "Bắt đầu ôn lại" : "Chuẩn bị chặng học"}
             </button>
           )}
-          <small>Tiến độ bài chỉ hoàn thành sau khi bạn kết thúc phiên và gửi câu trả lời tự kiểm tra.</small>
+          <small>Bài chỉ được tính hoàn thành sau khi bạn kết thúc phiên và nộp bài tự kiểm tra.</small>
         </aside>
       </div>
 
@@ -505,7 +505,7 @@ export function CuratedEvaluation({ lesson, conceptId, savedAnswers, onSubmit }:
         <div><span className="learning-path-kicker">04 · Tự kiểm tra</span><h2 id="curated-evaluation-title">{readOnly ? "Kết quả bài học" : "Bạn nhớ được những gì?"}</h2></div>
         {answers && <strong className="curated-evaluation__score">{score}/{answers.length}</strong>}
       </div>
-      {!readOnly && !submitted && <p>Chọn một đáp án cho mỗi câu. Khi gửi bài, bạn sẽ thấy đáp án đúng và phần giải thích.</p>}
+      {!readOnly && !submitted && <p>Chọn một đáp án cho mỗi câu. Sau khi gửi, bạn sẽ thấy đáp án đúng và lời giải thích.</p>}
       {readOnly && <p>Kết quả này được lưu riêng cùng phiên học.</p>}
       <div className="curated-evaluation__questions">
         {visibleQuestions.map((question, index) => {
@@ -584,7 +584,7 @@ export function CuratedEvaluationReceipt({
           ))}
         </div>
       ) : (
-        <p className="curated-receipt__legacy">Bản ghi cũ giữ tổng điểm; câu hỏi và lựa chọn chi tiết chưa được lưu.</p>
+        <p className="curated-receipt__legacy">Bản ghi cũ chỉ lưu tổng điểm, không có chi tiết từng câu.</p>
       )}
     </section>
   );

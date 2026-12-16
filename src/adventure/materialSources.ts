@@ -21,7 +21,7 @@ export function createMaterialSource(id: string, result: {
     requiresReview, reviewed: !requiresReview };
 }
 export function reviewMaterialSource(source: MaterialSource, text: string): MaterialSource {
-  if (text.trim().length < 10) throw new Error('Cần ít nhất 10 ký tự nội dung đã kiểm tra từ tài liệu.');
+  if (text.trim().length < 10) throw new Error('Cần ít nhất 10 ký tự nội dung đã kiểm tra.');
   if (text.length > 50000) throw new Error('Nguồn tài liệu vượt 50.000 ký tự. Hãy chọn phần cần học.');
   return {...source, text, reviewed: true};
 }
@@ -32,13 +32,13 @@ export function editMaterialSourceText(source: MaterialSource, text: string): Ma
 }
 export function quizSourceText(notes: string, sources: MaterialSource[] = [], materials: {name:string;sourceId?:string}[] = []): string | undefined {
   if (!materials.every(material => sources.some(source => (material.sourceId ? source.id === material.sourceId : source.name === material.name || source.covers?.includes(material.name))))) {
-    throw new Error('Tài liệu chưa có nội dung nguồn. Hãy nhập lại và kiểm tra trước khi tạo câu hỏi.');
+    throw new Error('Tài liệu chưa có nội dung. Hãy nhập lại và kiểm tra trước khi tạo câu hỏi.');
   }
   if (sources.some(source => !source.reviewed)) {
-    throw new Error('Hãy kiểm tra và xác nhận nội dung từng tài liệu trước khi tạo câu hỏi bằng AI.');
+    throw new Error('Hãy kiểm tra và xác nhận từng tài liệu trước khi tạo câu hỏi bằng AI.');
   }
   if (sources.some(source => source.text.trim().length < 10)) {
-    throw new Error('Không đọc được nội dung tài liệu. Hãy đọc lại hoặc nhập bản chép đúng của tài liệu.');
+    throw new Error('Không đọc được tài liệu. Hãy thử đọc lại hoặc tự nhập nội dung.');
   }
   // Attached documents define the syllabus; personal goals/notes cannot replace them.
   const text = sources.length
@@ -63,12 +63,12 @@ export function validateStudyGuideAppend(
   candidate: MaterialSource,
 ): { ok: true } | { ok: false; message: string } {
   if (sources.length >= 10 || materials.length >= 10)
-    return { ok: false, message: "Mỗi buổi học lưu tối đa 10 nguồn. Hãy thay nội dung hoặc gỡ bớt nguồn trước khi thêm." };
+    return { ok: false, message: "Mỗi buổi học có tối đa 10 nguồn. Hãy gỡ hoặc thay một nguồn trước khi thêm." };
   const combined = [...sources, candidate]
     .map((source) => `--- ${source.name} ---\n${source.text.trim()}`)
     .join("\n\n");
   if (combined.length > 50_000)
-    return { ok: false, message: "Tổng nội dung nguồn vượt 50.000 ký tự. Hãy thay nội dung hoặc chọn phần ngắn hơn." };
+    return { ok: false, message: "Tổng nội dung vượt 50.000 ký tự. Hãy chọn phần ngắn hơn." };
   return { ok: true };
 }
 

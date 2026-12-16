@@ -158,7 +158,7 @@ export async function exportAdminReport(
     }
     const blob = await response.blob();
     if (await getAccessToken() !== token)
-      throw new ApiError(409, "Tài khoản đã thay đổi. Vui lòng thử lại.");
+      throw new ApiError(409, "Tài khoản đã thay đổi. Hãy thử lại.");
     controller.signal.throwIfAborted();
     return { blob, filename: csvFilename(response.headers.get("content-disposition"), days) };
   } catch (error) {

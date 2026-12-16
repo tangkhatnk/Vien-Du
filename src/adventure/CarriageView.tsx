@@ -88,8 +88,7 @@ export function CarriageView({
         <section className="panel">
           <h2>Kệ kỷ niệm</h2>
           <p>
-            Trang trí không tăng điểm học. Thành quả đến từ thời
-            gian bạn dành cho bản thân.
+            Trang trí không cộng điểm. Điểm chỉ đến từ thời gian học.
           </p>
           <div className="souvenirs">
             <div>

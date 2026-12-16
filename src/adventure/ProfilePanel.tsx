@@ -37,7 +37,7 @@ export type ProfilePanelProps = {
 const adminDescriptions: Record<ProfileAdminState, string> = {
   checking: "Đang kiểm tra quyền truy cập với máy chủ.",
   available: "Quyền quản trị đã được máy chủ xác nhận cho tài khoản này.",
-  "not-confirmed": "Quyền quản trị do máy chủ cấp. Máy chủ chưa xác nhận quyền cho tài khoản này; nếu bạn cần quyền, hãy gửi mã tài khoản cho người phụ trách.",
+  "not-confirmed": "Máy chủ chưa xác nhận quyền quản trị cho tài khoản này. Nếu cần quyền, hãy gửi mã tài khoản cho người phụ trách.",
   offline: "Kết nối lại máy chủ để kiểm tra quyền quản trị.",
   "login-required": "Đăng nhập bằng tài khoản được cấp quyền quản trị để mở khu vực này.",
 };
@@ -92,7 +92,7 @@ export function ProfilePanel({ account, connectionLabel, journey, stats, admin, 
       <h1>{account ? `Xin chào, ${account.name}` : "Giữ hành trình bên mình"}</h1>
       <p>{account
         ? "Hồ sơ, tiến độ và những chặng học gần đây của bạn."
-        : "Học cá nhân không cần tài khoản. Đăng nhập để đồng bộ và cùng bạn bè khám phá."}</p>
+        : "Học một mình không cần tài khoản. Đăng nhập để đồng bộ và học cùng bạn bè."}</p>
     </header>
 
     <section className="profile-panel-card profile-identity-card" aria-label="Thông tin tài khoản">
@@ -178,7 +178,7 @@ export function ProfilePanel({ account, connectionLabel, journey, stats, admin, 
           </div>
         </dl>
         {!!stats.correctedSessionCount && <p className="profile-correction-note" role="note">
-          Tổng thời gian tập trung dùng số liệu hiệu lực; {stats.correctedSessionCount} phiên có nội dung hoặc số liệu đã hiệu chỉnh.
+          Tổng thời gian tập trung dùng số liệu sau khi chỉnh; {stats.correctedSessionCount} phiên đã được hiệu chỉnh.
         </p>}
       </section>
     </div>
@@ -199,12 +199,12 @@ export function ProfilePanel({ account, connectionLabel, journey, stats, admin, 
               <h3>{study.goal}</h3>
               <p>{study.topic}</p>
               {study.hasCorrections && <span className="profile-correction-badge">Đã hiệu chỉnh</span>}
-              {study.elapsedCorrected && <p className="profile-correction-note">Thời lượng hiệu lực đã chỉnh; mốc kết thúc vẫn giữ nguyên.</p>}
+              {study.elapsedCorrected && <p className="profile-correction-note">Thời lượng đã được chỉnh; giờ kết thúc giữ nguyên.</p>}
             </div>
             <span className="profile-study-duration">{formatProfileDuration(study.focusedSeconds)}</span>
           </li>)}
         </ol>
-        : <p className="profile-empty">Nhật ký đang chờ chuyến đầu tiên. Bắt đầu học để lưu lại một chặng đường.</p>}
+        : <p className="profile-empty">Chưa có chuyến nào. Bắt đầu học để lưu chặng đầu tiên.</p>}
       <p className="profile-private-note">Chỉ hiển thị các chuyến của bạn; tài liệu và ghi chú không đưa vào hồ sơ.</p>
     </section>
 
@@ -212,14 +212,14 @@ export function ProfilePanel({ account, connectionLabel, journey, stats, admin, 
       <div className="profile-account-actions-copy">
         <p className="profile-card-kicker">Dữ liệu của bạn</p>
         <h2>Giữ mọi thứ đồng bộ</h2>
-        <p>Tiến độ tài khoản và tiến độ khách được lưu riêng, không tự cộng lại hai lần.</p>
+        <p>Tiến độ tài khoản và tiến độ khách được lưu riêng nên không bị cộng hai lần.</p>
       </div>
       <div className="profile-action-buttons">
         <button type="button" className="profile-primary-button" disabled={actions.syncDisabled} onClick={actions.onSync}>Đồng bộ tài khoản</button>
         <button type="button" className="profile-secondary-button" disabled={actions.logoutDisabled} onClick={actions.onLogout}>Đăng xuất</button>
         <button type="button" className="profile-secondary-button" onClick={actions.onExport}>Xuất dữ liệu riêng</button>
       </div>
-      <p className="profile-action-note">Hoàn tất phiên đang chạy trước khi đăng xuất. Phiên chờ đồng bộ được giữ trên thiết bị cho lần đăng nhập sau.</p>
+      <p className="profile-action-note">Hãy kết thúc phiên đang chạy trước khi đăng xuất. Phiên chưa đồng bộ được giữ trên thiết bị cho lần đăng nhập sau.</p>
     </section>}
 
     {privacyContent && <div className="profile-privacy-slot">{privacyContent}</div>}

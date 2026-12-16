@@ -78,13 +78,13 @@ export function analyzeSession(session: LearningSession): SessionAnalysis {
     ? Math.min(100, (focusedSeconds / studyElapsedSeconds) * 100)
     : null;
   const distractions = metrics?.distractions ?? distractionCount(session);
-  const focusContext = `Trong ${elapsedContext(studyElapsedSeconds)} tính cả thời gian rời phiên, ghi nhận ${distractions} lần rời phiên.`;
+  const focusContext = `Trong ${elapsedContext(studyElapsedSeconds)} (tính cả lúc rời phiên), bạn rời phiên ${distractions} lần.`;
   const interruptionReminder = distractions > 0
-    ? " Bạn có thể thử tắt thông báo trước chuyến tiếp theo."
+    ? " Thử tắt thông báo trước chuyến sau."
     : "";
 
   let focusLabel = "Chưa đủ dữ liệu";
-  let focusExplanation = `${focusContext} Chuyến không ghi nhận thời lượng thực tế nên chưa đủ thời gian để đánh giá mức tập trung.${interruptionReminder}`;
+  let focusExplanation = `${focusContext} Chuyến chưa ghi nhận thời lượng thực tế nên chưa đánh giá được mức tập trung.${interruptionReminder}`;
   if (focusPercent !== null) {
     if (focusPercent >= 80) {
       focusLabel = "Tập trung tốt";
