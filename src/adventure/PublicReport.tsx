@@ -165,8 +165,8 @@ export function PublicReportContent({
           <p>Ngày bắt đầu phiên và các mốc trên biểu đồ dùng UTC.</p>
         </div>
         <div className="public-report__chart-grid">
-          <DailyTrendChart chartId="public-focus-trend" title="Thời gian tập trung" description="Tổng thời gian focus và học tài liệu đã lưu mỗi ngày." rows={report.daily} value={(row) => row.focusedSeconds} formatValue={formatSeconds} />
-          <DailyTrendChart chartId="public-session-trend" title="Số chuyến mỗi ngày" description="Số phiên bắt đầu mỗi ngày UTC." rows={report.daily} value={(row) => row.sessionCount} />
+          <DailyTrendChart chartId="public-focus-trend" title="Thời gian tập trung" description="Tổng thời gian tập trung và ôn tài liệu đã lưu mỗi ngày." rows={report.daily} value={(row) => row.focusedSeconds} formatValue={formatSeconds} />
+          <DailyTrendChart chartId="public-session-trend" title="Số chuyến mỗi ngày" description="Số phiên bắt đầu mỗi ngày." rows={report.daily} value={(row) => row.sessionCount} />
           <DailyTrendChart chartId="public-completion-trend" title="Hoàn tất / phiên" description="Tỷ lệ phiên đạt mục tiêu trong tổng số phiên của ngày." rows={report.daily} value={(row) => row.sessionCount ? row.completionPercent : null} maximum={100} formatValue={formatPercent} />
           <DailyTrendChart chartId="public-quiz-coverage-trend" title="Độ phủ quiz theo ngày" description="Phiên có quiz đã chấm trên tổng số phiên của ngày." rows={report.daily} value={(row) => row.sessionCount ? row.quizCoveragePercent : null} maximum={100} formatValue={formatPercent} />
           <DailyTrendChart chartId="public-quiz-score-trend" title="Điểm quiz theo ngày" description="Điểm đạt trên tổng điểm ở các quiz đã chấm." rows={report.daily} value={(row) => row.quizScorePercent} maximum={100} formatValue={formatPercent} />
