@@ -54,16 +54,16 @@ function formatFromFile(file) {
 
 function messageFor(status, format = '') {
   if (status === 'extracted') return 'Đã trích xuất nội dung từ tệp.';
-  if (status === 'truncated') return 'Đã trích xuất một phần nội dung theo giới hạn dung lượng bài quiz.';
+  if (status === 'truncated') return 'Chỉ lấy được một phần nội dung vì vượt giới hạn dung lượng.';
   if (status === 'too-large') {
     return format === 'image'
-      ? 'Hình ảnh vượt giới hạn kích thước hoặc số điểm ảnh an toàn nên chưa được giải mã.'
+      ? 'Ảnh vượt giới hạn kích thước hoặc độ phân giải nên chưa đọc được.'
       : 'Tệp vượt quá giới hạn 32 MB nên chưa được đọc.';
   }
   if (status === 'metadata-only') {
     return format === 'legacy'
-      ? 'Đã giữ thông tin tệp; định dạng Office cũ này chưa được trích xuất nội dung.'
-      : 'Đã giữ thông tin tệp; ứng dụng chưa trích xuất được nội dung của định dạng này.';
+      ? 'Đã lưu thông tin tệp nhưng chưa đọc được định dạng Office cũ này.'
+      : 'Đã lưu thông tin tệp nhưng chưa đọc được nội dung của định dạng này.';
   }
   if (status === 'empty') {
     return format === 'pdf'

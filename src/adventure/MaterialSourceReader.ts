@@ -68,7 +68,7 @@ export function MaterialSourceReader({
             placeholder,
             onChange: (event: { currentTarget: { value: string } }) => onChange(event.currentTarget.value),
           })),
-        createElement("p", { className: "material-hint" }, "Đây là bản chép gốc. Mọi chỉnh sửa cần được xác nhận lại trước khi dùng làm câu hỏi."))
+        createElement("p", { className: "material-hint" }, "Đây là bản chép gốc. Sau khi sửa, hãy xác nhận lại trước khi dùng để tạo câu hỏi."))
       : createElement(StudyGuideArticle, { title, text: text || emptyMessage, label: "Nội dung tài liệu", aiGenerated,
         ...(aiGenerated && illustrations ? { illustrations } : {}) }));
 }

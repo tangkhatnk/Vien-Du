@@ -214,7 +214,7 @@ test('extracts PDF text with the local PDF.js worker', async (t) => {
     const scan = await extractMaterialFile(file('scanned.pdf', pdfFixture('')),
       { pdfWorkerSrc: pathToFileURL(worker).href });
     assert.equal(scan.status, 'truncated');
-    assert.match(scan.message, /không thể khởi chạy OCR cục bộ/iu);
+    assert.match(scan.message, /không khởi chạy được OCR/iu);
 
     const invalidPdf = await extractMaterialFile(file('broken.pdf', encoder.encode('not a PDF')),
       { pdfWorkerSrc: pathToFileURL(worker).href });
@@ -245,7 +245,7 @@ test('preserves metadata and returns a clear status for unsupported, oversized, 
   assert.equal(unsupported.status, 'metadata-only');
   assert.equal(unsupported.name, 'scan.gif');
   assert.equal(unsupported.text, '');
-  assert.match(unsupported.message, /chưa trích xuất được nội dung/iu);
+  assert.match(unsupported.message, /chưa đọc được nội dung/iu);
 
   const legacy = await extractMaterialFile(file('archive.doc', encoder.encode('not parsed')));
   assert.equal(legacy.status, 'metadata-only');

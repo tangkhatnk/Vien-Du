@@ -57,7 +57,7 @@ export function RevisionMaterialsLibrary({
     {entries.length === 0
       ? <div className="revision-materials-library__empty" role="status">
         <h3>Chưa có tài liệu ôn tập</h3>
-        <p>Ghi chú, tài liệu tải lên và bản AI soạn sẽ hiện ở đây sau khi bạn thêm.</p>
+        <p>Ghi chú, tài liệu tải lên và bản AI soạn sẽ hiện ở đây.</p>
       </div>
       : <ul className="revision-materials-library__list" aria-label="Tài liệu ôn tập">
         {entries.map((entry) => {

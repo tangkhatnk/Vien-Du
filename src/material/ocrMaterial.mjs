@@ -359,15 +359,15 @@ function appendBounded(current, value, limit) {
 }
 
 function messageForLimit(reason) {
-  if (reason === 'ocr-page-limit') return `Đã đọc được một phần tệp; OCR đã dừng sau ${MAX_OCR_PAGES_PER_FILE} trang để giữ thời gian xử lý an toàn.`;
-  if (reason === 'ocr-time-limit') return 'Đã đọc được một phần tệp; OCR đã dừng khi hết giới hạn thời gian xử lý.';
+  if (reason === 'ocr-page-limit') return `Đã đọc một phần tệp; OCR dừng sau ${MAX_OCR_PAGES_PER_FILE} trang để không xử lý quá lâu.`;
+  if (reason === 'ocr-time-limit') return 'Đã đọc một phần tệp; OCR dừng vì hết thời gian xử lý.';
   if (reason === 'pdf-page-limit') return `Đã đọc được ${MAX_PDF_PAGES} trang đầu; các trang sau chưa được trích xuất.`;
-  if (reason === 'pdf-render-timeout') return 'Đã đọc được một phần tệp; một trang PDF mất quá nhiều thời gian để dựng ảnh nên OCR đã dừng.';
-  if (reason === 'pdf-load-timeout') return 'PDF mất quá nhiều thời gian để mở nên chưa thể trích xuất nội dung.';
-  if (reason === 'pdf-read-timeout') return 'Đã giữ nội dung các trang đã đọc; phần còn lại mất quá nhiều thời gian để trích xuất.';
-  if (reason === 'ocr-unavailable') return 'Không thể khởi chạy OCR cục bộ; văn bản chọn được trong PDF vẫn đã được giữ lại.';
-  if (reason === 'text-limit') return 'Đã trích xuất một phần nội dung theo giới hạn dung lượng bài quiz.';
-  return 'Đã đọc được một phần tệp; OCR chưa xử lý được tất cả các trang cần đọc.';
+  if (reason === 'pdf-render-timeout') return 'Đã đọc một phần tệp; OCR dừng vì một trang PDF xử lý quá lâu.';
+  if (reason === 'pdf-load-timeout') return 'PDF mở quá lâu nên chưa đọc được nội dung.';
+  if (reason === 'pdf-read-timeout') return 'Đã giữ các trang đọc được; phần còn lại xử lý quá lâu.';
+  if (reason === 'ocr-unavailable') return 'Không khởi chạy được OCR trên thiết bị; phần chữ có sẵn trong PDF vẫn được giữ.';
+  if (reason === 'text-limit') return 'Chỉ lấy được một phần nội dung vì vượt giới hạn dung lượng.';
+  return 'Đã đọc một phần tệp; OCR chưa xử lý hết các trang.';
 }
 
 export async function extractPdfPagesWithOcr(pdf, {

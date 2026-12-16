@@ -52,7 +52,7 @@ test('appending a reviewed guide respects the source-count and combined quiz-tex
  const ten=Array.from({length:10},(_,index)=>reviewMaterialSource(createMaterialSource(`s${index}`,{name:`Nguồn ${index}`,text:'Nội dung nguồn đủ dài.',source:'embedded-text'}),'Nội dung nguồn đủ dài.'));
  assert.deepEqual(materialSources.validateStudyGuideAppend(ten,[],candidate),{
   ok:false,
-  message:'Mỗi buổi học lưu tối đa 10 nguồn. Hãy thay nội dung hoặc gỡ bớt nguồn trước khi thêm.',
+  message:'Mỗi buổi học có tối đa 10 nguồn. Hãy gỡ hoặc thay một nguồn trước khi thêm.',
  });
  assert.deepEqual(materialSources.validateStudyGuideAppend(ten.slice(0,9),[],candidate),{ok:true});
 

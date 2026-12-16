@@ -254,7 +254,7 @@ test('a timed out PDF page keeps earlier selectable text and destroys the parser
   });
 
   assert.equal(result.truncated, true);
-  assert.match(result.message, /các trang đã đọc/iu);
+  assert.match(result.message, /các trang đọc được/iu);
   assert.match(result.text, /Searchable page 1/);
   assert.doesNotMatch(result.text, /Searchable page 3/);
   assert.equal(destroyed, 1);
