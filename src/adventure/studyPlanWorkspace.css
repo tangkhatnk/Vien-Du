@@ -83,7 +83,7 @@
 .study-plan-workspace__route-node-wrap--right.study-plan-workspace__route-node-wrap--far { left: 17%; }
 .study-plan-workspace__route-node-wrap--left.study-plan-workspace__route-node-wrap--near { left: -8%; }
 .study-plan-workspace__route-node-wrap--right.study-plan-workspace__route-node-wrap--near { left: 8%; }
-.study-plan-workspace__route-node { display: grid; width: 48px; height: 48px; flex: 0 0 48px; place-items: center; border: 3px solid var(--primary); border-radius: 50%; background: var(--surface); color: var(--primary-text); box-shadow: 0 0 0 4px var(--surface), var(--shadow-sm); font: inherit; font-size: var(--text-sm); font-weight: 700; font-variant-numeric: tabular-nums; cursor: pointer; transition: transform .15s ease, background-color .15s ease; }
+.study-plan-workspace__route-node { display: grid; width: 48px; height: 48px; flex: 0 0 48px; place-items: center; border: 3px solid var(--primary); border-radius: 50%; background: var(--surface); color: var(--primary-text); box-shadow: 0 0 0 4px var(--surface), var(--shadow-sm); font: inherit; font-size: var(--text-sm); font-weight: 700; font-variant-numeric: tabular-nums; cursor: pointer; transition: transform var(--motion-quick) var(--ease-out), background-color var(--motion-quick) var(--ease-out); }
 .adventure button.study-plan-workspace__route-node { padding: 0; border-radius: 50%; }
 .study-plan-workspace__route-node.is-available { border-color: var(--accent-strong); background: var(--accent); color: var(--on-accent); box-shadow: 0 0 0 4px var(--surface), 0 0 0 7px color-mix(in srgb, var(--accent) 35%, transparent); }
 .study-plan-workspace__route-node.is-completed { border-color: var(--primary); background: var(--primary); color: var(--on-fill); }

@@ -341,7 +341,7 @@
 :root {
   --vt-exit: 140ms;
   --vt-enter: 360ms;
-  --vt-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --vt-ease: var(--ease-out);
 }
 
 .topbar {
@@ -372,7 +372,7 @@
 }
 
 ::view-transition-old(.page-exit) {
-  animation: var(--vt-exit) ease-in both vt-fade reverse;
+  animation: var(--vt-exit) var(--ease-in) both vt-fade reverse;
 }
 
 ::view-transition-new(.page-enter) {

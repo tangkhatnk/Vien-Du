@@ -9,6 +9,15 @@
   /* Platform signage. Only station names use it, so it always means "where the train is". */
   --font-sign: "Big Shoulders Display", "Be Vietnam Pro", sans-serif;
 
+  /* Motion: a train pulling in. Things arrive fast and settle without bouncing,
+     leave a little quicker than they came, and slide rather than pop. */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --motion-quick: 150ms;
+  --motion-standard: 240ms;
+  --motion-slow: 400ms;
+
   /* Type scale, about 1.25 per step. Nothing meaningful goes below --text-xs.
      --text-4xl is reserved for the station sign. Labels drawn inside illustrations
      (scene, map, flip clock, learning route) keep their own sizes. */
