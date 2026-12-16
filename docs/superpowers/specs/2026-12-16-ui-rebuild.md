@@ -162,3 +162,13 @@ Khung đăng nhập trong trang tài khoản (`AuthForm`) trước đây là m�
 - Câu hỏi học tập là một phần của "Ôn tập phiên học", nên tiêu đề quiz là `h3`, điểm là `h4`, phần kiến thức cần ôn là `h5`. Bỏ dòng phụ đề lặp lại "Ôn tập phiên học" trong khung quiz.
 - "Về lộ trình" là nút chính và đứng đầu hàng nút cuối trang; trên điện thoại các nút chiếm cả hàng.
 - Logic phiên, quiz và đồng bộ không đổi.
+
+# Đợt 5: không gian học
+
+- Giữ khung hai cột của trang ga (nội dung ôn tập bên trái, thiết lập buổi học bên phải, cột phải nền nổi hơn một bậc).
+- Bên trong khung, mỗi khối là một phần ngăn bằng đường kẻ, không còn là thẻ trong thẻ: "Giải bài tập bằng AI", khung "Nhờ AI soạn", ô nhập đề, giải lao giữa giờ, câu hỏi ôn tập cùng Quiz AI, và quy tắc chuyến đi. Ô "Tổng thời lượng" vẫn có viền vì đó là phần tóm tắt.
+- Việc làm phẳng chỉ áp dụng trong khung này. Bộ chọn thời lượng ở phần hướng dẫn và form chuyến nhanh vẫn giữ khung giải lao như cũ.
+- Ô tích "Chuẩn bị câu hỏi trong lúc học" nằm cạnh nhãn của nó (trước đây bị đẩy lên dòng riêng).
+- Nút chọn tệp được tạo kiểu như nút phụ.
+- Bỏ hai dòng phụ đề "Hành trang học tập" và "Lộ trình của bạn"; tiêu đề hai cột đã đủ.
+- Không đổi logic soạn lộ trình, nội dung ôn tập, bài tập, quiz hay thời lượng.
