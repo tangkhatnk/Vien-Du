@@ -1,10 +1,28 @@
+/* The scene is night in both themes: the train is the only warm light in it. */
 .travel-world {
-  --scene-ground: #c4dda0;
+  --scene-ground: #1d3b4c;
   background: var(--scene-ground);
 }
 
 .travel-meadow { shape-rendering: crispEdges; }
-html[data-theme="dark"] .adventure .travel-world { --scene-ground: #52694d; }
+
+.travel-scene .train-headlamp-beam { pointer-events: none; }
+.travel-scene .train-headlamp-halo { fill: #f2b544; opacity: .3; }
+.travel-scene .train-window-light {
+  fill: none;
+  stroke: #f2b544;
+  stroke-width: 2;
+  stroke-linecap: round;
+  opacity: .7;
+}
+/* Lit windows throw a faint warm strip onto the ballast beside each car. */
+.travel-scene .train-window-spill { fill: #f2b544; opacity: .13; }
+.travel-scene .train-car-number {
+  fill: #f4efe2;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 700;
+}
 
 .travel-scene .travel-world {
   position: relative;
@@ -12,12 +30,6 @@ html[data-theme="dark"] .adventure .travel-world { --scene-ground: #52694d; }
   overflow: hidden;
   aspect-ratio: 900 / 420;
   background: var(--scene-ground);
-}
-
-.travel-scene .travel-rest-stop,
-.travel-scene .travel-arrival-stop,
-.travel-scene .travel-departure-stop {
-  filter: drop-shadow(0 3px 0 #61765020);
 }
 
 .travel-scene .travel-world-motion {
@@ -111,12 +123,8 @@ html[data-theme="dark"] .adventure .travel-world { --scene-ground: #52694d; }
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: radial-gradient(ellipse 62% 58% at 46% 52%, #e8f0f259, #dfe8ece6 78%);
+  background: radial-gradient(ellipse 62% 58% at 46% 52%, #8fa6c040, #4a6683e6 78%);
   transition: opacity 1s linear;
-}
-
-html[data-theme="dark"] .travel-scene .travel-fog {
-  background: radial-gradient(ellipse 62% 58% at 46% 52%, #9fb2c04d, #7f93a3e0 78%);
 }
 
 @media (prefers-reduced-motion: reduce) {

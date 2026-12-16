@@ -62,7 +62,7 @@ function SceneStation({
       <OverheadStationFootprint
         x={0}
         y={251}
-        roofColor={kind === "arrival" ? "#d8a552" : kind === "departure" ? "#82a179" : "#d8875e"}
+        roofColor={kind === "arrival" ? "#9c7a45" : kind === "departure" ? "#4f6f8f" : "#8a5a4a"}
         title={title}
         detail={detail}
       />
@@ -347,7 +347,7 @@ export function TopDownScene({
   return (
     <section
       ref={element}
-      className="travel-scene"
+      className="travel-scene night-surface"
       aria-label={arrival ? `Cảnh kết thúc: ${arrivalLabel}` : "Cảnh tàu 2D nhìn thẳng từ trên xuống"}
       data-moving={moving}
       data-stop-phase={renderedStopPhase}
@@ -395,7 +395,7 @@ export function TopDownScene({
           >
             <defs>
               <pattern id={`${id}-sleepers`} width="30" height="50" patternUnits="userSpaceOnUse">
-                <rect x="3" y="2" width="8" height="46" rx="3" fill="#9a7654" />
+                <rect x="3" y="2" width="8" height="46" rx="2" fill="#1a2735" />
               </pattern>
             </defs>
             <g
@@ -403,13 +403,13 @@ export function TopDownScene({
               aria-hidden="true"
             >
               <MapScenery kind="travel" coast={coast} />
-              <rect x="-900" y="183" width="2700" height="54" fill="#8b7355" opacity=".45" />
-              <rect x="-900" y="188" width="2700" height="44" fill="#c19b6b" />
+              <rect x="-900" y="183" width="2700" height="54" fill="#0b1520" opacity=".55" />
+              <rect x="-900" y="188" width="2700" height="44" fill="#2a3a4c" />
               <g className="travel-rail-ties">
                 <rect x="-900" y="188" width="2700" height="44" fill={"url(#" + id + "-sleepers)"} />
               </g>
-              <path d="M-900 194 H1800 M-900 226 H1800" stroke="#5b6260" strokeWidth="7" />
-              <path d="M-900 193 H1800 M-900 227 H1800" stroke="#eee1bd" strokeWidth="2.5" />
+              <path d="M-900 194 H1800 M-900 226 H1800" stroke="#0b1520" strokeWidth="6" />
+              <path d="M-900 193 H1800 M-900 227 H1800" stroke="#8fa6c0" strokeWidth="2" />
             </g>
             {arrival ? (
               <g
@@ -451,6 +451,12 @@ export function TopDownScene({
           </svg>
         </div>
         <svg className="travel-train-overlay" viewBox={viewBox} role="group" aria-label="Đoàn tàu nhìn từ trên xuống">
+          <defs>
+            <linearGradient id={`${id}-beam`} x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stopColor="#f2b544" stopOpacity=".42" />
+              <stop offset="1" stopColor="#f2b544" stopOpacity="0" />
+            </linearGradient>
+          </defs>
           <g className="travel-train-motion">
             <g
               className="travel-train-position"
@@ -467,27 +473,30 @@ export function TopDownScene({
                 data-train-scale={trainScale}
               >
             <g transform={`translate(${engineX} 210)`} aria-label="Đầu tàu">
-              <ellipse cx="3" cy="17" rx="44" ry="21" fill="#385f4b" opacity=".27" />
+              {/* The headlamp is the one warm light ahead of the train. */}
+              <path className="train-headlamp-beam" d="M40-6 L250-34 V34 L40 6Z" fill={`url(#${id}-beam)`} />
+              <ellipse cx="3" cy="17" rx="44" ry="21" fill="#050b14" opacity=".4" />
               <g transform="translate(-16 19)">
                 <g className="travel-wheel">
-                  <circle r="7" fill="#3a5148" stroke="#f1d7a0" strokeWidth="2" />
-                  <path d="M-3 0h6M0-3v6" stroke="#f2e2bb" strokeWidth="1.4" />
+                  <circle r="7" fill="#0b1520" stroke="#6d87a0" strokeWidth="2" />
+                  <path d="M-3 0h6M0-3v6" stroke="#8fa6c0" strokeWidth="1.4" />
                 </g>
               </g>
               <g transform="translate(23 19)">
                 <g className="travel-wheel">
-                  <circle r="7" fill="#3a5148" stroke="#f1d7a0" strokeWidth="2" />
-                  <path d="M-3 0h6M0-3v6" stroke="#f2e2bb" strokeWidth="1.4" />
+                  <circle r="7" fill="#0b1520" stroke="#6d87a0" strokeWidth="2" />
+                  <path d="M-3 0h6M0-3v6" stroke="#8fa6c0" strokeWidth="1.4" />
                 </g>
               </g>
-              <rect x="-32" y="-22" width="68" height="42" rx="13" fill="#33564a" stroke="#fff1ca" strokeWidth="3" />
-              <path d="M-27-17h56" stroke="#a5d2a6" strokeWidth="3" strokeLinecap="round" />
-              <rect x="-26" y="-16" width="24" height="31" rx="7" fill="#dfb961" stroke="#fff0c8" strokeWidth="2" />
-              <rect x="5" y="-15" width="23" height="30" rx="10" fill="#79b49a" stroke="#d5ebcb" strokeWidth="2" />
-              <circle cx="16.5" cy="0" r="6" fill="#31493d" />
-              <rect x="10" y="-27" width="13" height="8" rx="3" fill="#8f6247" stroke="#f1d5a2" strokeWidth="2" />
-              <path d="M36-11 Q48 0 36 11Z" fill="#d38d52" stroke="#fff1ca" strokeWidth="2" />
-              <circle cx="41" cy="0" r="3.5" fill="#fff4b9" />
+              <rect x="-32" y="-22" width="68" height="42" rx="13" fill="#274a74" stroke="#efe6d2" strokeWidth="2.5" />
+              <rect x="-26" y="-16" width="25" height="31" rx="7" fill="#1e3a5f" />
+              <path className="train-window-light" d="M-22-19h17M-22 17h17" />
+              <rect x="4" y="-14" width="28" height="27" rx="12" fill="#3a5d86" stroke="#1e3a5f" strokeWidth="2" />
+              <path d="M12-13v25M24-13v25" stroke="#1e3a5f" strokeWidth="2" />
+              <circle cx="17" cy="-0.5" r="5.5" fill="#0b1520" stroke="#8fa6c0" strokeWidth="1.5" />
+              <path d="M36-11 Q48 0 36 11Z" fill="#1e3a5f" stroke="#efe6d2" strokeWidth="2" />
+              <circle className="train-headlamp-halo" cx="41" cy="0" r="8" />
+              <circle cx="41" cy="0" r="3.5" fill="#f2b544" />
               <g className="train-steam" aria-hidden="true">
                 <circle className="train-steam-puff puff-one" cx="19" cy="-33" r="6" />
                 <circle className="train-steam-puff puff-two" cx="24" cy="-37" r="7" />
@@ -511,24 +520,37 @@ export function TopDownScene({
                 }}
                 className="overhead-car"
               >
-                <ellipse cx="1" cy="17" rx="35" ry="20" fill="#385f4b" opacity=".24" />
+                <ellipse cx="1" cy="17" rx="35" ry="20" fill="#050b14" opacity=".38" />
+                <rect className="train-window-spill" x="-25" y="-30" width="50" height="7" rx="3.5" />
+                <rect className="train-window-spill" x="-25" y="22" width="50" height="7" rx="3.5" />
                 <g transform="translate(-17 18)">
                   <g className="travel-wheel">
-                    <circle r="6" fill="#3a5148" stroke="#e5cf9d" strokeWidth="1.8" />
-                    <path d="M-2.5 0h5M0-2.5v5" stroke="#f2e2bb" strokeWidth="1.2" />
+                    <circle r="6" fill="#0b1520" stroke="#6d87a0" strokeWidth="1.8" />
+                    <path d="M-2.5 0h5M0-2.5v5" stroke="#8fa6c0" strokeWidth="1.2" />
                   </g>
                 </g>
                 <g transform="translate(17 18)">
                   <g className="travel-wheel">
-                    <circle r="6" fill="#3a5148" stroke="#e5cf9d" strokeWidth="1.8" />
-                    <path d="M-2.5 0h5M0-2.5v5" stroke="#f2e2bb" strokeWidth="1.2" />
+                    <circle r="6" fill="#0b1520" stroke="#6d87a0" strokeWidth="1.8" />
+                    <path d="M-2.5 0h5M0-2.5v5" stroke="#8fa6c0" strokeWidth="1.2" />
                   </g>
                 </g>
-                <rect x="-29" y="-22" width="58" height="43" rx="12" fill={car.color} stroke={chosen?.id === car.id ? "#fff2b6" : "#456557"} strokeWidth={chosen?.id === car.id ? 4 : 2.5} />
-                <path d="M-22-17h44" stroke="#ffffff" strokeWidth="3" strokeLinecap="round" opacity=".55" />
-                <rect x="-21" y="-14" width="42" height="28" rx="8" fill="#fff0ca" opacity=".83" />
-                <path d="M-2-12v24" stroke="#d4b67b" strokeWidth="2" />
-                <text y="6" textAnchor="middle" fill="#294638" fontSize="16" fontWeight="800">{i + 1}</text>
+                <path d="M29-1h6" stroke="#0b1520" strokeWidth="4" />
+                <rect
+                  className="overhead-car-body"
+                  x="-29"
+                  y="-22"
+                  width="58"
+                  height="43"
+                  rx="12"
+                  fill={car.color}
+                  stroke={chosen?.id === car.id ? "#f2b544" : "#efe6d2"}
+                  strokeWidth={chosen?.id === car.id ? 3.5 : 2}
+                />
+                <rect x="-22" y="-15" width="44" height="29" rx="8" fill="#050b14" opacity=".22" />
+                <path className="train-window-light" d="M-20-17.5h6m5 0h6m5 0h6m5 0h5M-20 16.5h6m5 0h6m5 0h6m5 0h5" />
+                <circle cx="0" cy="-0.5" r="9.5" fill="#13233a" stroke="#efe6d2" strokeWidth="1.2" />
+                <text className="train-car-number" y="4" textAnchor="middle">{i + 1}</text>
               </g>
             ))}
           </g>

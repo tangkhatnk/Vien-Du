@@ -168,9 +168,9 @@ export function travelTreeBounds(tree: (typeof TRAVEL_TREE_CLUSTERS)[number]): S
 
 export const TRAVEL_FARMSTEAD_EXTENT = { x: 61, y: 42 } as const;
 export const TRAVEL_FARMSTEADS = [
-  { x: 136, y: 103, scale: 0.65, variant: 0, roofColor: "#c7795d" },
-  { x: 463, y: 101, scale: 0.68, variant: 1, roofColor: "#d2a14f" },
-  { x: 748, y: 104, scale: 0.64, variant: 2, roofColor: "#8194ad" },
+  { x: 136, y: 103, scale: 0.65, variant: 0, roofColor: "#8a5a4a" },
+  { x: 463, y: 101, scale: 0.68, variant: 1, roofColor: "#6b6a58" },
+  { x: 748, y: 104, scale: 0.64, variant: 2, roofColor: "#4f6f8f" },
 ] as const;
 
 export function travelFarmsteadBounds(farmstead: (typeof TRAVEL_FARMSTEADS)[number]): SceneryBounds {
@@ -196,11 +196,11 @@ export const OVERVIEW_TREE_CLUSTERS = [
 ] as const;
 
 export const OVERVIEW_FARMSTEADS = [
-  { x: 220, y: 455, color: "#d4885c", scale: 1, variant: 0 },
-  { x: 870, y: 363, color: "#dfac5a", scale: 0.92, variant: 1 },
-  { x: 790, y: 65, color: "#8d9cba", scale: 0.86, variant: 2 },
-  { x: 320, y: 145, color: "#77a786", scale: 0.88, variant: 1 },
-  { x: 1016, y: 265, color: "#d57064", scale: 0.82, variant: 2 },
+  { x: 220, y: 455, color: "#8a5a4a", scale: 1, variant: 0 },
+  { x: 870, y: 363, color: "#6b6a58", scale: 0.92, variant: 1 },
+  { x: 790, y: 65, color: "#4f6f8f", scale: 0.86, variant: 2 },
+  { x: 320, y: 145, color: "#5f7f6a", scale: 0.88, variant: 1 },
+  { x: 1016, y: 265, color: "#7d4f4a", scale: 0.82, variant: 2 },
 ] as const;
 
 export function stationFootprintBounds({ x, y, scale = 1 }: { x: number; y: number; scale?: number }): SceneryBounds {

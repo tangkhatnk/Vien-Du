@@ -8,28 +8,13 @@
   pointer-events: none;
 }
 
+/* Night mist over the unexplored chart: paler than the land so the cover reads, cool like moonlight. */
 .map-fog-layer {
-  --fog-cover-start: #0d3d52;
-  --fog-cover-mid: #195d73;
-  --fog-cover-end: #092f45;
-  --fog-bank-blue: #72c5eb;
-  --fog-bank-highlight: #e6f7ff;
-}
-
-[data-theme="dark"] .map-fog-layer {
-  --fog-cover-start: #0b344b;
-  --fog-cover-mid: #154f67;
-  --fog-cover-end: #07283c;
-  --fog-bank-blue: #75c5e9;
-  --fog-bank-highlight: #e9f8ff;
-}
-
-[data-theme="light"] .map-fog-layer {
-  --fog-cover-start: #10465d;
-  --fog-cover-mid: #21687d;
-  --fog-cover-end: #0c3b51;
-  --fog-bank-blue: #7ac9ec;
-  --fog-bank-highlight: #e9faff;
+  --fog-cover-start: #2b4660;
+  --fog-cover-mid: #36536f;
+  --fog-cover-end: #243c55;
+  --fog-bank-blue: #6d87a0;
+  --fog-bank-highlight: #c9d6e6;
 }
 
 .map-fog-cover {
@@ -92,22 +77,22 @@
   gap: 7px;
   margin: 10px 0 15px;
   padding: 12px 14px;
-  border: 1px solid #dce3d6;
-  border-radius: 12px;
-  background: #f7f8f2;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface-raised);
 }
 
 .overhead-exploration-progress > div {
   display: flex;
   justify-content: space-between;
   gap: 12px;
-  color: #42564a;
-  font-size: 12px;
+  color: var(--text);
+  font-size: var(--text-xs);
 }
 
 .overhead-exploration-progress > div span,
 .overhead-exploration-progress small {
-  color: #788078;
+  color: var(--text-muted);
 }
 
 .overhead-exploration-progress progress {
@@ -117,23 +102,23 @@
   overflow: hidden;
   border: 0;
   border-radius: 99px;
-  background: #dfe6da;
-  accent-color: #d67b49;
+  background: var(--surface-inset);
+  accent-color: var(--accent);
 }
 
 .overhead-exploration-progress progress::-webkit-progress-bar {
   border-radius: 99px;
-  background: #dfe6da;
+  background: var(--surface-inset);
 }
 
 .overhead-exploration-progress progress::-webkit-progress-value {
   border-radius: 99px;
-  background: #d67b49;
+  background: var(--accent);
 }
 
 .overhead-exploration-progress progress::-moz-progress-bar {
   border-radius: 99px;
-  background: #d67b49;
+  background: var(--accent);
 }
 
 .overhead-legend span {
@@ -150,20 +135,20 @@
 }
 
 .fog-legend-known {
-  background: #dceac3;
-  border: 1px solid #9db28b;
+  background: #1d3b4c;
+  border: 1px solid #3f6a78;
 }
 
 .fog-legend-hidden {
-  background: #bdc9b8;
-  border: 1px solid #95a394;
+  background: #36536f;
+  border: 1px solid #6d87a0;
 }
 
 .fog-legend-route {
   width: 17px !important;
   height: 4px !important;
   border-radius: 99px !important;
-  background: #e4a557;
+  background: var(--accent);
 }
 
 @media (max-width: 600px) {
