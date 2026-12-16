@@ -44,9 +44,9 @@ test("the boarding dialog is a labelled modal with a way back and a way aboard",
   assert.match(html, /<h2 id="boarding-dialog-title">Vé lên tàu<\/h2>/u);
   assert.match(html, /Vé mẫu/u);
   assert.match(html, />Sửa lại<\/button>/u);
-  assert.match(html, /class="primary"[^>]*>Lên tàu<\/button>/u);
+  assert.match(html, /class="primary"[^>]*><svg[^>]*aria-hidden="true"[\s\S]*?<\/svg>Lên tàu<\/button>/u);
   assert.doesNotMatch(html, /disabled/u);
-  assert.match(render({ busy: true }), /disabled=""[^>]*>Lên tàu<\/button>/u);
+  assert.match(render({ busy: true }), /disabled=""[^>]*><svg[\s\S]*?<\/svg>Lên tàu<\/button>/u);
 });
 
 test("the main start button opens the ticket and only boarding starts the session", () => {

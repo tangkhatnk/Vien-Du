@@ -7,6 +7,7 @@ const css = await readFile(new URL("theme.css", adventureDir), "utf8");
 const experimentCss = await readFile(new URL("experimentResults.css", adventureDir), "utf8");
 const adventureCss = await readFile(new URL("adventure.css", adventureDir), "utf8");
 const boardingCss = await readFile(new URL("boarding.css", adventureDir), "utf8");
+const themeCss = await readFile(new URL("theme.css", adventureDir), "utf8");
 
 function block(selector) {
   const start = css.indexOf(`${selector} {`);
@@ -97,15 +98,22 @@ test("selected choices stay distinct from ordinary buttons", () => {
   assert.match(selected, /color:\s*var\(--primary-text\)/u);
 });
 
-test("boarding ticket landscape stays behind readable content and hides on single-column tickets", () => {
-  assert.match(boardingCss, /\.boarding-ticket__main \{[^}]*isolation:\s*isolate/u);
-  assert.match(boardingCss, /\.boarding-ticket__landscape \{[^}]*z-index:\s*0/u);
-  assert.match(boardingCss, /\.boarding-ticket__details \{[^}]*z-index:\s*1/u);
-  assert.doesNotMatch(boardingCss, /boarding-ticket__barcode/u);
-  const phoneRule = boardingCss.match(/@media \(max-width:\s*560px\)\s*\{[\s\S]*?\.boarding-ticket__landscape\s*\{[^}]*\}/u)?.[0];
-  assert.ok(phoneRule, "single-column tickets explicitly suppress the body motif to protect route text");
-  assert.match(phoneRule, /\.boarding-ticket__landscape\s*\{[^}]*display:\s*none/u);
-  assert.match(boardingCss, /--ticket-route:\s*var\(--accent\)/u);
+test("the boarding ticket is cream paper and a night stub in both themes, torn along the holes", () => {
+  const paper = boardingCss.match(/\.boarding-ticket__paper \{([^}]*)\}/u)?.[1] ?? "";
+  const stub = boardingCss.match(/\.boarding-ticket__stub \{([^}]*)\}/u)?.[1] ?? "";
+  assert.match(themeCss, /--ticket-paper:\s*#f4efe2/u);
+  assert.equal(themeCss.match(/--ticket-paper:/gu)?.length, 1, "the paper does not change with the theme");
+  assert.match(paper, /background:\s*var\(--ticket-paper\)/u);
+  assert.match(paper, /color:\s*var\(--ticket-ink\)/u);
+  assert.match(stub, /background:\s*var\(--rail-bg\)/u);
+  // Holes and notches show the dialog, which sits one step lighter than the stub.
+  assert.match(boardingCss, /\.boarding-dialog \.boarding-ticket \{\s*--ticket-hole:\s*var\(--boarding-dialog-bg\)/u);
+  assert.match(boardingCss, /--boarding-dialog-bg:\s*var\(--rail-surface\)/u);
+  assert.match(boardingCss, /\.boarding-ticket__tear::before[^{]*\{[^}]*background:\s*var\(--ticket-hole\)/u);
+  assert.doesNotMatch(boardingCss, /boarding-ticket__(barcode|landscape)/u);
+  const phoneRule = boardingCss.match(/@media \(max-width:\s*560px\)\s*\{[\s\S]*?\.boarding-ticket__tear\s*\{[^}]*\}/u)?.[0];
+  assert.ok(phoneRule, "single-column tickets tear across instead of down");
+  assert.match(phoneRule, /repeat-x/u);
 });
 
 test("single-span public goal summaries read the theme text color", () => {
