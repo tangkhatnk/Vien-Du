@@ -76,6 +76,13 @@
   /* A running trip dims everything else. */
   --quiet-bg: #f4f6f9;
 
+  /* Study journal notebook: ruled cream paper with a red margin line. */
+  --journal-paper: #fbf8f1;
+  --journal-paper-edge: #e4dccb;
+  --journal-line: #d6e0ea;
+  --journal-margin: #e3a7a0;
+  --journal-shade-strength: 16%;
+
   --focus: #1e3a5f;
   --shadow: #13233a;
   --highlight: #ffffff;
@@ -142,6 +149,12 @@
   --chart-3: #f0a978;
 
   --quiet-bg: #0b1424;
+
+  --journal-paper: #1c2b42;
+  --journal-paper-edge: #31455f;
+  --journal-line: #2b3f5b;
+  --journal-margin: #8a4f55;
+  --journal-shade-strength: 45%;
 
   --focus: #f2b544;
   --shadow: #050b14;

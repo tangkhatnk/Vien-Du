@@ -1,4 +1,5 @@
-import { addTransitionType, startTransition, useState, ViewTransition } from "react";
+import { useEffect, useState, type AnimationEvent, type ReactNode } from "react";
+import { ArrowIcon, NextIcon, PreviousIcon } from "./icons";
 import {
   formatStudyJournalDuration,
   getStudyJournalPagePosition,
@@ -12,6 +13,9 @@ export type StudyJournalProps = {
   entries: readonly StudyJournalEntry[];
   onOpenSession(id: string): void;
 };
+
+/** A page turn in progress: the leaf is drawn over the book until its animation ends. */
+type Turn = { id: number; layout: StudyJournalLayout; from: number; to: number };
 
 const dateFormatter = new Intl.DateTimeFormat("vi-VN", {
   weekday: "long",
@@ -30,7 +34,7 @@ function JournalPage({
 }: {
   entry: StudyJournalEntry;
   number: number;
-  view: "spread" | "single";
+  view: StudyJournalLayout;
   onOpenSession(id: string): void;
 }) {
   const date = new Date(entry.startedAt);
@@ -40,10 +44,9 @@ function JournalPage({
 
   return <article className="study-journal-page" data-journal-view={view}>
     <header className="study-journal-page__header">
-      <p>Nhật ký học tập</p>
       <time dateTime={dateTime}>{dateLabel}</time>
+      <span className="study-journal-page__number" aria-label={`Trang ${number}`}>{String(number).padStart(2, "0")}</span>
     </header>
-    <span className="study-journal-page__number" aria-label={`Trang ${number}`}>{String(number).padStart(2, "0")}</span>
     <div className="study-journal-page__main">
       <p className="study-journal-page__topic">{entry.topic}</p>
       <h3 className="study-journal-page__summary">{entry.summary}</h3>
@@ -65,7 +68,7 @@ function JournalPage({
         className="study-journal-page__open"
         aria-label="Mở chi tiết phiên học"
         onClick={() => onOpenSession(entry.id)}
-      >Mở chi tiết</button>
+      >Mở chi tiết <ArrowIcon /></button>
     </footer>
   </article>;
 }
@@ -74,12 +77,12 @@ function JournalNavigation({
   count,
   pageIndex,
   layout,
-  onPageChange,
+  onTurn,
 }: {
   count: number;
   pageIndex: number;
   layout: StudyJournalLayout;
-  onPageChange(index: number): void;
+  onTurn(layout: StudyJournalLayout, direction: -1 | 1): void;
 }) {
   const position = getStudyJournalPagePosition(count, pageIndex, layout);
   const firstPage = position.visibleIndexes[0];
@@ -87,41 +90,93 @@ function JournalNavigation({
   const label = firstPage === lastPage
     ? `Trang ${firstPage! + 1} / ${count}`
     : `Trang ${firstPage! + 1}–${lastPage! + 1} / ${count}`;
-  const previousAction = layout === "spread" ? "spread-previous" : "single-previous";
-  const nextAction = layout === "spread" ? "spread-next" : "single-next";
 
   return <nav className={`study-journal-navigation study-journal-navigation--${layout}`}
     aria-label="Điều hướng nhật ký" data-layout={layout}>
     <button
       type="button"
-      data-page-action={previousAction}
+      data-page-action={`${layout}-previous`}
       aria-label="Trang trước"
       disabled={position.previousDisabled}
-      onClick={() => onPageChange(moveStudyJournalPage(pageIndex, count, layout, -1))}
-    >Trang trước</button>
+      onClick={() => onTurn(layout, -1)}
+    ><PreviousIcon /> Trang trước</button>
     <span aria-live="polite">{label}</span>
     <button
       type="button"
-      data-page-action={nextAction}
+      data-page-action={`${layout}-next`}
       aria-label="Trang sau"
       disabled={position.nextDisabled}
-      onClick={() => onPageChange(moveStudyJournalPage(pageIndex, count, layout, 1))}
-    >Trang sau</button>
+      onClick={() => onTurn(layout, 1)}
+    >Trang sau <NextIcon /></button>
   </nav>;
 }
 
-const pageTurnClass = { "page-next": "page-next", "page-previous": "page-previous", default: "none" };
-const pageTurn = { enter: pageTurnClass, exit: pageTurnClass, default: "none" } as const;
+const reducedMotion = () => typeof window !== "undefined"
+  && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
 
 export function StudyJournal({ entries, onOpenSession }: StudyJournalProps) {
   const [pageIndex, setPageIndex] = useState(0);
-  // Pages are an ordered sequence, so a turn slides in the direction it moved.
-  const turnPage = (next: number) => startTransition(() => {
-    addTransitionType(next > pageIndex ? "page-next" : "page-previous");
-    setPageIndex(next);
-  });
-  const spread = getStudyJournalPagePosition(entries.length, pageIndex, "spread");
-  const single = getStudyJournalPagePosition(entries.length, pageIndex, "single");
+  const [turn, setTurn] = useState<Turn | null>(null);
+  // Where the reader is heading; navigation reflects it as soon as a turn starts.
+  const target = turn ? turn.to : pageIndex;
+
+  const startTurn = (layout: StudyJournalLayout, direction: -1 | 1) => {
+    const to = moveStudyJournalPage(target, entries.length, layout, direction);
+    if (to === target) return;
+    // A second click mid-turn lands the first turn at once and flips the next leaf.
+    const instant = reducedMotion();
+    setPageIndex(instant ? to : target);
+    setTurn(instant ? null : { id: Date.now(), layout, from: target, to });
+  };
+
+  const landTurn = (done: Turn) => {
+    setPageIndex(done.to);
+    setTurn((current) => current?.id === done.id ? null : current);
+  };
+  const finishTurn = (done: Turn) => (event: AnimationEvent) => {
+    if (event.target === event.currentTarget) landTurn(done);
+  };
+
+  // A leaf hidden by a layout change mid-turn never fires animationend.
+  useEffect(() => {
+    if (!turn) return;
+    const fallback = window.setTimeout(() => landTurn(turn), 1000);
+    return () => window.clearTimeout(fallback);
+  }, [turn]);
+
+  const page = (index: number | undefined, view: StudyJournalLayout) => {
+    const entry = index === undefined ? undefined : entries[index];
+    return entry
+      ? <JournalPage key={entry.id} entry={entry} number={index! + 1} view={view} onOpenSession={onOpenSession} />
+      : <div className="study-journal-page study-journal-page--blank" aria-hidden="true" />;
+  };
+
+  const leaf = (done: Turn, front: ReactNode, back: ReactNode | null) =>
+    <div
+      key={done.id}
+      className="study-journal-leaf"
+      data-turn={done.to > done.from ? "next" : "previous"}
+      aria-hidden="true"
+      inert
+      onAnimationEnd={finishTurn(done)}
+    >
+      <div className="study-journal-leaf__face study-journal-leaf__face--front">{front}</div>
+      {back && <div className="study-journal-leaf__face study-journal-leaf__face--back">{back}</div>}
+    </div>;
+
+  // Spread: the old leaf turns over the spine and its back carries the next page.
+  const spreadTurn = turn?.layout === "spread" ? turn : null;
+  const spreadFrom = getStudyJournalPagePosition(entries.length, spreadTurn?.from ?? pageIndex, "spread").visibleIndexes;
+  const spreadTo = getStudyJournalPagePosition(entries.length, spreadTurn?.to ?? pageIndex, "spread").visibleIndexes;
+  const forward = spreadTurn ? spreadTurn.to > spreadTurn.from : true;
+  const spreadLeft = forward ? spreadFrom[0] : spreadTo[0];
+  const spreadRight = forward ? spreadTo[1] : spreadFrom[1];
+
+  // Single page: the old page lifts away, or the earlier page swings back in.
+  const singleTurn = turn?.layout === "single" ? turn : null;
+  const singleBase = singleTurn
+    ? Math.max(singleTurn.from, singleTurn.to)
+    : getStudyJournalPagePosition(entries.length, pageIndex, "single").currentIndex;
 
   return <section className="study-journal" aria-labelledby="study-journal-title">
     <header className="study-journal__heading">
@@ -132,32 +187,30 @@ export function StudyJournal({ entries, onOpenSession }: StudyJournalProps) {
 
     {entries.length === 0
       ? <div className="study-journal-empty" role="status">
-        <h3>Chưa có phiên học nào</h3>
-        <p>Nhật ký sẽ lưu lại những phiên học đã kết thúc.</p>
+        <div className="study-journal-empty__label">
+          <h3>Chưa có phiên học nào</h3>
+          <p>Nhật ký sẽ lưu lại những phiên học đã kết thúc.</p>
+        </div>
       </div>
       : <>
-        <ViewTransition key={`spread-${spread.currentIndex}`} {...pageTurn}>
         <div className="study-journal-book study-journal-spread" data-study-journal-spread="spread">
-          {spread.visibleIndexes.map((entryIndex) => {
-            const entry = entries[entryIndex];
-            return entry && <JournalPage key={entry.id} entry={entry} number={entryIndex + 1} view="spread" onOpenSession={onOpenSession} />;
-          })}
-          {spread.visibleIndexes.length === 1 && <div className="study-journal-page study-journal-page--blank" aria-hidden="true" />}
+          <div className="study-journal-book__pages">
+            {page(spreadLeft, "spread")}
+            {page(spreadRight, "spread")}
+            {spreadTurn && (forward
+              ? leaf(spreadTurn, page(spreadFrom[1], "spread"), page(spreadTo[0], "spread"))
+              : leaf(spreadTurn, page(spreadFrom[0], "spread"), page(spreadTo[1], "spread")))}
+          </div>
         </div>
-        </ViewTransition>
-        <JournalNavigation count={entries.length} pageIndex={pageIndex} layout="spread" onPageChange={turnPage} />
+        <JournalNavigation count={entries.length} pageIndex={target} layout="spread" onTurn={startTurn} />
 
-        <ViewTransition key={`single-${single.currentIndex}`} {...pageTurn}>
         <div className="study-journal-book study-journal-single" data-study-journal-spread="single">
-          {entries[single.currentIndex] && <JournalPage
-            entry={entries[single.currentIndex]!}
-            number={single.currentIndex + 1}
-            view="single"
-            onOpenSession={onOpenSession}
-          />}
+          <div className="study-journal-book__pages">
+            {page(singleBase, "single")}
+            {singleTurn && leaf(singleTurn, page(Math.min(singleTurn.from, singleTurn.to), "single"), null)}
+          </div>
         </div>
-        </ViewTransition>
-        <JournalNavigation count={entries.length} pageIndex={pageIndex} layout="single" onPageChange={turnPage} />
+        <JournalNavigation count={entries.length} pageIndex={target} layout="single" onTurn={startTurn} />
       </>}
   </section>;
 }

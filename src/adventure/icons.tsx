@@ -1,6 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import {
-  ArrowRight, BookOpen, Check, Circle, Clock, Compass, Flag, LocateFixed, Mountain, Route, Sparkles,
+  ArrowRight, BookOpen, Check, ChevronLeft, ChevronRight, Circle, Clock, Compass, Flag, LocateFixed, Mountain, Route, Sparkles,
   Sprout, Star, TrainFront, Undo2, WavesHorizontal, X,
 } from "lucide-react";
 
@@ -16,6 +16,8 @@ export const CheckIcon = icon(Check);
 export const CircleIcon = icon(Circle);
 export const CloseIcon = icon(X);
 export const ArrowIcon = icon(ArrowRight);
+export const PreviousIcon = icon(ChevronLeft);
+export const NextIcon = icon(ChevronRight);
 export const TrainIcon = icon(TrainFront);
 export const PlantIcon = icon(Sprout);
 export const BookIcon = icon(BookOpen);
