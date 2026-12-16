@@ -436,13 +436,14 @@ it("does not replay a removed legacy session", async () => {
 
 it("settles an active legacy group session and preserves its exact start replay", async () => {
   const sessionId = randomUUID();
-  const started = Date.now() - 60_000;
-  const ended = started + 60_000;
   const { groupId } = await seedLegacyTrip({
     members: [userId],
     status: "departed",
     participants: { [userId]: { status: "bound", sessionId } },
   });
+  // Read the clock after seeding so the session never starts before the seeded join time.
+  const started = Date.now() - 60_000;
+  const ended = started + 60_000;
 
   const beforeSave = await app.inject({
     method: "POST", url: "/api/v1/adventure/trip/start", headers,
