@@ -237,8 +237,11 @@ test("session detail buttons expose only a callback action and styles honor redu
   assert.match(markup, /aria-label="Mở chi tiết phiên học"/u);
   assert.match(markup, /<button[^>]*class="study-journal-page__open"/u);
   const css = await readFile(resolve(projectRoot, "src/adventure/studyJournal.css"), "utf8");
-  assert.match(css, /@media \(prefers-reduced-motion: reduce\)/u);
-  assert.match(css, /study-journal-page[^}]*animation:\s*none/u);
+  const reduced = css.match(/@media \(prefers-reduced-motion: reduce\) \{([\s\S]*?)\n\}/u)?.[1] ?? "";
+  // Reduced motion swaps the turning leaf for a short fade of the new page.
+  assert.match(reduced, /\.study-journal-page \{\s*animation: study-journal-fade/u);
+  const component = await readFile(resolve(projectRoot, "src/adventure/StudyJournal.tsx"), "utf8");
+  assert.match(component, /matchMedia\?\.\("\(prefers-reduced-motion: reduce\)"\)/u);
 });
 
 test("journal titles the page with an h1 like the other pages", () => {
