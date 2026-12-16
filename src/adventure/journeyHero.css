@@ -9,8 +9,10 @@
   border-bottom: 1px solid var(--rail-line);
 }
 
-/* Directly under the bar, the scene continues the night chrome with no gap. */
-.adventure main > .journey-hero:first-child {
+/* Directly under the bar, the scene continues the night chrome with no gap.
+   The hidden status region may come first in main, so it is skipped over. */
+.adventure main > .journey-hero:first-child,
+.adventure main > .page-status:first-child + .journey-hero {
   margin-top: calc(-1 * var(--page-pad-top));
 }
 
