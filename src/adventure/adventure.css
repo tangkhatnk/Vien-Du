@@ -1635,9 +1635,6 @@
   backdrop-filter: blur(5px);
   animation: backdrop-dim var(--motion-standard) var(--ease-out) both;
 }
-.adventure .progress {
-  transition: width var(--motion-slow) var(--ease-in-out);
-}
 @keyframes modal-arrive {
   from {
     opacity: 0;
