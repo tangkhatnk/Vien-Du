@@ -4284,7 +4284,7 @@ function AdventureWorkspace() {
                 </>
               )}
               {view === "experiments" && <ExperimentResults />}
-              {view === "report" && <PublicReport />}
+              {view === "report" && <PublicReport onStart={() => go("station")} />}
               {view === "admin" && (adminAccess.allowed
                 ? <AdminPanel onClose={() => go("station")} onAccessDenied={adminAccess.refresh} currentUserId={user?.id} />
                 : <section className="admin-gate">
