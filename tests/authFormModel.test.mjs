@@ -53,6 +53,6 @@ test("login checks only empty and over-72-character passwords", () => {
   assert.deepEqual(validateAuthFields("login", { ...valid, password: "x".repeat(72) }), {});
   assert.equal(
     validateAuthFields("login", { ...valid, password: "x".repeat(73) }).password,
-    "Mật khẩu đang dài hơn giới hạn 72 ký tự. Hãy kiểm tra lại nội dung đã nhập.",
+    "Mật khẩu dài quá 72 ký tự.",
   );
 });

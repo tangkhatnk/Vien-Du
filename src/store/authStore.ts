@@ -162,10 +162,10 @@ export const useAuthStore = create<AuthStore>((set) => ({
       false,
     );
     if (current !== authOperation)
-      throw new ApiError(409, "Tài khoản đã thay đổi. Vui lòng thử lại.");
+      throw new ApiError(409, "Tài khoản đã thay đổi. Hãy thử lại.");
     await acceptTokens(result.tokens, () => current === authOperation);
     if (current !== authOperation)
-      throw new ApiError(409, "Tài khoản đã thay đổi. Vui lòng thử lại.");
+      throw new ApiError(409, "Tài khoản đã thay đổi. Hãy thử lại.");
     cache(result.user);
     set({ user: result.user, ready: true, error: null, offline: false, needsLogin: false });
   },

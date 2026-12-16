@@ -9,7 +9,7 @@ export const API_URL = resolveApiUrl(
 export const REGISTRATION_PASSWORD_HINT =
   "Mật khẩu cần từ 8 đến 72 ký tự, có chữ hoa, số và ký tự đặc biệt (ví dụ: @, !, #).";
 const LOGIN_CREDENTIAL_HINT =
-  "Email hoặc mật khẩu chưa đúng. Kiểm tra Caps Lock, bố cục bàn phím hoặc dùng nút Hiện để kiểm tra.";
+  "Email hoặc mật khẩu chưa đúng. Kiểm tra Caps Lock và bố cục bàn phím, hoặc bấm biểu tượng con mắt để xem mật khẩu.";
 const LOGIN_RATE_LIMIT_HINT =
   "Bạn đã thử đăng nhập quá nhiều lần. Hãy chờ một lát rồi thử lại.";
 let accessToken: string | null = null;
@@ -31,13 +31,13 @@ function persistCredential(update: () => Promise<void>) {
 }
 function assertGeneration(current: number) {
   if (current !== generation)
-    throw new ApiError(409, "Tài khoản đã thay đổi. Vui lòng thử lại.");
+    throw new ApiError(409, "Tài khoản đã thay đổi. Hãy thử lại.");
 }
 async function applyTokens(tokens: Tokens, current: number, isCurrent = () => true) {
   const assertCurrent = () => {
     assertGeneration(current);
     if (!isCurrent())
-      throw new ApiError(409, "Tài khoản đã thay đổi. Vui lòng thử lại.");
+      throw new ApiError(409, "Tài khoản đã thay đổi. Hãy thử lại.");
   };
   await persistCredential(async () => {
     assertCurrent();
@@ -135,7 +135,7 @@ async function decode<T>(response: Response, path?: string): Promise<T> {
     if (response.status >= 500)
       throw new ApiError(
         response.status,
-        `Máy chủ API tạm thời không khả dụng (HTTP ${response.status}). Hãy thử lại sau.`,
+        `Máy chủ tạm thời không phản hồi (HTTP ${response.status}). Hãy thử lại sau.`,
       );
   }
   let body: unknown;
@@ -145,7 +145,7 @@ async function decode<T>(response: Response, path?: string): Promise<T> {
     if (!response.ok && response.status >= 500)
       throw new ApiError(
         response.status,
-        `Máy chủ API tạm thời không khả dụng (HTTP ${response.status}). Hãy thử lại sau.`,
+        `Máy chủ tạm thời không phản hồi (HTTP ${response.status}). Hãy thử lại sau.`,
       );
     throw new ApiError(response.status, "Máy chủ trả về dữ liệu không hợp lệ.");
   }
@@ -164,7 +164,7 @@ async function decode<T>(response: Response, path?: string): Promise<T> {
           throw new ApiError(400, passwordErrors.some((error) =>
             typeof error.message === "string" && error.message.includes("72 UTF-8 bytes"),
           )
-            ? "Mật khẩu quá dài. Hãy rút ngắn mật khẩu, nhất là khi dùng ký tự có dấu."
+            ? "Mật khẩu quá dài. Hãy rút ngắn, nhất là khi dùng chữ có dấu."
             : REGISTRATION_PASSWORD_HINT);
       }
     }
@@ -184,7 +184,7 @@ export async function restoreTokens() {
       assertGeneration(current);
       const refresh = await tokenStorage.get();
       assertGeneration(current);
-      if (!refresh) throw new ApiError(401, "Vui lòng đăng nhập.");
+      if (!refresh) throw new ApiError(401, "Hãy đăng nhập.");
       const response = await fetchWithTimeout("/auth/refresh", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -224,7 +224,7 @@ export async function request<T>(
   if (authenticated) {
     if (!accessToken) await restoreTokens();
     assertGeneration(current);
-    if (!accessToken) throw new ApiError(401, "Vui lòng đăng nhập.");
+    if (!accessToken) throw new ApiError(401, "Hãy đăng nhập.");
     headers.set("Authorization", `Bearer ${accessToken}`);
   }
   let response = await fetchWithTimeout(path, { ...init, headers });
@@ -232,7 +232,7 @@ export async function request<T>(
   if (authenticated && response.status === 401) {
     await restoreTokens();
     assertGeneration(current);
-    if (!accessToken) throw new ApiError(401, "Vui lòng đăng nhập.");
+    if (!accessToken) throw new ApiError(401, "Hãy đăng nhập.");
     headers.set("Authorization", `Bearer ${accessToken}`);
     response = await fetchWithTimeout(path, { ...init, headers });
   }
@@ -251,6 +251,6 @@ export async function getAccessToken() {
   const current = generation;
   if (!accessToken || expiresAt - Date.now() < 30000) await restoreTokens();
   assertGeneration(current);
-  if (!accessToken) throw new ApiError(401, "Vui lòng đăng nhập.");
+  if (!accessToken) throw new ApiError(401, "Hãy đăng nhập.");
   return accessToken;
 }

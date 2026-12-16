@@ -85,7 +85,7 @@ test("profile keeps account sync and logout disabled when the parent restriction
 
   assert.match(markup, /<button[^>]*disabled=""[^>]*>Đồng bộ tài khoản/u);
   assert.match(markup, /<button[^>]*disabled=""[^>]*>Đăng xuất/u);
-  assert.match(markup, /Hoàn tất phiên đang chạy trước khi đăng xuất/u);
+  assert.match(markup, /kết thúc phiên đang chạy trước khi đăng xuất/u);
   assert.match(markup, /Xuất dữ liệu riêng/u);
 });
 
@@ -95,7 +95,7 @@ test("confirmed administrators get a clear opener while unconfirmed accounts get
 
   assert.match(available, /Quyền quản trị đã được máy chủ xác nhận/u);
   assert.match(available, /Mở khu vực quản trị/u);
-  assert.match(unconfirmed, /Quyền quản trị do máy chủ cấp/u);
+  assert.match(unconfirmed, /Máy chủ chưa xác nhận quyền quản trị/u);
   assert.match(unconfirmed, /Kiểm tra lại quyền/u);
   assert.match(unconfirmed, /Sao chép mã tài khoản/u);
   assert.doesNotMatch(unconfirmed, /Cấp quyền quản trị|Trở thành quản trị viên/u);
@@ -150,7 +150,7 @@ test("profile labels recorded session end times and marks corrected effective va
 
   assert.match(markup, /Đã hiệu chỉnh/u);
   assert.match(markup, /Kết thúc ghi nhận/u);
-  assert.match(markup, /Tổng thời gian tập trung dùng số liệu hiệu lực/u);
-  assert.match(markup, /Thời lượng hiệu lực đã chỉnh; mốc kết thúc vẫn giữ nguyên/u);
+  assert.match(markup, /Tổng thời gian tập trung dùng số liệu sau khi chỉnh/u);
+  assert.match(markup, /Thời lượng đã được chỉnh; giờ kết thúc giữ nguyên/u);
   assert.doesNotMatch(markup, /thời điểm kết thúc đã được điều chỉnh/u);
 });

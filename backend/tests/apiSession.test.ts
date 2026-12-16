@@ -79,7 +79,7 @@ describe("API account boundaries", () => {
 
     expect(error).toBeInstanceOf(api.ApiError);
     expect(error).toMatchObject({ status: 502 });
-    expect((error as Error).message).toMatch(/không khả dụng.*502.*thử lại/i);
+    expect((error as Error).message).toMatch(/không phản hồi.*502.*thử lại/i);
     expect((error as Error).message).not.toContain("Bad Gateway");
   });
 
@@ -119,8 +119,8 @@ describe("API account boundaries", () => {
       messages.push((error as Error).message);
     }
     expect(messages).toEqual([
-      "Email hoặc mật khẩu chưa đúng. Kiểm tra Caps Lock, bố cục bàn phím hoặc dùng nút Hiện để kiểm tra.",
-      "Email hoặc mật khẩu chưa đúng. Kiểm tra Caps Lock, bố cục bàn phím hoặc dùng nút Hiện để kiểm tra.",
+      "Email hoặc mật khẩu chưa đúng. Kiểm tra Caps Lock và bố cục bàn phím, hoặc bấm biểu tượng con mắt để xem mật khẩu.",
+      "Email hoặc mật khẩu chưa đúng. Kiểm tra Caps Lock và bố cục bàn phím, hoặc bấm biểu tượng con mắt để xem mật khẩu.",
     ]);
   });
 
@@ -130,7 +130,7 @@ describe("API account boundaries", () => {
     fetchMock.mockResolvedValueOnce(response({ detail: "Private server exception" }, 503));
     const error = await api.post("/auth/login", {}, false).catch((failure: unknown) => failure);
     expect(error).toMatchObject({ status: 503 });
-    expect((error as Error).message).toBe("Máy chủ API tạm thời không khả dụng (HTTP 503). Hãy thử lại sau.");
+    expect((error as Error).message).toBe("Máy chủ tạm thời không phản hồi (HTTP 503). Hãy thử lại sau.");
   });
 
   it("falls back safely for a malformed registration error envelope", async () => {
