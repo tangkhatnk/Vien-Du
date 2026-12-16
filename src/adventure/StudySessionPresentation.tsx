@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { isValidBreakPlan, totalDurationSeconds } from "../../backend/src/adventure/domain.ts";
+import { clock } from "./adventureFormat";
 import { LearningBuddy } from "./LearningPathView";
 import type { ActiveTrip } from "./focus";
 
@@ -113,22 +114,53 @@ export function FocusStudyCompanion({
   );
 }
 
-export function SessionSummaryCompanion({
+/**
+ * The results of a finished session, hung under the arrival scene like a station
+ * board: the companion's verdict, then the four measured values.
+ */
+export function SessionResultBoard({
   completed,
   focusedSeconds,
+  distractions,
+  pending,
 }: {
   completed: boolean;
   focusedSeconds: number;
+  distractions: number;
+  pending: boolean;
 }) {
+  const minutes = Math.floor(Math.max(0, focusedSeconds) / 60);
   return (
-    <section className="study-companion study-companion--summary" aria-label="Kết quả phiên học">
-      <div className="study-companion__buddy"><LearningBuddy compact /></div>
-      <div className="study-companion__content">
-        <p className="study-companion__status">{completed ? "Đã hoàn thành" : "Đã dừng sớm"}</p>
-        <p className="study-companion__detail">
-          Bạn đã tập trung {Math.floor(Math.max(0, focusedSeconds) / 60)} phút. Phần học được lưu trong lịch sử riêng.
-        </p>
+    <section className="summary-board" aria-label="Kết quả phiên học">
+      <div className="summary-board__verdict">
+        <div className="study-companion__buddy"><LearningBuddy compact /></div>
+        <div>
+          <p className="summary-board__status" data-completed={completed}>{completed ? "Đã hoàn thành" : "Đã dừng sớm"}</p>
+          <p className="summary-board__detail">Bạn đã tập trung {minutes} phút. Phần học được lưu trong lịch sử riêng.</p>
+        </div>
       </div>
+      <dl className="summary-stats">
+        <div>
+          <dt>Thời gian tập trung</dt>
+          <dd>{clock(focusedSeconds)}</dd>
+          <dd className="summary-stats__note">Đã loại khoảng xao nhãng</dd>
+        </div>
+        <div>
+          <dt>Nỗ lực học</dt>
+          <dd>{minutes} XP</dd>
+          <dd className="summary-stats__note">Ghi nhận thời gian tập trung, không đo mức độ thành thạo</dd>
+        </div>
+        <div>
+          <dt>Số lần xao nhãng</dt>
+          <dd>{distractions}</dd>
+          <dd className="summary-stats__note">Mỗi lần rời phiên được ghi một lần</dd>
+        </div>
+        <div>
+          <dt>Trạng thái</dt>
+          <dd>{pending ? "Đang chờ" : "Đã lưu"}</dd>
+          <dd className="summary-stats__note">Quiz không chặn lưu thành quả</dd>
+        </div>
+      </dl>
     </section>
   );
 }
