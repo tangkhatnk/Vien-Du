@@ -115,3 +115,18 @@ Vùng quê đang ngủ, đoàn tàu là nguồn sáng ấm duy nhất đang ch�
 - Toa nhìn ngang dưới trăng, sau lưng là núi đá vôi, trước mặt là ruộng nước phản chiếu trăng.
 - Cửa sổ sáng đèn hổ phách, ánh đèn hắt xuống ruộng. Đồ trang trí ở cửa sổ đầu (chậu cây, chồng sách, dây sao giấy) vẽ bằng SVG thành bóng đen trên nền đèn, không còn dùng ký tự Unicode.
 - Gradient trong cảnh có `id` riêng theo `useId`, nên nhiều cảnh trên một trang không đè nhau.
+
+# Trang đăng nhập
+
+Khung đăng nhập trong trang tài khoản (`AuthForm`) trước đây là một biểu mẫu hai cột chung chung: nhãn nhỏ phía trên, tấm vé xoay nghiêng, nút chọn dạng viên thuốc, hai tiêu đề lặp nhau và dấu `✓` vẽ bằng CSS. Đợt này dựng lại thành một tấm vé. Hành vi, trường nhập, kiểm tra dữ liệu, ý nghĩa lỗi, `id` và liên kết `aria` giữ nguyên.
+
+## Ý chính
+
+- Cả khung là một tấm vé có mép trên hổ phách như vé lên tàu. Bên trái là cuống vé đêm (`night-surface`, giống nhau ở cả hai chế độ), bên phải là nửa giấy chứa biểu mẫu.
+- Giữa hai nửa là đường xé: hàng lỗ đục và hai khấc bán nguyệt sơn bằng `--bg`, như nhìn xuyên qua tấm vé xuống nền trang. Đây là điểm nhấn duy nhất; phần còn lại giữ yên.
+- Cuống vé: dải "Viễn Du" không còn xoay, tiêu đề lớn, rồi ba điều tài khoản giữ lại, vẽ thành các ga hổ phách trên một đường ray dọc thay cho ký tự `✓`.
+- Hai chế độ "Đăng nhập" / "Tạo tài khoản" là cặp tab gạch chân trên giấy. Nút hiện mật khẩu dùng biểu tượng mắt của lucide, nhãn đọc màn hình giữ nguyên.
+- Hổ phách chỉ dành cho nút gửi và các ga trên cuống vé.
+- Chuyển động duy nhất: tiêu đề cuống vé trượt lên 6px khi đổi chế độ; tắt khi người dùng chọn giảm chuyển động.
+- Dưới 700px, cuống vé nằm trên, đường xé chạy ngang, danh sách ga ẩn đi để biểu mẫu ở gần đầu trang.
+- Ghi chú quyền riêng tư trỏ tới mục "Dữ liệu và quyền riêng tư" ở cuối trang, vì giữa hai phần còn khối công cụ nội bộ.

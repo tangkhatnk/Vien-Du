@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { registrationPasswordChecks, validateAuthFields, type AuthFields, type AuthMode } from "./authFormModel";
 import "./authForm.css";
-import { CheckIcon, CircleIcon, SparkIcon } from "./icons";
+import { CheckIcon, CircleIcon, HideIcon, ShowIcon, SparkIcon } from "./icons";
 
 export type AuthSubmission = { email: string; password: string; name?: string };
 
@@ -34,14 +34,16 @@ export function AuthForm({ busy, blocked, disableRegistration, lockedEmail, onAu
     setShowPassword(false);
   }
   return <section className="panel auth-shell" aria-labelledby="auth-title">
-    <div className="auth-intro">
-      <span className="auth-eyebrow">Tấm vé của riêng bạn</span>
+    <div className="auth-stub night-surface">
       <div className="auth-ticket-art" aria-hidden="true"><span>Viễn Du</span><span><SparkIcon /></span><span>Học một chút,<br />đi thật xa</span></div>
-      <h2 id="auth-title">{lockedEmail ? "Tiếp nối hành trình." : registration ? "Chào bạn, người bạn đồng hành mới." : "Mừng bạn quay lại."}</h2>
-      <p>{registration ? "Chỉ một phút để giữ lại những chặng đường đã đi." : "Đăng nhập để mở lại toa tàu, tài liệu và tiến độ của bạn."}</p>
+      <div className="auth-stub-copy" key={mode}>
+        <h2 id="auth-title">{lockedEmail ? "Tiếp nối hành trình." : registration ? "Giữ lại mọi chặng đường bạn đi." : "Mừng bạn quay lại."}</h2>
+        <p>{registration ? "Chỉ một phút để tạo tài khoản. Tiến độ sẽ đi cùng bạn sang thiết bị khác." : "Đăng nhập để mở lại toa tàu, tài liệu và tiến độ của bạn."}</p>
+      </div>
       <ul className="auth-benefits"><li>Lưu tiến độ theo tài khoản</li><li>Mở lại toa tàu trên thiết bị khác</li><li>Nhìn lại nhịp học của mình</li></ul>
       <button type="button" className="auth-guest-link" onClick={onContinue}>Tiếp tục khám phá ga chính</button>
     </div>
+    <span className="auth-tear" aria-hidden="true" />
     <form className="form auth-form" noValidate aria-busy={busy} onSubmit={event => {
       event.preventDefault();
       if (disabled) return;
@@ -54,11 +56,10 @@ export function AuthForm({ busy, blocked, disableRegistration, lockedEmail, onAu
       }
       void onAuthenticate({ email: values.email.trim(), password: values.password, ...(registration ? { name: values.name.trim() } : {}) });
     }}>
-      <div className="auth-tabs" aria-label="Cách đăng nhập">
-        <button type="button" className={!registration ? "selected" : ""} aria-pressed={!registration} disabled={busy} onClick={() => switchMode("login")}>Đăng nhập</button>
-        <button type="button" className={registration ? "selected" : ""} aria-pressed={registration} disabled={busy || disableRegistration} onClick={() => switchMode("register")}>Tạo tài khoản</button>
+      <div className="auth-tabs" role="group" aria-label="Cách đăng nhập">
+        <button type="button" aria-pressed={!registration} disabled={busy} onClick={() => switchMode("login")}>Đăng nhập</button>
+        <button type="button" aria-pressed={registration} disabled={busy || disableRegistration} onClick={() => switchMode("register")}>Tạo tài khoản</button>
       </div>
-      <div className="auth-form-heading"><h3>{registration ? "Bắt đầu hành trình của bạn" : "Mở lại hành trình"}</h3><p>{registration ? "Điền thông tin bên dưới. Bạn có thể dùng tên gọi thân quen." : "Dùng email và mật khẩu bạn đã đăng ký."}</p></div>
       {registration && <label htmlFor="auth-name">Bạn muốn được gọi là gì?
         <input id="auth-name" name="name" autoComplete="name" maxLength={100} required placeholder="Ví dụ: Ngọc Kha" disabled={disabled} value={fields.name}
           onChange={event => change("name", event.target.value)} onBlur={() => blur("name")} aria-invalid={!!fieldError("name")} aria-describedby={fieldError("name") ? "auth-name-error" : undefined} />
@@ -74,7 +75,7 @@ export function AuthForm({ busy, blocked, disableRegistration, lockedEmail, onAu
           minLength={registration ? 8 : undefined} value={fields.password} disabled={disabled}
           onChange={event => change("password", event.target.value)} onBlur={() => blur("password")} aria-invalid={!!fieldError("password")}
           aria-describedby={[registration ? "auth-password-checks" : "", fieldError("password") ? "auth-password-error" : ""].filter(Boolean).join(" ") || undefined} />
-          <button type="button" disabled={disabled} aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"} aria-pressed={showPassword} onClick={() => setShowPassword(value => !value)}>{showPassword ? "Ẩn" : "Hiện"}</button>
+          <button type="button" disabled={disabled} aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"} aria-pressed={showPassword} onClick={() => setShowPassword(value => !value)}>{showPassword ? <HideIcon /> : <ShowIcon />}</button>
         </span>
         {errorText("password")}
       </div>
@@ -91,7 +92,7 @@ export function AuthForm({ busy, blocked, disableRegistration, lockedEmail, onAu
       {blocked && <p className="auth-lock-note" role="status">Lưu phiên khách đang chạy trước khi đổi sang tài khoản. Hành trình hiện tại vẫn được giữ.</p>}
       {lockedEmail && <p className="auth-lock-note">Đăng nhập lại tài khoản này để tiếp tục đồng bộ phiên đang học.</p>}
       <button className="primary auth-submit" type="submit" disabled={disabled}>{busy ? "Đang kết nối…" : registration ? "Tạo tài khoản và lên tàu" : "Đăng nhập"}</button>
-      <p className="auth-privacy-note">Email và mật khẩu không xuất hiện trong lịch sử chuyến đi công khai. Chi tiết dữ liệu ở ngay bên dưới.</p>
+      <p className="auth-privacy-note">Email và mật khẩu không xuất hiện trong lịch sử chuyến đi công khai. Xem mục Dữ liệu và quyền riêng tư ở cuối trang.</p>
     </form>
   </section>;
 }
