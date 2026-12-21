@@ -21,7 +21,7 @@ Manual study and local OCR work offline. Sign in only for account sync or admini
 
 ## A study session
 
-A first-time visitor on the web sees a short landing page first: what Viễn Du is, how a trip works, the five stations, and study material. **Lên tàu ngay** (board now) opens the app. Anyone with a saved journey on the device, any link other than the bare site address, and the Windows app open the app directly. The landing photographs come from Wikimedia Commons and are credited in its footer.
+The bare site address on the web opens a short landing page: what Viễn Du is, how a trip works, the five stations, and study material. **Lên tàu ngay** (board now) opens the app. Any other link, including the app's own `?view=` pages, and the Windows app open the app directly. The landing photographs come from Wikimedia Commons and are credited in its footer.
 
 You start by describing what you want to learn. The app can suggest a plan, which you review or edit, and you can add study material that you have reviewed.
 
