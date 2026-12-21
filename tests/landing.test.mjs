@@ -30,30 +30,20 @@ after(async () => {
 });
 
 const web = { protocol: "https:", pathname: "/", search: "" };
-const storageWith = (...keys) => () => ({ length: keys.length, key: (index) => keys[index] ?? null });
 
-test("a first-time web visitor sees the landing page", () => {
-  assert.equal(shouldShowLanding(web, storageWith()), true);
-  assert.equal(shouldShowLanding(web, storageWith("viendu-theme")), true);
+test("the bare site root on the web is the landing page", () => {
+  assert.equal(shouldShowLanding(web), true);
+  assert.equal(shouldShowLanding({ ...web, protocol: "http:" }), true);
 });
 
-test("a saved journey on the device opens the app directly", () => {
-  assert.equal(shouldShowLanding(web, storageWith("viendu-theme", "train-adventure:v1:guest")), false);
-  assert.equal(shouldShowLanding(web, storageWith("train-adventure:v1:user-42")), false);
-});
-
-test("a shared link into the app skips the landing page", () => {
-  assert.equal(shouldShowLanding({ ...web, search: "?view=journal" }, storageWith()), false);
-  assert.equal(shouldShowLanding({ ...web, search: "?ref=class" }, storageWith()), false);
-  assert.equal(shouldShowLanding({ ...web, pathname: "/report" }, storageWith()), false);
+test("a shared link or an app route skips the landing page", () => {
+  assert.equal(shouldShowLanding({ ...web, search: "?view=focus" }), false);
+  assert.equal(shouldShowLanding({ ...web, search: "?ref=class" }), false);
+  assert.equal(shouldShowLanding({ ...web, pathname: "/report" }), false);
 });
 
 test("the Windows app opens the app directly", () => {
-  assert.equal(shouldShowLanding({ protocol: "viendu:", pathname: "/", search: "" }, storageWith()), false);
-});
-
-test("storage the browser refuses to open keeps the app as the start page", () => {
-  assert.equal(shouldShowLanding(web, () => { throw new Error("SecurityError"); }), false);
+  assert.equal(shouldShowLanding({ ...web, protocol: "viendu:" }), false);
 });
 
 test("the landing page names the product once and names only the first station", () => {
