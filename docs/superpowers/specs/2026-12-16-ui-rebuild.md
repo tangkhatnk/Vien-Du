@@ -15,6 +15,7 @@ Ngày: 2026-12-16. Liên quan: #123.
 
 - Be Vietnam Pro cho mọi chữ nội dung và điều khiển.
 - Big Shoulders Display (800, có bộ tiếng Việt) là chữ biển ga, qua `--font-sign`. Chỉ tên ga dùng nó: tên ga trên trang chính và nút ga trên thanh trên. Thấy kiểu chữ này là biết đang nói về vị trí con tàu.
+- Ngoại lệ duy nhất: trang giới thiệu (`src/landing/`) dùng Big Shoulders Display 600 cho tiêu đề lớn và câu chốt cuối trang. Trang này nằm ngoài app, nên không lẫn với tên ga.
 - Font đóng gói qua `@fontsource`, chạy offline trong Electron.
 
 ## Icon
