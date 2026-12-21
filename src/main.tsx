@@ -1,12 +1,17 @@
+import { lazy, Suspense, useState } from "react";
 import { createRoot } from "react-dom/client";
 import AdventureApp from "./adventure/AdventureApp";
 import { bootstrapThemePreference, ThemeProvider } from "./adventure/theme";
+import { shouldShowLanding } from "./landing/entry";
 import "@fontsource/be-vietnam-pro/400.css";
 import "@fontsource/be-vietnam-pro/500.css";
 import "@fontsource/be-vietnam-pro/600.css";
 import "@fontsource/be-vietnam-pro/700.css";
 import "@fontsource/big-shoulders-display/800";
 import "./adventure/theme.css";
+
+// Loaded only when shown, so the app bundle itself does not grow.
+const LandingPage = lazy(() => import("./landing/LandingPage"));
 
 bootstrapThemePreference();
 
@@ -29,6 +34,17 @@ if ("serviceWorker" in navigator) {
   }
 }
 
+function Root() {
+  const [landing, setLanding] = useState(() => shouldShowLanding(window.location, () => window.localStorage));
+  if (!landing) return <AdventureApp />;
+  const enter = () => {
+    window.history.pushState(null, "", "/?view=station");
+    window.scrollTo(0, 0);
+    setLanding(false);
+  };
+  return <Suspense fallback={null}><LandingPage onEnter={enter} /></Suspense>;
+}
+
 createRoot(document.getElementById("root")!).render(
-  <ThemeProvider><AdventureApp /></ThemeProvider>,
+  <ThemeProvider><Root /></ThemeProvider>,
 );

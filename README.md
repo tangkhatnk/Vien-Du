@@ -21,6 +21,8 @@ Manual study and local OCR work offline. Sign in only for account sync or admini
 
 ## A study session
 
+A first-time visitor on the web sees a short landing page first: what Viễn Du is, how a trip works, the five stations, and study material. **Lên tàu ngay** (board now) opens the app. Anyone with a saved journey on the device, any link other than the bare site address, and the Windows app open the app directly. The landing photographs come from Wikimedia Commons and are credited in its footer.
+
 You start by describing what you want to learn. The app can suggest a plan, which you review or edit, and you can add study material that you have reviewed.
 
 On first use, a two-part survey asks for the learning goal, topic, preferred duration and optional context. A four-step guide then points at the real workspace controls. Progress is saved locally, and you can pause, resume or reopen the guide. It works offline, sends no AI requests, and never interrupts a focus session or its timer.
