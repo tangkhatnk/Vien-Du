@@ -35,7 +35,7 @@ if ("serviceWorker" in navigator) {
 }
 
 function Root() {
-  const [landing, setLanding] = useState(() => shouldShowLanding(window.location, () => window.localStorage));
+  const [landing, setLanding] = useState(() => shouldShowLanding(window.location));
   if (!landing) return <AdventureApp />;
   const enter = () => {
     window.history.pushState(null, "", "/?view=station");
