@@ -52,6 +52,15 @@ test("the landing page names the product once and names only the first station",
   assert.equal(html.match(/<h1\b/g)?.length, 1);
   assert.match(html, /Ga Khởi đầu/);
   assert.doesNotMatch(html, /Đồng cỏ Gió|Thành phố Bình minh/);
-  assert.equal(html.match(/href="https:\/\/commons\.wikimedia\.org\//g)?.length, 4);
+  assert.equal(html.match(/href="https:\/\/commons\.wikimedia\.org\//g)?.length, 3);
   for (const alt of html.matchAll(/<img\b[^>]*\balt="([^"]*)"/g)) assert.ok(alt[1].length > 10);
+});
+
+test("the landing page wears the app's bar, train scene and buttons", () => {
+  const html = renderToStaticMarkup(React.createElement(ThemeProvider, null,
+    React.createElement(LandingPage, { onEnter: () => {} })));
+  assert.match(html, /<header class="topbar night-surface">/);
+  // The scene is a picture here, so its own buttons stay out of the tab order.
+  assert.match(html, /<div class="journey-hero__scene" inert="">/);
+  assert.equal(html.match(/<button type="button" class="primary">/g)?.length, 2);
 });

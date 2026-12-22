@@ -1,15 +1,18 @@
 import { ArrowRight, Clock, Coffee, ListChecks, NotebookPen, ScanText, UserRound } from "lucide-react";
 import { stations } from "../adventure/adventureFormat";
+import { TrainIcon } from "../adventure/icons";
 import { ThemeToggle } from "../adventure/theme";
-import heroWide from "./photos/desert-train-1280.webp";
-import heroNarrow from "./photos/desert-train-960.webp";
+import { TopDownScene } from "../adventure/TopDownScene";
 import carriageWindow from "./photos/carriage-window.webp";
 import fieldFromTrain from "./photos/field-from-train.webp";
 import studyNotes from "./photos/study-notes.webp";
-import "@fontsource/big-shoulders-display/600";
+import "../adventure/journeyHero.css";
 import "./landing.css";
 
 const icon = { className: "landing-icon", strokeWidth: 1.75, "aria-hidden": true } as const;
+
+// The carriage a new learner starts with, as on the app's station page.
+const firstCarriage = [{ id: "landing", name: "Toa Mây", color: "#398575" }];
 
 const steps = [
   {
@@ -45,7 +48,6 @@ const materialPoints = [
 ];
 
 const credits = [
-  { by: "Kabelleger / David Gubler", licence: "CC BY-SA 3.0", page: "https://commons.wikimedia.org/wiki/File:ONCF_DH_370_with_passenger_train_near_Oued-Metlili.jpg" },
   { by: "Ciara Ní Riain", licence: "CC BY-SA 4.0", page: "https://commons.wikimedia.org/wiki/File:Train_window_view_Norway.jpg" },
   { by: "IssamBarhoumi", licence: "CC BY-SA 4.0", page: "https://commons.wikimedia.org/wiki/File:Train_in_the_field.jpg" },
   { by: "Shixart1985", licence: "CC BY 2.0", page: "https://commons.wikimedia.org/wiki/File:Hands_holding_an_open_book_as_someone_writes_in_a_notebook_surrounded_by_scattered_pages.jpg" },
@@ -53,47 +55,39 @@ const credits = [
 
 /** The front door for first-time web visitors: what Viễn Du is, how a trip works, one way in. */
 export default function LandingPage({ onEnter }: { onEnter: () => void }) {
-  return <div className="landing">
+  return <div className="adventure landing">
     <a className="landing-skip" href="#landing-main">Bỏ qua tới nội dung</a>
-    <header className="landing-top">
-      <div className="landing-wrap landing-top__bar">
-        <span className="landing-brand">Viễn Du</span>
-        <nav className="landing-top__nav" aria-label="Giới thiệu">
-          <a href="#cach-hoc">Cách học</a>
-          <a href="#nam-ga">Năm ga</a>
-          <a href="#tai-lieu">Tài liệu</a>
-        </nav>
-        <div className="landing-top__actions">
-          <ThemeToggle />
-          <button type="button" className="landing-btn landing-btn--night" onClick={onEnter}>
-            Vào hành trình <ArrowRight {...icon} />
-          </button>
-        </div>
+    <header className="topbar night-surface">
+      <span className="brand">
+        <span className="brand-icon" aria-hidden="true"><TrainIcon /></span>
+        <span className="brand-name">Viễn Du</span>
+      </span>
+      <nav aria-label="Giới thiệu">
+        <a href="#cach-hoc">Cách học</a>
+        <a href="#nam-ga">Năm ga</a>
+        <a href="#tai-lieu">Tài liệu</a>
+      </nav>
+      <div className="top-actions">
+        <ThemeToggle />
+        <button type="button" onClick={onEnter}>Vào hành trình</button>
       </div>
     </header>
 
     <main id="landing-main" tabIndex={-1}>
-      <section className="landing-hero" aria-labelledby="landing-title">
-        <img
-          className="landing-hero__photo"
-          src={heroWide}
-          srcSet={`${heroNarrow} 960w, ${heroWide} 1280w`}
-          sizes="100vw"
-          width={1280}
-          height={790}
-          alt="Đoàn tàu khách đỏ kem uốn mình qua vùng đồi khô dưới trời xanh"
-          fetchPriority="high"
-        />
-        <div className="landing-wrap landing-hero__inner">
-          <div className="landing-hero__copy">
-            <h1 id="landing-title" className="landing-display">Học từng chặng,<br />đi thật xa.</h1>
-            <span className="landing-hero__rule" aria-hidden="true" />
-            <p>
+      <section className="journey-hero night-surface" aria-labelledby="landing-title">
+        {/* A picture here: its carriage and zoom buttons belong to the app. */}
+        <div className="journey-hero__scene" inert>
+          <TopDownScene carriages={firstCarriage} ownId="landing" running={false} fogStrength={0} motionAllowed={false} />
+        </div>
+        <div className="journey-hero__sign">
+          <div className="journey-hero__name">
+            <h1 id="landing-title">Học từng chặng, đi thật xa.</h1>
+            <p className="journey-hero__story">
               Viễn Du là ứng dụng học tập trung cho học sinh. Mỗi phiên học là một chuyến tàu:
               bạn đặt mục tiêu, tàu chạy khi bạn học và cập ga mới khi bạn học đủ.
             </p>
           </div>
-          <div className="landing-ticket">
+          <div className="landing-board">
             <dl>
               <div>
                 <Clock {...icon} />
@@ -111,7 +105,7 @@ export default function LandingPage({ onEnter }: { onEnter: () => void }) {
                 <dd>Không cần tài khoản</dd>
               </div>
             </dl>
-            <button type="button" className="landing-btn landing-btn--lamp" onClick={onEnter}>
+            <button type="button" className="primary" onClick={onEnter}>
               Lên tàu ngay <ArrowRight {...icon} />
             </button>
           </div>
@@ -124,7 +118,7 @@ export default function LandingPage({ onEnter }: { onEnter: () => void }) {
             <h2 id="landing-how">Một phiên học là một chuyến tàu</h2>
             <ol className="landing-steps">
               {steps.map((step, index) => <li key={step.title}>
-                <span className="landing-steps__number" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+                <span className="landing-steps__number" aria-hidden="true">{index + 1}</span>
                 <h3>{step.title}</h3>
                 <p>{step.text}</p>
               </li>)}
@@ -177,9 +171,9 @@ export default function LandingPage({ onEnter }: { onEnter: () => void }) {
 
       <section className="landing-close" aria-labelledby="landing-close">
         <div className="landing-wrap landing-close__inner">
-          <h2 id="landing-close" className="landing-display">Chuyến đầu tiên chỉ cần một mục tiêu.</h2>
+          <h2 id="landing-close">Chuyến đầu tiên chỉ cần một mục tiêu.</h2>
           <p>Mở ngay trên trình duyệt, không cần đăng ký. Đăng nhập sau nếu bạn muốn đồng bộ giữa các thiết bị.</p>
-          <button type="button" className="landing-btn landing-btn--lamp" onClick={onEnter}>
+          <button type="button" className="primary" onClick={onEnter}>
             Lên tàu ngay <ArrowRight {...icon} />
           </button>
         </div>
@@ -188,7 +182,7 @@ export default function LandingPage({ onEnter }: { onEnter: () => void }) {
 
     <footer className="landing-footer">
       <div className="landing-wrap landing-footer__inner">
-        <span className="landing-brand">Viễn Du</span>
+        <span>Viễn Du · học để đi xa</span>
         <p>
           Ảnh từ Wikimedia Commons, đã cắt và nén:{" "}
           {credits.map((credit, index) => <span key={credit.page}>
