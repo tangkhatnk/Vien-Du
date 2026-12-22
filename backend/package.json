@@ -52,6 +52,8 @@
     "vitest": "^5.1.2"
   },
   "overrides": {
+    "deepmerge-ts": "^8.0.3",
+    "effect": "^3.22.6",
     "zod": "$zod"
   }
 }
