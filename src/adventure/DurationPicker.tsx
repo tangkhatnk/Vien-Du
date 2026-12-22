@@ -6,7 +6,7 @@ import {
 } from "../../backend/src/adventure/domain.ts";
 import "./duration.css";
 
-const QUICK_TIMES = [15, 25, 45, 60] as const;
+export const QUICK_TIMES = [15, 25, 45, 60] as const;
 
 function clockTime(seconds: number): string {
   const safeSeconds = Math.max(0, Math.round(seconds));
