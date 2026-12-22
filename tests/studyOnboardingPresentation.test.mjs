@@ -6,12 +6,11 @@ import { resolve } from "node:path";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createServer } from "vite";
-import { createStudyOnboardingProgress, reduceStudyOnboardingProgress } from "../src/adventure/studyOnboardingModel.ts";
+import { createStudyOnboardingProgress } from "../src/adventure/studyOnboardingModel.ts";
 
 const projectRoot = resolve(fileURLToPath(new URL("..", import.meta.url)));
 let vite;
 let StudyOnboarding;
-let commitStudyOnboardingAction;
 
 before(async () => {
   vite = await createServer({
@@ -22,174 +21,122 @@ before(async () => {
     logLevel: "silent",
     server: { middlewareMode: true },
   });
-  ({ StudyOnboarding, commitStudyOnboardingAction } = await vite.ssrLoadModule("/src/adventure/StudyOnboarding.tsx"));
+  ({ StudyOnboarding } = await vite.ssrLoadModule("/src/adventure/StudyOnboarding.tsx"));
 });
 
 after(async () => {
   await vite?.close();
 });
 
-function tutorialAt(step) {
-  let progress = createStudyOnboardingProgress({
-    goal: "Ôn phản ứng hóa học",
-    topicId: "chemistry",
-    topicLabel: "Hóa học",
-    preferredMinutes: 45,
-  });
-  progress = reduceStudyOnboardingProgress(progress, { type: "survey/next" });
-  progress = reduceStudyOnboardingProgress(progress, { type: "survey/next" });
-  if (step >= 1) progress = reduceStudyOnboardingProgress(progress, { type: "tutorial/used", control: "goal" });
-  if (step >= 2) progress = reduceStudyOnboardingProgress(progress, { type: "tutorial/used", control: "source", choice: "none" });
-  if (step >= 3) progress = reduceStudyOnboardingProgress(progress, { type: "tutorial/used", control: "duration" });
-  return progress;
-}
+const answers = { goal: "Ôn phản ứng hóa học", topicId: "chemistry", topicLabel: "Hóa học", preferredMinutes: 45 };
+const at = (step, changes = {}) => ({ ...createStudyOnboardingProgress(answers), step, ...changes });
+const markup = (progress, props = {}) => renderToStaticMarkup(React.createElement(StudyOnboarding, {
+  progress,
+  topics: [{ id: "biology", name: "Sinh học" }, { id: "chemistry", name: "Hóa học" }],
+  reviewCount: 3,
+  onProgressChange: () => true,
+  ...props,
+}));
+const primary = (html) => html.match(/<button class="primary"[^>]*>/u)[0];
 
-function markup(progress, props = {}) {
-  return renderToStaticMarkup(React.createElement(StudyOnboarding, {
-    progress,
-    currentDraft: progress.survey,
-    currentDuration: progress.survey.preferredMinutes ?? 45,
-    goalControl: React.createElement("button", { id: "guide-goal-control", type: "button" }, "Goal control"),
-    durationControl: React.createElement("button", { id: "guide-duration-control", type: "button" }, "Duration control"),
-    retrievalControl: React.createElement("button", { id: "guide-retrieval-control", type: "button" }, "Retrieval control"),
-    onProgressChange: () => true,
-    onGuideControl: () => true,
-    onSourceChoice: () => true,
-    ...props,
-  }));
-}
-
-test("tutorial presents one current task with continue, back, and a direct workspace exit", () => {
-  const html = markup(tutorialAt(0));
-
-  assert.match(html, /aria-current="step"/u);
-  assert.match(html, /aria-label="Tiếp tục: Đã xem mục tiêu"[^>]*>Đã xem mục tiêu<\/button>/u);
-  assert.match(html, />Sửa khảo sát<\/button>/u);
-  assert.match(html, />Bỏ qua hướng dẫn, học ngay<\/button>/u);
+test("the welcome screen explains the app before asking anything", () => {
+  const html = markup(at(0));
+  assert.match(html, /<h1[^>]*>Chào bạn đến với Viễn Du<\/h1>/u);
+  assert.match(html, /Bạn học, tàu chạy/u);
+  assert.match(html, /tính là xao nhãng/u);
+  assert.doesNotMatch(html, /<input|<textarea|<select|<ol/u);
+  assert.doesNotMatch(html, />Quay lại<\/button>/u);
 });
 
-test("each guide step has one focused heading, visible progress, and only its matching live control", () => {
-  const expected = [
-    ["Xem hoặc sửa mục tiêu", "Goal control"],
-    ["Chọn cách bắt đầu với nội dung", "Ghi nội dung"],
-    ["Điều chỉnh thời lượng", "Duration control"],
-    ["Tự kiểm tra sau khi tập trung", "Retrieval control"],
-  ];
-
-  for (const [step, [heading, currentControl]] of expected.entries()) {
-    const html = markup(tutorialAt(step));
-    assert.match(html, new RegExp(`<h1[^>]*>${heading}<\\/h1>`, "u"));
-    // Tutorial steps follow the two survey steps on the same numbered list.
-    assert.ok(html.includes(`<li aria-current="step"><span aria-hidden="true">${step + 3}</span>`));
-    assert.ok(html.includes(`Hướng dẫn · bước ${step + 3}/6`));
-    assert.ok(html.includes(currentControl), `step ${step + 1} should render its current control`);
-    assert.match(html, />Bỏ qua hướng dẫn, học ngay<\/button>/u);
-    for (const inactiveControl of ["Goal control", "Duration control", "Retrieval control"].filter((label) => label !== currentControl)) {
-      assert.ok(!html.includes(inactiveControl), `step ${step + 1} should not render ${inactiveControl}`);
-    }
+test("each question has one heading, its number, and the same way forward, back and out", () => {
+  const titles = ["Hôm nay bạn muốn học gì?", "Bạn muốn học bao lâu?", "Bạn có sẵn tài liệu không?"];
+  for (const [index, title] of titles.entries()) {
+    const html = markup(at(index + 1, { sourceChoice: "none" }));
+    assert.equal(html.match(/<h1/gu).length, 1);
+    assert.ok(html.includes(`tabindex="-1">${title}</h1>`), title);
+    assert.ok(html.includes(`Câu ${index + 1}/3`), title);
+    assert.ok(html.includes(`<li aria-current="step"><span aria-hidden="true">${index + 1}</span>`), title);
+    assert.match(html, />Quay lại<\/button>/u);
+    assert.match(html, />Tiếp tục<\/button>/u);
+    assert.match(html, />Bỏ qua hướng dẫn<\/button>/u);
+    assert.doesNotMatch(primary(html), /disabled/u);
   }
-});
-
-test("survey screens keep a direct workspace exit and expose a screen-specific question", () => {
-  const first = createStudyOnboardingProgress();
-  const second = reduceStudyOnboardingProgress(first, {
-    type: "survey/change",
-    changes: { goal: "Ôn phản ứng hóa học", topicId: "chemistry", topicLabel: "Hóa học" },
-  });
-  const secondScreen = reduceStudyOnboardingProgress(second, { type: "survey/next" });
-
-  assert.match(markup(first), /Bắt đầu từ điều bạn muốn đạt được/u);
-  assert.match(markup(first), />Bỏ qua khảo sát, học ngay<\/button>/u);
-  assert.match(markup(secondScreen), /Chọn thời lượng cho buổi học/u);
-  assert.match(markup(secondScreen), />Quay lại<\/button>/u);
-  assert.match(markup(secondScreen), />Bỏ qua khảo sát, học ngay<\/button>/u);
 });
 
 test("every guide screen opens with the parked train on the night surface", () => {
   const scene = React.createElement("button", { type: "button" }, "Parked train");
-  const survey = createStudyOnboardingProgress();
-  const paused = reduceStudyOnboardingProgress(survey, { type: "onboarding/pause" });
-
-  for (const progress of [survey, tutorialAt(0), paused]) {
-    const header = markup(progress, { scene }).match(/<header class="journey-hero night-surface">.*?<\/header>/su)?.[0];
-    assert.ok(header, `${progress.phase} has the night header`);
+  for (const step of [0, 1, 2, 3, 4]) {
+    const header = markup(at(step, { sourceChoice: "none" }), { scene }).match(/<header class="journey-hero night-surface">.*?<\/header>/su)?.[0];
+    assert.ok(header, `step ${step} has the night header`);
     // The scene is a picture: its buttons must stay out of the tab order.
     assert.match(header, /<div class="journey-hero__scene" inert=""><button type="button">Parked train<\/button><\/div>/u);
     assert.match(header, /<h1/u);
     assert.doesNotMatch(header, /<textarea|class="primary"/u);
-    assert.equal(header.includes("study-onboarding__line"), progress.phase !== "paused");
+    assert.equal(header.includes("study-onboarding__progress"), step > 0);
   }
 });
 
-test("material choice remains explicit and does not add an automatic AI action", () => {
-  const html = markup(tutorialAt(1));
-
-  assert.match(html, /aria-label="Chọn cách chuẩn bị nội dung"/u);
-  assert.match(html, />Ghi nội dung<\/button>/u);
-  assert.match(html, />Chọn tệp sau<\/button>/u);
-  assert.match(html, />Hiện chưa có tài liệu<\/button>/u);
-  assert.doesNotMatch(html, /Gửi tài liệu|Tạo câu hỏi tự động|Tạo kế hoạch ngay/u);
+test("goal and duration are each asked on a single step", () => {
+  const steps = [0, 1, 2, 3, 4].map((step) => markup(at(step, { sourceChoice: "none" })));
+  assert.deepEqual(steps.map((html) => html.includes('id="onboarding-goal"')), [false, true, false, false, false]);
+  assert.deepEqual(steps.map((html) => html.includes('id="onboarding-minutes"')), [false, false, true, false, false]);
+  assert.match(steps[1], /<option value="chemistry" selected="">Hóa học/u);
+  assert.match(steps[2], /aria-pressed="true"[^>]*>45 phút/u);
 });
 
-test("the entrance cue cannot intercept controls and becomes static for reduced motion", async () => {
-  const css = await readFile(resolve(projectRoot, "src/adventure/studyOnboarding.css"), "utf8");
+test("a missing answer disables Continue and says what is needed", () => {
+  const cases = [
+    [at(1, { survey: { ...at(1).survey, goal: "" } }), /Viết mục tiêu từ 3 ký tự trở lên/u],
+    [at(2, { survey: { ...at(2).survey, preferredMinutes: null } }), /Nhập số phút nguyên từ 1 đến 240/u],
+    [at(3), /Chọn một ý ở trên/u],
+  ];
+  for (const [progress, hint] of cases) {
+    const html = markup(progress);
+    assert.match(primary(html), /disabled=""/u);
+    assert.match(html, hint);
+    assert.match(html, />Bỏ qua hướng dẫn<\/button>/u);
+  }
+});
+
+test("optional questions stay folded and state what leaves the device", () => {
+  const html = markup(at(2));
+  const details = html.slice(html.indexOf("<details"), html.indexOf("</details>"));
+  assert.match(details, /^<details class="study-onboarding__more"><summary>/u);
+  assert.match(details, /không bắt buộc/u);
+  assert.match(details, /for="onboarding-level"/u);
+  assert.match(details, /for="onboarding-confidence"/u);
+  assert.match(details, /Lớp chỉ được gửi đi khi bạn nhờ AI lập kế hoạch/u);
+});
+
+test("the material step offers three explicit answers and never starts AI or a file picker", async () => {
+  const html = markup(at(3, { sourceChoice: "files" }));
+  assert.equal(html.match(/aria-pressed="false"/gu).length, 2);
+  assert.match(html, /aria-pressed="true"><strong>Chọn tệp từ máy/u);
+  assert.match(html, /Hướng dẫn này không gửi gì cho AI/u);
+  assert.doesNotMatch(html, /type="file"/u);
   const component = await readFile(resolve(projectRoot, "src/adventure/StudyOnboarding.tsx"), "utf8");
-
-  assert.match(markup(tutorialAt(0)), /study-onboarding__control-spotlight/u);
-  assert.match(css, /\.study-onboarding__guide-arrow\s*\{[^}]*pointer-events:\s*none/su);
-  assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*?\.study-onboarding__guide-arrow\s*\{\s*animation:\s*none/su);
-  assert.doesNotMatch(component, /document\.querySelector/u);
-  assert.doesNotMatch(component, /data-guide-target/u);
+  assert.doesNotMatch(component, /postGuestAi|generateStudyPlan|await request\(|document\.querySelector/u);
 });
 
-test("a rejected progress save keeps the active step and does not prepare the chosen source", () => {
-  const progress = tutorialAt(1);
-  let sourceChoiceCalls = 0;
-  const result = commitStudyOnboardingAction(
-    progress,
-    { type: "tutorial/used", control: "source", choice: "notes" },
-    () => false,
-    { afterSave: () => { sourceChoiceCalls += 1; } },
-  );
-
-  assert.equal(result.status, "failed");
-  assert.equal(result.progress, progress);
-  assert.equal(sourceChoiceCalls, 0);
+test("the ticket repeats the answers and leaves starting the clock to the learner", () => {
+  const html = markup(at(4, { sourceChoice: "none" }));
+  assert.match(html, /Ôn phản ứng hóa học/u);
+  assert.match(html, /Hóa học/u);
+  assert.match(html, /45 phút/u);
+  assert.match(html, /Đồng hồ chỉ chạy khi bạn bấm/u);
+  assert.match(html, /làm 3 câu hỏi ôn lại/u);
+  assert.match(html, /Tới chỗ bắt đầu học/u);
+  assert.doesNotMatch(markup(at(4, { sourceChoice: "none" }), { reviewCount: 0 }), /câu hỏi ôn lại/u);
 });
 
-test("a rejected control guard keeps the active step and does not write progress", () => {
-  const progress = tutorialAt(0);
-  let progressWrites = 0;
-  const result = commitStudyOnboardingAction(
-    progress,
-    { type: "tutorial/used", control: "goal" },
-    () => { progressWrites += 1; return true; },
-    { beforeSave: () => false },
-  );
-
-  assert.equal(result.status, "rejected");
-  assert.equal(result.progress, progress);
-  assert.equal(progressWrites, 0);
+test("locked drafts stay read-only while the learner can still leave the guide", () => {
+  for (const [step, fields] of [[1, 2], [2, 7], [3, 3]]) {
+    const html = markup(at(step, { sourceChoice: "none" }), { locked: true });
+    assert.equal(html.match(/disabled=""/gu).length, fields, `step ${step}`);
+  }
 });
 
-test("source choice persistence completes before App receives the local source-mode callback", () => {
-  const progress = tutorialAt(1);
-  const events = [];
-  const result = commitStudyOnboardingAction(
-    progress,
-    { type: "tutorial/used", control: "source", choice: "files" },
-    () => { events.push("persist"); return true; },
-    { afterSave: () => events.push("source-mode") },
-  );
-
-  assert.equal(result.status, "saved");
-  assert.equal(result.progress.tutorial.sourceChoice, "files");
-  assert.deepEqual(events, ["persist", "source-mode"]);
-});
-
-test("missing App control slots fail closed instead of advancing the tutorial", () => {
-  const html = markup(tutorialAt(0), { goalControl: null });
-
-  assert.match(html, /Phần này chưa sẵn sàng/u);
-  assert.match(html, /class="primary" type="button" aria-label="Tiếp tục: Đã xem mục tiêu" disabled=""/u);
+test("a finished or skipped guide renders nothing", () => {
+  assert.equal(markup(at(0, { phase: "complete" })), "");
+  assert.equal(markup(at(2, { phase: "skipped" })), "");
 });

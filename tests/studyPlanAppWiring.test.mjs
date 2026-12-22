@@ -5,7 +5,7 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createStudyPlanStorage, updateStudyPlanDraftFromQuickTrip } from "../src/adventure/studyPlanStorage.ts";
 import { createQuickTripDraft, isValidPersonalStudyStartDuration, updateQuickTripDraft } from "../src/adventure/quickTripDraft.ts";
-import { createStudyOnboardingProgress, reduceStudyOnboardingProgress } from "../src/adventure/studyOnboardingModel.ts";
+import { createStudyOnboardingProgress } from "../src/adventure/studyOnboardingModel.ts";
 
 const projectRoot = resolve(fileURLToPath(new URL("..", import.meta.url)));
 
@@ -352,10 +352,7 @@ test("starting a history review clears source consent with its new candidate", a
 });
 
 test("manual start eligibility uses session and input guards, not tutorial completion", async () => {
-  let onboarding = createStudyOnboardingProgress({ goal: "Ôn phản ứng hóa học", preferredMinutes: 25 });
-  onboarding = reduceStudyOnboardingProgress(onboarding, { type: "survey/next" });
-  onboarding = reduceStudyOnboardingProgress(onboarding, { type: "survey/next" });
-  assert.equal(onboarding.phase, "tutorial");
+  const onboarding = createStudyOnboardingProgress({ goal: "Ôn phản ứng hóa học", preferredMinutes: 25 });
   assert.equal(isValidPersonalStudyStartDuration(onboarding.survey.preferredMinutes, 25 * 60), true);
 
   const app = normalizedApp(await readFile(resolve(projectRoot, "src/adventure/AdventureApp.tsx"), "utf8"));
@@ -378,11 +375,6 @@ test("manual start eligibility uses session and input guards, not tutorial compl
 });
 
 test("tutorial state controls guide presentation, while explicit guest actions and manual start stay eligible", async () => {
-  let progress = createStudyOnboardingProgress({ goal: "Ôn phản ứng hóa học" });
-  progress = reduceStudyOnboardingProgress(progress, { type: "survey/next" });
-  progress = reduceStudyOnboardingProgress(progress, { type: "survey/next" });
-  assert.equal(progress.phase, "tutorial");
-
   const app = normalizedApp(await readFile(resolve(projectRoot, "src/adventure/AdventureApp.tsx"), "utf8"));
   const start = app.slice(app.indexOf("function start(skipPendingExercises"), app.indexOf("const hasReadyPreparation", app.indexOf("function start(skipPendingExercises")));
   const planner = app.slice(app.indexOf("async function requestStudyPlanFromWorkspace()"), app.indexOf("function startReviewTrip(", app.indexOf("async function requestStudyPlanFromWorkspace()")));
@@ -420,10 +412,9 @@ test("tutorial state controls guide presentation, while explicit guest actions a
   const startButtonEnd = app.indexOf("onClick={() => setBoardingTicketOpen(true)}", startButtonStart);
   assert.doesNotMatch(app.slice(startButtonStart, startButtonEnd), /tutorialActive|canOpenStudyWorkspace/u);
   assert.match(app.slice(startButtonStart, startButtonEnd), /!isValidStudyMinutes\(minutes\)/u);
-  assert.match(saveOnboarding, /if \(onboardingProgress\.phase === "skipped"\) go\("station"\)/u);
-  assert.match(saveOnboarding, /\.\.\.survey,[\s\S]*?preferredMinutes,[\s\S]*?studyPlanStorage: \{ \.\.\.storage, onboarding: onboardingProgress, draft \}/u);
-  assert.match(resumeOnboarding, /storage\.onboarding\.phase === "skipped"[\s\S]*?type: "onboarding\/resume"/u);
-  assert.match(resumeOnboarding, /reopenStudyOnboardingFromDraft/u);
+  assert.match(saveOnboarding, /if \(progress\.phase !== "guide"\) go\("station"\)/u);
+  assert.match(saveOnboarding, /\.\.\.survey,[\s\S]*?preferredMinutes,[\s\S]*?studyPlanStorage: \{ \.\.\.storage, onboarding: progress, draft \}/u);
+  assert.match(resumeOnboarding, /type: "guide\/reopen",\s*draft: \{\s*goal,\s*topicId: topic,/u);
   assert.match(app, /!online \|\| authOffline/u);
   assert.match(app, /owner !== "guest" && \(!user \|\| needsLogin\)/u);
   assert.match(app, /current\.current\.active/u);
@@ -443,7 +434,7 @@ test("onboarding progress and station navigation wait for the local save", async
   assert.ok(commit < failedSave);
   assert.ok(failedSave < updateDraft);
   assert.ok(failedSave < stationNavigation);
-  assert.match(save, /if \(onboardingProgress\.phase === "skipped"\) go\("station"\);\s*return true;/u);
+  assert.ok(failedSave < save.indexOf("landOnStart.current = true"));
 });
 
 test("starting focus durably advances the selected candidate while the active session keeps its original ID", async () => {
@@ -631,36 +622,26 @@ test("exercise focus-start notification happens once and only after the active s
   assert.equal((app.match(/onStudyExerciseFocusStarted\(/gu) ?? []).length, 1);
 });
 
-test("onboarding tutorial renders only the live owner-local control and ordinary edits do not advance it", async () => {
+test("the guide mirrors workspace locks, and finishing it lands on the start button without starting", async () => {
   const app = normalizedApp(await readFile(resolve(projectRoot, "src/adventure/AdventureApp.tsx"), "utf8"));
-  const onboardingStart = app.indexOf("canShowStudyOnboarding(loaded, saved.active, saved.studyPlanStorage?.onboarding) ? (");
-  const workspaceStart = app.indexOf("<StudyPlanWorkspace", onboardingStart);
-  const tutorial = app.slice(onboardingStart, workspaceStart);
-  const retrievalStart = app.indexOf("<QuizReviewPreference", workspaceStart);
-  const retrievalEnd = app.indexOf("/>", retrievalStart);
-  const workspaceRetrieval = app.slice(retrievalStart, retrievalEnd);
-  const sourceStart = app.indexOf("function validateStudyTutorialControl(");
-  const sourceEnd = app.indexOf("return (\n    <div", sourceStart);
-  const guideHandlers = app.slice(sourceStart, sourceEnd);
-  const sourceModeEffectStart = app.indexOf("useEffect(() => {\n    if (onboardingPhase !== \"complete\" && onboardingPhase !== \"skipped\") return;");
-  const sourceModeEffectEnd = app.indexOf("const tutorialControlDisabled", sourceModeEffectStart);
-  const sourceModeEffect = app.slice(sourceModeEffectStart, sourceModeEffectEnd);
+  const guideStart = app.indexOf("canShowStudyOnboarding(loaded, saved.active, saved.studyPlanStorage?.onboarding) ? (");
+  const guide = app.slice(guideStart, app.indexOf("<StudyPlanWorkspace", guideStart));
+  const sourceModeStart = app.indexOf("useEffect(() => {\n    if (onboardingPhase !== \"complete\" && onboardingPhase !== \"skipped\") return;");
+  const landingStart = app.indexOf("const startButton = boardingStartRef.current;", sourceModeStart);
+  const sourceMode = app.slice(sourceModeStart, landingStart);
+  const landing = app.slice(landingStart, app.indexOf("[onboardingPhase, onboardingSourceChoice, view]", landingStart));
 
-  assert.notEqual(onboardingStart, -1);
-  assert.match(tutorial, /goalControl=/u);
-  assert.match(tutorial, /durationControl=/u);
-  assert.match(tutorial, /retrievalControl=/u);
-  assert.match(tutorial, /onGuideControl=\{validateStudyTutorialControl\}/u);
-  assert.match(tutorial, /onProgressChange=\{saveStudyOnboardingProgress\}/u);
-  assert.doesNotMatch(tutorial, /<StudyPlanWorkspace/u);
-  assert.doesNotMatch(guideHandlers, /querySelector|scrollIntoView|requestAnimationFrame/u);
-  assert.match(guideHandlers, /if \(control === "retrieval"\) return canStartSessionWithQuizReview\(quizCount, skipQuizReview\)/u);
-  assert.match(sourceModeEffect, /onboardingPhase !== "complete" && onboardingPhase !== "skipped"/u);
-  assert.match(sourceModeEffect, /onboardingSourceChoice === "notes"\) setStudyInput\("notes"\)/u);
-  assert.match(sourceModeEffect, /onboardingSourceChoice === "files"\) setStudyInput\("files"\)/u);
-  assert.doesNotMatch(sourceModeEffect, /studyInput|quizPrefetch|sourceConsent/u);
-  assert.doesNotMatch(workspaceRetrieval, /recordStudyTutorialRetrievalChoice/u);
-  assert.doesNotMatch(app, /recordStudyTutorialRetrievalChoice/u);
+  assert.notEqual(guideStart, -1);
+  assert.notEqual(sourceModeStart, -1);
+  assert.notEqual(landingStart, -1);
+  assert.match(guide, /locked=\{busy \|\| studyGuideNeedsConfirmation \|\| tripPlanFieldsLocked \|\| privateTripDraftLocked \|\| !exclusive\}/u);
+  assert.match(guide, /onProgressChange=\{saveStudyOnboardingProgress\}/u);
+  assert.match(sourceMode, /onboardingSourceChoice === "notes"\) setStudyInput\("notes"\)/u);
+  assert.match(sourceMode, /onboardingSourceChoice === "files"\) setStudyInput\("files"\)/u);
+  assert.doesNotMatch(sourceMode, /quizPrefetch|sourceConsent|postGuestAi/u);
+  assert.match(landing, /landOnStart\.current = false;/u);
+  assert.match(landing, /startButton\.focus\(\{ preventScroll: true \}\)/u);
+  assert.doesNotMatch(landing, /\.click\(|setBoardingTicketOpen|start\(/u);
 });
 
 test("legacy group replay suppresses personal automatic quiz prefetch while summary keeps manual retrieval", async () => {
@@ -848,40 +829,9 @@ test("mandatory onboarding disables unavailable navigation while the guide remai
   assert.match(nav, /disabled=\{firstUseNeedsWorkspace\}/u);
   assert.match(app, /<AdventureTopbar[^>]*firstUseNeedsWorkspace=\{firstUseNeedsWorkspace\}/u);
   assert.match(frame, /disabled=\{firstUseNeedsWorkspace\}[\s\S]*?go\("account"\)/u);
-  assert.match(frame, /firstUseNeedsWorkspace\s*\?\s*"Hướng dẫn có thể bỏ qua"\s*:\s*online/u);
   assert.doesNotMatch(app, /Hoàn tất hướng dẫn để bắt đầu/u);
   assert.doesNotMatch(frame, /Hoàn tất hướng dẫn để bắt đầu/u);
   assert.match(frame, /online && !authOffline && !needsLogin\s*\?\s*"Trực tuyến"/u);
-});
-
-test("source tutorial changes only the local input mode and does not query a hidden workspace control", async () => {
-  const app = normalizedApp(await readFile(resolve(projectRoot, "src/adventure/AdventureApp.tsx"), "utf8"));
-  const start = app.indexOf("function chooseStudyTutorialSource(");
-  const end = app.indexOf("const tutorialControlDisabled", start);
-  const chooseSource = app.slice(start, end);
-
-  assert.match(chooseSource, /const mode = choice === "files" \? "files" : "notes"/u);
-  assert.match(chooseSource, /setStudyInput\(mode\)/u);
-  assert.doesNotMatch(chooseSource, /querySelector|scrollIntoView|requestAnimationFrame|postGuestAi|request\(/u);
-  assert.doesNotMatch(app, /study-tutorial-return-cue/u);
-});
-
-test("retrieval tutorial slot keeps local preferences separate from explicit Continue validation", async () => {
-  const app = normalizedApp(await readFile(resolve(projectRoot, "src/adventure/AdventureApp.tsx"), "utf8"));
-  const slotStart = app.indexOf("const studyTutorialRetrievalControl =");
-  const slotEnd = app.indexOf(";\n  return (", slotStart);
-  const slot = app.slice(slotStart, slotEnd);
-  const validationStart = app.indexOf("function validateStudyTutorialControl(");
-  const validationEnd = app.indexOf("function chooseStudyTutorialSource(", validationStart);
-  const validation = app.slice(validationStart, validationEnd);
-
-  assert.match(slot, /value=\{quizCount\}/u);
-  assert.match(slot, /onChange=\{\(event\) => setQuizCount/u);
-  assert.match(slot, /aria-pressed=\{skipQuizReview\}/u);
-  assert.match(slot, /onClick=\{\(\) => setSkipQuizReview/u);
-  assert.doesNotMatch(slot, /prefetchEnabled|sourceConsent|recordStudyTutorialRetrievalChoice|generateQuiz|postGuestAi|startGuestAiSession/u);
-  assert.match(validation, /return canStartSessionWithQuizReview\(quizCount, skipQuizReview\)/u);
-  assert.doesNotMatch(validation, /recordStudyTutorialRetrievalChoice|saveStudyOnboardingProgress/u);
 });
 
 test("mobile workspace header keeps the full connection label and separates the breadcrumb from controls", async () => {
