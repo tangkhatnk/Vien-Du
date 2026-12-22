@@ -15,7 +15,6 @@ Ngày: 2026-12-16. Liên quan: #123.
 
 - Be Vietnam Pro cho mọi chữ nội dung và điều khiển.
 - Big Shoulders Display (800, có bộ tiếng Việt) là chữ biển ga, qua `--font-sign`. Chỉ tên ga dùng nó: tên ga trên trang chính và nút ga trên thanh trên. Thấy kiểu chữ này là biết đang nói về vị trí con tàu.
-- Ngoại lệ duy nhất: trang giới thiệu (`src/landing/`) dùng Big Shoulders Display 600 cho tiêu đề lớn và câu chốt cuối trang. Trang này nằm ngoài app, nên không lẫn với tên ga.
 - Font đóng gói qua `@fontsource`, chạy offline trong Electron.
 
 ## Icon
@@ -185,3 +184,12 @@ Liên quan: #154. Trước đợt này, nút "Bắt đầu buổi học" nằm �
 - Mục này đóng khi mở trang. Nó tự mở khi có điều đang chặn nút bắt đầu (bản ôn tập AI chờ xác nhận, đang đọc tệp, số câu hỏi sai) và khi một trang khác chuyển focus vào bên trong (nút "Thêm ghi chú", "Tải tài liệu", "Nhờ AI soạn" ở thư viện, hay mở lại nguồn đã ôn).
 - Các điều khiển bị ẩn vẫn được giữ trong trang, nên giá trị mặc định và phần chuẩn bị đang chạy không mất. Không đổi cách bắt đầu phiên, giải lao, tính xao nhãng hay hộp thoại vé.
 
+# Trang giới thiệu dùng chung khung với app
+
+Trang giới thiệu (`src/landing/`) trước đây có thanh trên trong suốt, ảnh tàu ban ngày, tiêu đề in hoa bằng chữ biển ga và nút viên thuốc, nên bấm "Lên tàu ngay" giống như chuyển sang một sản phẩm khác.
+
+- Trang mang lớp `adventure`, nên chữ, nút, viền focus và nút sáng/tối là của app. Thanh trên là `topbar`, đầu trang là `journey-hero` với đúng cảnh tàu đang đỗ của trang ga. `landing.css` chỉ còn bố cục riêng của trang.
+- Cảnh tàu ở đây chỉ để nhìn (`inert`), vì nút chọn toa và phóng to thuộc về app.
+- Tiêu đề dùng Be Vietnam Pro. Chữ biển ga chỉ còn ở tên ga, như trong app.
+- Trên điện thoại, thanh trên giữ logo, nút sáng/tối và "Vào hành trình"; các liên kết mục được ẩn vì trang không có thanh tab ở đáy.
+- Các hướng đã cân nhắc: chỉ đổi khung và giữ ảnh sa mạc (đầu trang vẫn lệch với cảnh đêm), hoặc sửa app theo trang giới thiệu (phải làm lại gần hết các màn). Đã chọn đổi cả khung lẫn hình đầu trang; ba ảnh ở các phần dưới giữ nguyên.
