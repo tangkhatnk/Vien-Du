@@ -193,3 +193,14 @@ Trang giới thiệu (`src/landing/`) trước đây có thanh trên trong suố
 - Tiêu đề dùng Be Vietnam Pro. Chữ biển ga chỉ còn ở tên ga, như trong app.
 - Trên điện thoại, thanh trên giữ logo, nút sáng/tối và "Vào hành trình"; các liên kết mục được ẩn vì trang không có thanh tab ở đáy.
 - Các hướng đã cân nhắc: chỉ đổi khung và giữ ảnh sa mạc (đầu trang vẫn lệch với cảnh đêm), hoặc sửa app theo trang giới thiệu (phải làm lại gần hết các màn). Đã chọn đổi cả khung lẫn hình đầu trang; ba ảnh ở các phần dưới giữ nguyên.
+
+# Khảo sát lần đầu dùng chung khung với app
+
+Liên quan: #165. Khảo sát lần đầu nằm giữa trang giới thiệu và trang ga nhưng trước đây là một thẻ trắng trên nền nhạt, nên người mới thấy giao diện đổi kiểu hai lần.
+
+- Đầu trang là `journey-hero` với đúng cảnh tàu đang đỗ của trang ga, chỉ để nhìn (`inert`). Cảnh thấp hơn trang ga (112–240px) để câu hỏi đầu tiên vẫn nằm trong màn hình ở 390×844.
+- Số bước, tiêu đề, câu giới thiệu và đường ray sáu bước nằm trên nền đêm. Đường ray theo cách tô của trang ga: bước đã qua màu kem, bước hiện tại hổ phách. Mốc "Lộ trình của bạn" thẳng hàng với sáu bước.
+- Form nằm thẳng trên nền trang, cùng lề trái với trang giới thiệu và trang ga. Từ 900px, câu trả lời chính ở cột trái, các trường còn lại ở cột phải; dưới mức đó là một cột.
+- Bốn bước hướng dẫn và màn tạm dừng dùng chung đầu trang này. Tiêu đề dùng Be Vietnam Pro vì đây không phải tên ga.
+- Các bước, trường nhập, câu chữ, cách lưu, nút bỏ qua và cách chuyển focus không đổi.
+- Hướng đã cân nhắc: giữ form một cột hẹp ở giữa và chỉ thêm cảnh tàu (sửa ít hơn, nhưng form lệch lề với tiêu đề và trang dài hơn).
