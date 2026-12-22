@@ -38,7 +38,6 @@ import { ExperimentResults } from "./ExperimentResults";
 import { PublicReport } from "./PublicReport";
 import { QuizPanel } from "./QuizPanel";
 import { QuizReviewPreference } from "./QuizReviewPreference";
-import { DurationPicker } from "./DurationPicker";
 import {
   StudyExercisePreparation as StudyExercisePreparationEditor,
   StudyExerciseQuestionViewer,
@@ -50,7 +49,7 @@ import { PageNotice } from "./PageNotice";
 import { useScrollReveal } from "./scrollReveal";
 import { StudyJournal } from "./StudyJournal.tsx";
 import { buildStudyJournalEntries, buildStudyJournalSources } from "./studyJournal.ts";
-import { canOpenStudyWorkspace, canShowStudyOnboarding, reopenStudyOnboardingFromDraft, reduceStudyOnboardingProgress, syncStudySurveyWithCurrentDraft, type StudyOnboardingProgress } from "./studyOnboardingModel.ts";
+import { canOpenStudyWorkspace, canShowStudyOnboarding, reduceStudyOnboardingProgress, type StudyOnboardingProgress } from "./studyOnboardingModel.ts";
 import {
   advanceStudyPlanCandidateAfterStart,
   applyStudyPlanStepPatch,
@@ -326,6 +325,7 @@ function AdventureWorkspace() {
   const adminNoticeHeading = useRef<HTMLHeadingElement>(null);
   const fullscreenContinueRef = useRef<HTMLButtonElement>(null);
   const boardingStartRef = useRef<HTMLButtonElement>(null);
+  const landOnStart = useRef(false);
   const [boardingTicketOpen, setBoardingTicketOpen] = useState(false);
   useEffect(() => {
     if (view === "admin" && !adminAccess.allowed && !adminAccess.checking)
@@ -3104,23 +3104,7 @@ function AdventureWorkspace() {
   }
   function saveStudyOnboardingProgress(progress: StudyOnboardingProgress) {
     const storage = current.current.studyPlanStorage ?? createStudyPlanStorage();
-    const shouldSyncLiveDraft = storage.onboarding.phase === "tutorial" ||
-      progress.phase === "tutorial" ||
-      (storage.onboarding.phase === "skipped" && progress.phase === "survey");
-    const onboardingProgress = shouldSyncLiveDraft
-      ? {
-          ...progress,
-          survey: syncStudySurveyWithCurrentDraft(progress.survey, {
-            goal,
-            topicId: topic,
-            topicLabel: availableTopics.find((item) => item.id === topic)?.name ?? topic,
-            preferredMinutes: storage.draft.preferredMinutes,
-            level: storage.draft.level,
-            confidence: storage.draft.confidence,
-          }, minutes),
-        }
-      : progress;
-    const survey = onboardingProgress.survey;
+    const survey = progress.survey;
     const preferredMinutes = survey.preferredMinutes !== null && Number.isSafeInteger(survey.preferredMinutes) &&
       survey.preferredMinutes >= 1 && survey.preferredMinutes <= 240
       ? survey.preferredMinutes : storage.draft.preferredMinutes;
@@ -3142,30 +3126,33 @@ function AdventureWorkspace() {
     };
     const saved = commit({
       ...current.current,
-      studyPlanStorage: { ...storage, onboarding: onboardingProgress, draft },
+      studyPlanStorage: { ...storage, onboarding: progress, draft },
     });
     if (!saved) return false;
     updateQuickTripDraft(quickTripDraft, quickDraft);
     setGoal(survey.goal);
     setTopic(survey.topicId);
-    if (validMinutes) setMinutes(preferredMinutes);
-    if (onboardingProgress.phase === "skipped") go("station");
+    if (validMinutes) {
+      setMinutes(preferredMinutes);
+      updateLearningPathPlan(preferredMinutes * 60);
+    }
+    if (progress.phase !== "guide") go("station");
+    if (progress.phase === "complete") landOnStart.current = true;
     return true;
   }
   function reopenStudyOnboarding() {
     const storage = current.current.studyPlanStorage;
     if (!storage) return;
-    if (storage.onboarding.phase === "skipped") {
-      saveStudyOnboardingProgress(reduceStudyOnboardingProgress(storage.onboarding, { type: "onboarding/resume" }));
-      return;
-    }
-    saveStudyOnboardingProgress(reopenStudyOnboardingFromDraft(storage.onboarding, {
-      goal: storage.draft.goal,
-      topicId: storage.draft.topicId,
-      topicLabel: storage.draft.topicLabel,
-      preferredMinutes: storage.draft.preferredMinutes,
-      level: storage.draft.level,
-      confidence: storage.draft.confidence,
+    saveStudyOnboardingProgress(reduceStudyOnboardingProgress(storage.onboarding, {
+      type: "guide/reopen",
+      draft: {
+        goal,
+        topicId: topic,
+        topicLabel: ticketTopicName,
+        preferredMinutes: isValidStudyMinutes(minutes) ? minutes : null,
+        level: storage.draft.level,
+        confidence: storage.draft.confidence,
+      },
     }));
   }
   function cancelStudyPlanRequest() {
@@ -3758,59 +3745,22 @@ function AdventureWorkspace() {
       studyPlanStorage: { ...storage, draft: { ...storage.draft, quizPrefetch } },
     });
   }
-  function validateStudyTutorialControl(control: "goal" | "source" | "duration" | "retrieval"): boolean {
-    const progress = current.current.studyPlanStorage?.onboarding;
-    if (!progress || progress.phase !== "tutorial" || current.current.active) return false;
-    if (control === "goal") return goal.trim().length >= 3 && topic.trim().length > 0;
-    if (control === "source") return progress.tutorial.sourceChoice !== null;
-    if (control === "duration") return isValidStudyMinutes(minutes);
-    if (control === "retrieval") return canStartSessionWithQuizReview(quizCount, skipQuizReview);
-    return false;
-  }
-  function chooseStudyTutorialSource(choice: "notes" | "files" | "none") {
-    const mode = choice === "files" ? "files" : "notes";
-    setStudyInput(mode);
-  }
   const onboardingPhase = studyPlanStorage.onboarding.phase;
-  const onboardingSourceChoice = studyPlanStorage.onboarding.tutorial.sourceChoice;
+  const onboardingSourceChoice = studyPlanStorage.onboarding.sourceChoice;
   useEffect(() => {
     if (onboardingPhase !== "complete" && onboardingPhase !== "skipped") return;
     if (onboardingSourceChoice === "notes") setStudyInput("notes");
     if (onboardingSourceChoice === "files") setStudyInput("files");
   }, [onboardingPhase, onboardingSourceChoice]);
-  const tutorialControlDisabled = busy || studyGuideNeedsConfirmation || tripPlanFieldsLocked ||
-    privateTripDraftLocked || !exclusive;
-  const studyTutorialGoalControl = <div className="study-workspace-settings">
-    <label htmlFor="study-workspace-goal">Mục tiêu buổi học
-      <textarea id="study-workspace-goal" value={goal} maxLength={500} disabled={tutorialControlDisabled}
-        onChange={(event) => persistQuickTripStudyDraft({ goal: event.currentTarget.value })}
-        placeholder="Mình muốn hiểu điều gì sau buổi học này?" />
-    </label>
-    <label htmlFor="study-workspace-topic">Chủ đề
-      <select id="study-workspace-topic" value={topic} disabled={tutorialControlDisabled}
-        onChange={(event) => persistQuickTripStudyDraft({ topic: event.currentTarget.value })}>
-        {availableTopics.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
-      </select>
-    </label>
-  </div>;
-  const studyTutorialDurationControl = <DurationPicker
-    value={minutes}
-    onChange={(value) => persistQuickTripStudyDraft({ minutes: value })}
-    durationLocked={tutorialControlDisabled || Boolean(selectedGroupTrip)}
-  />;
-  const studyTutorialRetrievalControl = <div className="quiz-review-preference study-onboarding__retrieval-control">
-    {!skipQuizReview && <label className="quiz-count-label" htmlFor="study-onboarding-quiz-count">
-      Số câu hỏi ôn tập
-      <input id="study-onboarding-quiz-count" type="number" min={1} max={30} step={1} value={quizCount}
-        disabled={tutorialControlDisabled} aria-invalid={!isQuizCount(Number(quizCount))}
-        onChange={(event) => setQuizCount(event.currentTarget.value)} />
-    </label>}
-    <button type="button" className="departure-quiz-skip" aria-pressed={skipQuizReview}
-      disabled={tutorialControlDisabled} onClick={() => setSkipQuizReview((value) => !value)}>
-      {skipQuizReview ? "Bật ôn tập" : "Bỏ qua ôn tập"}
-    </button>
-    <small>Quiz AI là tùy chọn. Bạn có thể chọn số câu sau buổi học.</small>
-  </div>;
+  // Finishing the guide lands on the start button instead of the top of a long page.
+  useEffect(() => {
+    const startButton = boardingStartRef.current;
+    if (!landOnStart.current || onboardingPhase !== "complete" || !startButton) return;
+    landOnStart.current = false;
+    if (onboardingSourceChoice !== "none" && tripCustomizeRef.current) tripCustomizeRef.current.open = true;
+    startButton.scrollIntoView({ behavior: "auto", block: "center" });
+    startButton.focus({ preventScroll: true });
+  }, [onboardingPhase, onboardingSourceChoice, view]);
   const parkedScene = <TopDownScene
     carriages={trainCars}
     ownId={owner}
@@ -3888,23 +3838,11 @@ function AdventureWorkspace() {
           ) : canShowStudyOnboarding(loaded, saved.active, saved.studyPlanStorage?.onboarding) ? (
             <StudyOnboarding
               progress={saved.studyPlanStorage?.onboarding ?? createStudyPlanStorage().onboarding}
-              currentDraft={{
-                goal,
-                topicId: topic,
-                topicLabel: ticketTopicName,
-                preferredMinutes: studyPlanStorage.draft.preferredMinutes,
-                level: studyPlanStorage.draft.level,
-                confidence: studyPlanStorage.draft.confidence,
-              }}
-              currentDuration={minutes}
               topics={availableTopics}
               scene={parkedScene}
+              locked={busy || studyGuideNeedsConfirmation || tripPlanFieldsLocked || privateTripDraftLocked || !exclusive}
+              reviewCount={skipQuizReview || !isQuizCount(Number(quizCount)) ? 0 : Number(quizCount)}
               onProgressChange={saveStudyOnboardingProgress}
-              onGuideControl={validateStudyTutorialControl}
-              onSourceChoice={chooseStudyTutorialSource}
-              goalControl={studyTutorialGoalControl}
-              durationControl={studyTutorialDurationControl}
-              retrievalControl={studyTutorialRetrievalControl}
             />
           ) : (
             <>
