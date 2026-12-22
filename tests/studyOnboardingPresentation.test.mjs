@@ -105,6 +105,22 @@ test("survey screens keep a direct workspace exit and expose a screen-specific q
   assert.match(markup(secondScreen), />Bỏ qua khảo sát, học ngay<\/button>/u);
 });
 
+test("every guide screen opens with the parked train on the night surface", () => {
+  const scene = React.createElement("button", { type: "button" }, "Parked train");
+  const survey = createStudyOnboardingProgress();
+  const paused = reduceStudyOnboardingProgress(survey, { type: "onboarding/pause" });
+
+  for (const progress of [survey, tutorialAt(0), paused]) {
+    const header = markup(progress, { scene }).match(/<header class="journey-hero night-surface">.*?<\/header>/su)?.[0];
+    assert.ok(header, `${progress.phase} has the night header`);
+    // The scene is a picture: its buttons must stay out of the tab order.
+    assert.match(header, /<div class="journey-hero__scene" inert=""><button type="button">Parked train<\/button><\/div>/u);
+    assert.match(header, /<h1/u);
+    assert.doesNotMatch(header, /<textarea|class="primary"/u);
+    assert.equal(header.includes("study-onboarding__line"), progress.phase !== "paused");
+  }
+});
+
 test("material choice remains explicit and does not add an automatic AI action", () => {
   const html = markup(tutorialAt(1));
 

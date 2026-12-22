@@ -8,6 +8,7 @@ import {
   type StudyTutorialControl,
   syncStudySurveyWithCurrentDraft,
 } from "./studyOnboardingModel.ts";
+import "./journeyHero.css";
 import "./studyOnboarding.css";
 
 type Topic = { id: string; name: string };
@@ -73,17 +74,27 @@ function GuideLine({ phase, step }: { phase: "survey" | "tutorial"; step: number
   </div>;
 }
 
+/** The station page's night header: the parked train, then the current step where the station sign hangs. */
+function GuideHeader({ scene, children }: { scene?: ReactNode; children: ReactNode }) {
+  return <header className="journey-hero night-surface">
+    {/* A picture here: the carriage and zoom buttons wait until the guide is done. */}
+    {scene && <div className="journey-hero__scene" inert>{scene}</div>}
+    <div className="study-onboarding__sign">{children}</div>
+  </header>;
+}
+
 function surveyValid(survey: StudySurvey, step: 0 | 1): boolean {
   if (step === 0) return survey.goal.trim().length >= 3 && !!survey.topicId && !!survey.topicLabel;
   return survey.preferredMinutes !== null && Number.isSafeInteger(survey.preferredMinutes) &&
     survey.preferredMinutes >= 1 && survey.preferredMinutes <= 240;
 }
 
-export function StudyOnboarding({ progress, currentDraft, currentDuration, topics = [], goalControl, durationControl, retrievalControl, onProgressChange, onGuideControl, onSourceChoice }: {
+export function StudyOnboarding({ progress, currentDraft, currentDuration, topics = [], scene, goalControl, durationControl, retrievalControl, onProgressChange, onGuideControl, onSourceChoice }: {
   progress: StudyOnboardingProgress;
   currentDraft?: StudySurvey;
   currentDuration?: number;
   topics?: readonly Topic[];
+  scene?: ReactNode;
   goalControl?: ReactNode;
   durationControl?: ReactNode;
   retrievalControl?: ReactNode;
@@ -162,9 +173,11 @@ export function StudyOnboarding({ progress, currentDraft, currentDuration, topic
   />;
 
   if (progress.phase === "paused") return <section className="study-onboarding" aria-labelledby="study-onboarding-title">
-    <p className="study-onboarding__eyebrow">Khởi động không gian học</p>
-    <h1 id="study-onboarding-title">Hướng dẫn đang tạm dừng</h1>
-    <p>Câu trả lời và bước hiện tại đã được lưu trên thiết bị này.</p>
+    <GuideHeader scene={scene}>
+      <p className="study-onboarding__eyebrow">Khởi động không gian học</p>
+      <h1 id="study-onboarding-title">Hướng dẫn đang tạm dừng</h1>
+      <p className="study-onboarding__intro">Câu trả lời và bước hiện tại đã được lưu trên thiết bị này.</p>
+    </GuideHeader>
     {feedback && <p className="study-onboarding__feedback" role="status" aria-live="polite">{feedback}</p>}
     <div className="study-onboarding__actions">
       <button className="primary" type="button" onClick={() => dispatch({ type: "onboarding/resume" })}>Tiếp tục hướng dẫn</button>
@@ -177,12 +190,14 @@ export function StudyOnboarding({ progress, currentDraft, currentDuration, topic
   if (progress.phase === "skipped" || progress.phase === "complete") return null;
 
   if (progress.phase === "survey") return <section className="study-onboarding" aria-labelledby="study-onboarding-title">
-    <p className="study-onboarding__eyebrow">Khởi động không gian học · bước {progress.surveyStep + 1}/{GUIDE_STATIONS.length}</p>
-    <h1 id="study-onboarding-title">
-      {progress.surveyStep === 0 ? "Bắt đầu từ điều bạn muốn đạt được" : "Chọn thời lượng cho buổi học"}
-    </h1>
-    <p className="study-onboarding__intro">Thông tin này dùng cho buổi học và có thể sửa bất cứ lúc nào.</p>
-    <GuideLine phase="survey" step={progress.surveyStep} />
+    <GuideHeader scene={scene}>
+      <p className="study-onboarding__eyebrow">Khởi động không gian học · bước {progress.surveyStep + 1}/{GUIDE_STATIONS.length}</p>
+      <h1 id="study-onboarding-title">
+        {progress.surveyStep === 0 ? "Bắt đầu từ điều bạn muốn đạt được" : "Chọn thời lượng cho buổi học"}
+      </h1>
+      <p className="study-onboarding__intro">Thông tin này dùng cho buổi học và có thể sửa bất cứ lúc nào.</p>
+      <GuideLine phase="survey" step={progress.surveyStep} />
+    </GuideHeader>
     {progress.surveyStep === 0 ? renderGoalAndTopic(false) : <div className="study-onboarding__fields">
       <div>
         <h2>Thời lượng mỗi buổi</h2>
@@ -266,12 +281,14 @@ export function StudyOnboarding({ progress, currentDraft, currentDuration, topic
         : null;
 
   return <section className="study-onboarding" aria-labelledby="study-onboarding-step-heading">
-    <p className="study-onboarding__eyebrow">Hướng dẫn · bước {SURVEY_STEPS + step + 1}/{GUIDE_STATIONS.length}</p>
-    <h1 ref={tutorialStepHeading} id="study-onboarding-step-heading" tabIndex={-1}>
-      {["Xem hoặc sửa mục tiêu", "Chọn cách bắt đầu với nội dung", "Điều chỉnh thời lượng", "Tự kiểm tra sau khi tập trung"][step]}
-    </h1>
-    <p className="study-onboarding__intro">Hướng dẫn không tự gửi gì cho AI. Mỗi tính năng AI sẽ nói rõ nội dung được gửi trước khi bạn dùng.</p>
-    <GuideLine phase="tutorial" step={step} />
+    <GuideHeader scene={scene}>
+      <p className="study-onboarding__eyebrow">Hướng dẫn · bước {SURVEY_STEPS + step + 1}/{GUIDE_STATIONS.length}</p>
+      <h1 ref={tutorialStepHeading} id="study-onboarding-step-heading" tabIndex={-1}>
+        {["Xem hoặc sửa mục tiêu", "Chọn cách bắt đầu với nội dung", "Điều chỉnh thời lượng", "Tự kiểm tra sau khi tập trung"][step]}
+      </h1>
+      <p className="study-onboarding__intro">Hướng dẫn không tự gửi gì cho AI. Mỗi tính năng AI sẽ nói rõ nội dung được gửi trước khi bạn dùng.</p>
+      <GuideLine phase="tutorial" step={step} />
+    </GuideHeader>
     <div className="study-onboarding__step" key={step}>
     {step === 0 && <>
       {controlSpotlight("goal", "Mục tiêu buổi học", goalControl)}

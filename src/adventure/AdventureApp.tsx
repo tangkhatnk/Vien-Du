@@ -3811,6 +3811,15 @@ function AdventureWorkspace() {
     </button>
     <small>Quiz AI là tùy chọn. Bạn có thể chọn số câu sau buổi học.</small>
   </div>;
+  const parkedScene = <TopDownScene
+    carriages={trainCars}
+    ownId={owner}
+    running={false}
+    fogStrength={0}
+    exploration={journeyExplorationFraction(journey)}
+    coast={journey?.branch === "coast"}
+    motionAllowed={false}
+  />;
   return (
     <div
       className={`adventure${firstUseNeedsWorkspace ? " adventure--onboarding" : ""}${view === "focus" && active ? " adventure--quiet-focus" : ""}`}
@@ -3889,6 +3898,7 @@ function AdventureWorkspace() {
               }}
               currentDuration={minutes}
               topics={availableTopics}
+              scene={parkedScene}
               onProgressChange={saveStudyOnboardingProgress}
               onGuideControl={validateStudyTutorialControl}
               onSourceChoice={chooseStudyTutorialSource}
@@ -3918,15 +3928,7 @@ function AdventureWorkspace() {
               {!firstUseNeedsWorkspace && !saved.active && (view === "station" || view === "ticket") && (
                 <JourneyHero
                   progress={mapProgress}
-                  scene={<TopDownScene
-                    carriages={trainCars}
-                    ownId={owner}
-                    running={false}
-                    fogStrength={0}
-                    exploration={journeyExplorationFraction(journey)}
-                    coast={journey?.branch === "coast"}
-                    motionAllowed={false}
-                  />}
+                  scene={parkedScene}
                 />
               )}
               {!firstUseNeedsWorkspace && (view === "station" || view === "ticket" || view === "map" || view === "carriage") && (
