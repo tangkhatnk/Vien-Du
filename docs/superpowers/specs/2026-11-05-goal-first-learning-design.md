@@ -23,11 +23,12 @@ Chọn không gian thống nhất theo yêu cầu ghép composer vào trang họ
 
 ## Khảo sát và hướng dẫn lần đầu
 
-- Người mới đi qua một khảo sát ngắn rồi hướng dẫn tương tác trước khi vào chế độ sử dụng thông thường.
-- Khảo sát hỏi mục tiêu, môn/chủ đề và thời lượng muốn học mỗi buổi. Cấp học và mức tự tin là thông tin tùy chọn; luôn có lựa chọn phù hợp cho người ngoài các lớp phổ thông. Không hỏi tên thật, email hoặc ngày sinh.
+- Người mới xem một màn chào giải thích cách ứng dụng hoạt động, trả lời ba câu hỏi, rồi xem lại trên màn vé trước khi vào chế độ sử dụng thông thường.
+- Ba câu hỏi là mục tiêu và môn học, thời lượng, tài liệu. Mỗi thông tin chỉ hỏi một lần. Cấp học và mức tự tin là thông tin tùy chọn, mặc định thu gọn; luôn có lựa chọn phù hợp cho người ngoài các lớp phổ thông. Không hỏi tên thật, email hoặc ngày sinh.
 - Câu trả lời điền vào các ô thật của không gian học. Mục tiêu, nhãn cấp/lớp và thời lượng được lưu local theo chủ sở hữu; cấp/lớp có thể gửi cùng yêu cầu lập kế hoạch khi người học chủ ý gọi AI. Mức tự tin chỉ dùng để gợi ý local, không gửi API. Mục tiêu không bị thay bằng một bài mẫu khi kết thúc khảo sát.
-- Hướng dẫn yêu cầu thao tác với các vùng thật: xem/sửa mục tiêu; chọn cách cung cấp nội dung hoặc xác nhận chưa có tài liệu; điều chỉnh thời lượng và nhận biết bước tự kiểm tra sau phiên. Không chỉ hiển thị một đoạn mô tả.
+- Màn vé nhắc lại câu trả lời và số câu hỏi ôn tập sau phiên. Nút cuối đưa người học tới nút bắt đầu buổi học; nếu đã chọn ghi chú hoặc tệp thì mở sẵn phần thêm nội dung.
 - Luồng ngắn, có bước trước/sau, thông báo tiến độ và nhãn rõ. Các câu hỏi tùy chọn và thao tác thêm tài liệu có thể bỏ qua một cách tường minh; không mặc định bỏ toàn bộ khảo sát/hướng dẫn.
+- Quyết định ngày 2026-12-22: bỏ hai bước xem lại mục tiêu và chỉnh lại thời lượng vì chúng hỏi lại điều người học vừa trả lời. Bỏ bước chọn cách ôn tập vì phần tùy chỉnh chuyến đi đã có sẵn lựa chọn này. Người đã hoàn thành hoặc bỏ qua hướng dẫn cũ không phải làm lại; người đang làm dở giữ nguyên câu trả lời.
 - Không tự gọi AI, gửi tài liệu hoặc bắt đầu đồng hồ trong hướng dẫn. Hoàn thành hướng dẫn được khi offline. Các lựa chọn gửi AI vẫn cần hành động có chủ ý.
 - Lưu phiên bản và tiến độ hướng dẫn theo chủ sở hữu trên thiết bị; tải lại tiếp tục từ bước đang dở. Có thể mở lại từ ứng dụng và sửa thông tin đã chọn.
 - Một phiên học đang chạy được ưu tiên khôi phục trước. Không phủ khảo sát lên đồng hồ đang hoạt động hoặc làm mất phiên cũ.

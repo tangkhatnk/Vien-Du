@@ -3,7 +3,7 @@ import test, { after, before } from "node:test";
 import { createServer } from "vite";
 import { fileURLToPath } from "node:url";
 import { resolve } from "node:path";
-import { createStudyOnboardingProgress, reduceStudyOnboardingProgress } from "../src/adventure/studyOnboardingModel.ts";
+import { canOpenStudyWorkspace, createStudyOnboardingProgress } from "../src/adventure/studyOnboardingModel.ts";
 
 const projectRoot = resolve(fileURLToPath(new URL("..", import.meta.url)));
 let vite;
@@ -130,10 +130,8 @@ test("fresh guest request with skipped optional level reaches the guest plan rou
 });
 
 test("an explicit guest plan request remains available while the walkthrough is incomplete", async () => {
-  let progress = createStudyOnboardingProgress({ goal: "Ôn phản ứng hóa học" });
-  progress = reduceStudyOnboardingProgress(progress, { type: "survey/next" });
-  progress = reduceStudyOnboardingProgress(progress, { type: "survey/next" });
-  assert.equal(progress.phase, "tutorial");
+  const progress = createStudyOnboardingProgress({ goal: "Ôn phản ứng hóa học" });
+  assert.equal(canOpenStudyWorkspace(progress), false);
 
   const body = await api.buildStudyPlanRequest({
     goal: progress.survey.goal,
@@ -159,7 +157,7 @@ test("an explicit guest plan request remains available while the walkthrough is 
   });
 
   assert.equal(called, true);
-  assert.equal(progress.phase, "tutorial");
+  assert.equal(canOpenStudyWorkspace(progress), false);
 });
 
 test("account and GuestAI plan requests share a 100-second deadline for the planner fallback", () => {

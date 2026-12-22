@@ -199,8 +199,8 @@ Trang giới thiệu (`src/landing/`) trước đây có thanh trên trong suố
 Liên quan: #165. Khảo sát lần đầu nằm giữa trang giới thiệu và trang ga nhưng trước đây là một thẻ trắng trên nền nhạt, nên người mới thấy giao diện đổi kiểu hai lần.
 
 - Đầu trang là `journey-hero` với đúng cảnh tàu đang đỗ của trang ga, chỉ để nhìn (`inert`). Cảnh thấp hơn trang ga (112–240px) để câu hỏi đầu tiên vẫn nằm trong màn hình ở 390×844.
-- Số bước, tiêu đề, câu giới thiệu và đường ray sáu bước nằm trên nền đêm. Đường ray theo cách tô của trang ga: bước đã qua màu kem, bước hiện tại hổ phách. Mốc "Lộ trình của bạn" thẳng hàng với sáu bước.
-- Form nằm thẳng trên nền trang, cùng lề trái với trang giới thiệu và trang ga. Từ 900px, câu trả lời chính ở cột trái, các trường còn lại ở cột phải; dưới mức đó là một cột.
-- Bốn bước hướng dẫn và màn tạm dừng dùng chung đầu trang này. Tiêu đề dùng Be Vietnam Pro vì đây không phải tên ga.
-- Các bước, trường nhập, câu chữ, cách lưu, nút bỏ qua và cách chuyển focus không đổi.
+- Số câu, tiêu đề, câu giới thiệu và đường ray bốn ga nằm trên nền đêm. Đường ray theo cách tô của trang ga: bước đã qua màu kem, bước hiện tại hổ phách. Ga cuối là "Vé của bạn". Màn chào chưa có đường ray.
+- Form nằm thẳng trên nền trang, cùng lề trái với trang giới thiệu và trang ga. Từ 900px, các phần của mỗi bước xếp cạnh nhau; dưới mức đó là một cột.
+- Màn chào, ba câu hỏi và màn vé dùng chung đầu trang này. Tiêu đề dùng Be Vietnam Pro vì đây không phải tên ga.
+- Các bước và câu chữ theo mục "Khảo sát và hướng dẫn lần đầu" trong `2026-11-05-goal-first-learning-design.md`.
 - Hướng đã cân nhắc: giữ form một cột hẹp ở giữa và chỉ thêm cảnh tàu (sửa ít hơn, nhưng form lệch lề với tiêu đề và trang dài hơn).

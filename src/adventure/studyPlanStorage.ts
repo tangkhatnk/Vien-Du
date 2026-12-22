@@ -1,6 +1,6 @@
 import {
   createStudyOnboardingProgress,
-  isValidStudyOnboardingProgress,
+  restoreStudyOnboardingProgress,
   type StudyOnboardingProgress,
   type StudySurvey,
 } from "./studyOnboardingModel.ts";
@@ -683,9 +683,7 @@ export function normalizeStudyPlanStorage(
   const fallback = createStudyPlanStorage(options);
   if (!isRecord(value) || value.version !== STUDY_PLAN_STORAGE_VERSION) return fallback;
 
-  const onboarding = isValidStudyOnboardingProgress(value.onboarding)
-    ? value.onboarding
-    : fallback.onboarding;
+  const onboarding = restoreStudyOnboardingProgress(value.onboarding) ?? fallback.onboarding;
   const draft = normalizedDraft(value.draft);
   const plans = Array.isArray(value.plans)
     ? value.plans.filter(validStudyPlan).slice(-MAX_LOCAL_STUDY_PLANS)

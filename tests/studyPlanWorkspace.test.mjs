@@ -19,10 +19,8 @@ let commitStudyPlanStepDraft;
 let requestStudyPlanStepSelection;
 let requestFreeStudyExit;
 let StudyWorkspaceSettings;
-let StudyOnboarding;
 let studyPlanFlow;
 let learningPath;
-let studyOnboardingModel;
 let isStudyWorkspaceView;
 
 before(async () => {
@@ -46,10 +44,8 @@ before(async () => {
     requestFreeStudyExit,
   } = await vite.ssrLoadModule("/src/adventure/StudyPlanWorkspace.tsx"));
   ({ StudyWorkspaceSettings } = await vite.ssrLoadModule("/src/adventure/StudyWorkspaceSettings.tsx"));
-  ({ StudyOnboarding } = await vite.ssrLoadModule("/src/adventure/StudyOnboarding.tsx"));
   studyPlanFlow = await vite.ssrLoadModule("/src/adventure/studyPlanFlow.ts");
   learningPath = await vite.ssrLoadModule("/src/adventure/learningPath.ts");
-  studyOnboardingModel = await vite.ssrLoadModule("/src/adventure/studyOnboardingModel.ts");
   ({ isStudyWorkspaceView } = await vite.ssrLoadModule("/src/adventure/navigation.ts"));
 });
 
@@ -551,67 +547,19 @@ test("AdventureApp wires the planner response fence and cancel action to its con
   assert.match(app, /const firstUseNeedsWorkspace = loaded && !saved\.active/u);
 });
 
-test("the focused tutorial uses the same owner-local goal, duration, and retrieval values", async () => {
+test("trip settings and quiz preferences stay on the workspace start form", async () => {
   const app = (await readFile(resolve(projectRoot, "src/adventure/AdventureApp.tsx"), "utf8")).replace(/\r\n?/gu, "\n");
   const settingsStart = app.indexOf('<section className="panel form departure-settings"');
   const settingsEnd = app.indexOf("</section>", settingsStart);
   const settings = app.slice(settingsStart, settingsEnd);
   const quizStart = app.indexOf('<section className="panel form departure-quiz"');
   const quiz = app.slice(quizStart, app.indexOf("</section>", quizStart));
-  const guideStart = app.indexOf("canShowStudyOnboarding(loaded, saved.active, saved.studyPlanStorage?.onboarding) ? (");
-  const workspaceStart = app.indexOf("<StudyPlanWorkspace", guideStart);
-  const guide = app.slice(guideStart, workspaceStart);
-  const goalStart = app.indexOf("const studyTutorialGoalControl =");
-  const durationStart = app.indexOf("const studyTutorialDurationControl =", goalStart);
-  const goal = app.slice(goalStart, durationStart);
-  const retrievalStart = app.indexOf("const studyTutorialRetrievalControl =", durationStart);
-  const retrievalEnd = app.indexOf(";\n  return (", retrievalStart);
-  const duration = app.slice(durationStart, retrievalStart);
-  const retrieval = app.slice(retrievalStart, retrievalEnd);
 
   assert.notEqual(settingsStart, -1);
   assert.notEqual(settingsEnd, -1);
   assert.match(settings, /<StudyWorkspaceSettings[\s\S]*?legacyDisclosure=\{view === "ticket"\}/u);
   assert.notEqual(quizStart, -1);
   assert.match(quiz, /<QuizReviewPreference[\s\S]*?disabled=\{busy \|\| privateTripDraftLocked\}/u);
-  assert.match(guide, /goalControl=\{studyTutorialGoalControl\}/u);
-  assert.match(guide, /durationControl=\{studyTutorialDurationControl\}/u);
-  assert.match(guide, /retrievalControl=\{studyTutorialRetrievalControl\}/u);
-  assert.match(goal, /id="study-workspace-goal" value=\{goal\}/u);
-  assert.match(goal, /onChange=\{\(event\) => persistQuickTripStudyDraft\(\{ goal: event\.currentTarget\.value \}\)\}/u);
-  assert.match(duration, /value=\{minutes\}[\s\S]*?onChange=\{\(value\) => persistQuickTripStudyDraft\(\{ minutes: value \}\)\}/u);
-  assert.doesNotMatch(duration, /onBreakCountChange|onBreakMinutesChange/u);
-  assert.match(retrieval, /value=\{quizCount\}[\s\S]*?onChange=\{\(event\) => setQuizCount/u);
-  assert.match(retrieval, /aria-pressed=\{skipQuizReview\}[\s\S]*?setSkipQuizReview/u);
-  assert.doesNotMatch(retrieval, /prefetchEnabled|sourceConsent|generateQuiz|postGuestAi/u);
-  assert.doesNotMatch(app, /focusStudyTutorialControl|recordStudyTutorialRetrievalChoice/u);
-});
-
-test("retrieval tutorial renders a compact local count-and-skip control instead of acknowledgement", () => {
-  let progress = studyOnboardingModel.createStudyOnboardingProgress({ goal: "Ôn tế bào" });
-  progress = studyOnboardingModel.reduceStudyOnboardingProgress(progress, { type: "survey/next" });
-  progress = studyOnboardingModel.reduceStudyOnboardingProgress(progress, { type: "survey/next" });
-  progress = studyOnboardingModel.reduceStudyOnboardingProgress(progress, { type: "tutorial/used", control: "goal" });
-  progress = studyOnboardingModel.reduceStudyOnboardingProgress(progress, { type: "tutorial/used", control: "source", choice: "none" });
-  progress = studyOnboardingModel.reduceStudyOnboardingProgress(progress, { type: "tutorial/used", control: "duration" });
-  const view = renderToStaticMarkup(React.createElement(StudyOnboarding, {
-    progress,
-    currentDuration: 25,
-    currentDraft: { ...progress.survey },
-    retrievalControl: React.createElement("div", null,
-      React.createElement("label", { htmlFor: "quiz-count" }, "Số câu hỏi ôn tập",
-        React.createElement("input", { id: "quiz-count", type: "number", min: 1, max: 30, value: 3, onChange: () => {} })),
-      React.createElement("button", { type: "button", "aria-pressed": false }, "Bỏ qua ôn tập")),
-    onProgressChange: () => {},
-  }));
-
-  assert.match(view, /Hướng dẫn không tự gửi gì cho AI/u);
-  assert.match(view, /AI chỉ chạy khi bạn chủ động chọn/u);
-  assert.match(view, /Số câu hỏi ôn tập/u);
-  assert.match(view, /Bỏ qua ôn tập/u);
-  assert.match(view, /aria-label="Tiếp tục: Đã chọn cách ôn tập"/u);
-  assert.doesNotMatch(view, /Chuẩn bị câu hỏi trong lúc học|Cho phép gửi nội dung/u);
-  assert.doesNotMatch(view, /Tôi đã biết bước tự kiểm tra/u);
 });
 
 test("selected plan steps bind their planned session id without changing the manual duration", async () => {

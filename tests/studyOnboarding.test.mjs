@@ -1,23 +1,33 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  canShowStudyOnboarding,
+  canContinueStudyOnboarding,
   canOpenStudyWorkspace,
-  completeStudyOnboardingQuizCountChoice,
-  completeStudyOnboardingRetrievalChoice,
+  canShowStudyOnboarding,
   createStudyOnboardingProgress,
   isValidStudyOnboardingProgress,
-  reopenStudyOnboardingFromDraft,
   reduceStudyOnboardingProgress,
-  syncStudySurveyWithCurrentDraft,
+  restoreStudyOnboardingProgress,
 } from "../src/adventure/studyOnboardingModel.ts";
 
-test("a first-use survey starts with editable manual-study defaults and optional level/confidence", () => {
+const survey = {
+  goal: "Ôn phản ứng hóa học",
+  topicId: "chemistry",
+  topicLabel: "Hóa học",
+  preferredMinutes: 45,
+  level: "Lớp 9",
+  confidence: 2,
+};
+const next = (progress) => reduceStudyOnboardingProgress(progress, { type: "guide/next" });
+const at = (step, changes = {}) => ({ ...createStudyOnboardingProgress(survey), step, ...changes });
+
+test("a first visit opens on the welcome screen with editable defaults", () => {
   const progress = createStudyOnboardingProgress();
 
-  assert.equal(progress.version, 1);
-  assert.equal(progress.phase, "survey");
-  assert.equal(progress.surveyStep, 0);
+  assert.equal(progress.version, 2);
+  assert.equal(progress.phase, "guide");
+  assert.equal(progress.step, 0);
+  assert.equal(progress.sourceChoice, null);
   assert.deepEqual(progress.survey, {
     goal: "",
     topicId: "biology",
@@ -26,320 +36,117 @@ test("a first-use survey starts with editable manual-study defaults and optional
     level: "",
     confidence: null,
   });
+  assert.equal(next(progress).step, 1);
 });
 
-test("survey cannot advance past missing required goal/topic/time but optional questions can stay blank", () => {
-  let progress = createStudyOnboardingProgress();
-  progress = reduceStudyOnboardingProgress(progress, { type: "survey/next" });
-  assert.equal(progress.surveyStep, 0);
-
-  progress = reduceStudyOnboardingProgress(progress, {
-    type: "survey/change",
-    changes: { goal: "Ôn phản ứng hóa học", topicId: "chemistry", topicLabel: "Hóa học" },
-  });
-  progress = reduceStudyOnboardingProgress(progress, { type: "survey/next" });
-  assert.equal(progress.surveyStep, 1);
-
-  progress = reduceStudyOnboardingProgress(progress, {
-    type: "survey/change",
-    changes: { preferredMinutes: 240, level: "Tự học", confidence: null },
-  });
-  progress = reduceStudyOnboardingProgress(progress, { type: "survey/next" });
-  assert.equal(progress.phase, "tutorial");
-  assert.equal(progress.survey.preferredMinutes, 240);
-  assert.equal(progress.survey.level, "Tự học");
-  assert.equal(progress.survey.confidence, null);
-});
-
-test("invalid duration stays visible without resetting survey answers or current step", () => {
-  let progress = createStudyOnboardingProgress({
-    goal: "Ôn phản ứng hóa học",
-    topicId: "chemistry",
-    topicLabel: "Hóa học",
-  });
-  progress = reduceStudyOnboardingProgress(progress, { type: "survey/next" });
-  assert.equal(progress.surveyStep, 1);
-
-  progress = reduceStudyOnboardingProgress(progress, {
-    type: "survey/change",
-    changes: { preferredMinutes: null },
-  });
-  assert.equal(progress.survey.preferredMinutes, null);
-  progress = reduceStudyOnboardingProgress(progress, { type: "survey/next" });
-  assert.equal(progress.phase, "survey");
-  assert.equal(progress.surveyStep, 1);
-  assert.equal(progress.survey.goal, "Ôn phản ứng hóa học");
-  assert.equal(progress.survey.topicId, "chemistry");
-
-  progress = reduceStudyOnboardingProgress(progress, {
-    type: "survey/change",
-    changes: { preferredMinutes: 45 },
-  });
-  progress = reduceStudyOnboardingProgress(progress, { type: "survey/next" });
-  assert.equal(progress.phase, "tutorial");
-  assert.equal(progress.survey.goal, "Ôn phản ứng hóa học");
-});
-
-test("persisted onboarding rejects coerced phase and step types", () => {
-  const progress = createStudyOnboardingProgress();
-
-  assert.equal(isValidStudyOnboardingProgress({ ...progress, phase: 1 }), false);
-  assert.equal(isValidStudyOnboardingProgress({ ...progress, tutorialStep: "0" }), false);
-  assert.equal(isValidStudyOnboardingProgress({ ...progress, surveyStep: "0" }), false);
-});
-
-test("tutorial advances only after using its matching real control and records an explicit no-material choice", () => {
-  let progress = createStudyOnboardingProgress({
-    goal: "Ôn phản ứng hóa học",
-    topicId: "chemistry",
-    topicLabel: "Hóa học",
-  });
-  progress = reduceStudyOnboardingProgress(progress, { type: "survey/next" });
-  progress = reduceStudyOnboardingProgress(progress, { type: "survey/next" });
-  assert.equal(progress.phase, "tutorial");
-
-  progress = reduceStudyOnboardingProgress(progress, { type: "tutorial/used", control: "source", choice: "none" });
-  assert.equal(progress.tutorialStep, 0, "future tutorial controls cannot skip the current action");
-  progress = reduceStudyOnboardingProgress(progress, { type: "tutorial/used", control: "goal" });
-  assert.equal(progress.tutorialStep, 1);
-  progress = reduceStudyOnboardingProgress(progress, { type: "tutorial/used", control: "source", choice: "none" });
-  assert.equal(progress.tutorialStep, 2);
-  assert.equal(progress.tutorial.sourceChoice, "none");
-  progress = reduceStudyOnboardingProgress(progress, { type: "tutorial/used", control: "duration" });
-  assert.equal(progress.tutorialStep, 3);
-  progress = reduceStudyOnboardingProgress(progress, { type: "tutorial/used", control: "retrieval" });
+test("the guide asks for goal, duration and material once each, then ends on the ticket", () => {
+  let progress = next(createStudyOnboardingProgress());
+  assert.equal(next(progress), progress, "a goal is required");
+  progress = reduceStudyOnboardingProgress(progress, { type: "guide/change", changes: { goal: survey.goal } });
+  progress = next(progress);
+  assert.equal(progress.step, 2);
+  progress = next(progress);
+  assert.equal(progress.step, 3);
+  assert.equal(next(progress), progress, "a material answer is required");
+  progress = reduceStudyOnboardingProgress(progress, { type: "guide/source", choice: "none" });
+  assert.equal(progress.step, 3, "choosing does not advance by itself");
+  progress = next(progress);
+  assert.equal(progress.step, 4);
+  progress = next(progress);
   assert.equal(progress.phase, "complete");
+  assert.equal(progress.survey.goal, survey.goal);
+  assert.equal(progress.survey.level, "");
 });
 
-test("changing a local retrieval preference completes only the active retrieval tutorial step", () => {
-  let progress = createStudyOnboardingProgress({ goal: "Ôn tế bào" });
-  progress = reduceStudyOnboardingProgress(progress, { type: "survey/next" });
-  progress = reduceStudyOnboardingProgress(progress, { type: "survey/next" });
-  progress = reduceStudyOnboardingProgress(progress, { type: "tutorial/used", control: "goal" });
-  progress = reduceStudyOnboardingProgress(progress, { type: "tutorial/used", control: "source", choice: "none" });
-  progress = reduceStudyOnboardingProgress(progress, { type: "tutorial/used", control: "duration" });
-
-  const completed = completeStudyOnboardingRetrievalChoice(progress);
-  assert.equal(completed.phase, "complete");
-  const wrongStep = { ...progress, tutorialStep: 2 };
-  assert.equal(completeStudyOnboardingRetrievalChoice(wrongStep), wrongStep);
-});
-
-test("tutorial progress pauses, resumes, and can be reopened without losing survey answers", () => {
-  let progress = createStudyOnboardingProgress({
-    goal: "Ôn phản ứng hóa học",
-    topicId: "chemistry",
-    topicLabel: "Hóa học",
-  });
-  progress = reduceStudyOnboardingProgress(progress, { type: "survey/next" });
-  progress = reduceStudyOnboardingProgress(progress, { type: "survey/next" });
-  progress = reduceStudyOnboardingProgress(progress, { type: "tutorial/used", control: "goal" });
-  progress = reduceStudyOnboardingProgress(progress, { type: "onboarding/pause" });
-  assert.equal(progress.phase, "paused");
-  progress = reduceStudyOnboardingProgress(progress, { type: "onboarding/resume" });
-  assert.equal(progress.phase, "tutorial");
-  assert.equal(progress.tutorialStep, 1);
-
-  progress = reduceStudyOnboardingProgress(progress, { type: "tutorial/used", control: "source", choice: "notes" });
-  progress = reduceStudyOnboardingProgress(progress, { type: "tutorial/used", control: "duration" });
-  progress = reduceStudyOnboardingProgress(progress, { type: "tutorial/used", control: "retrieval" });
-  progress = reduceStudyOnboardingProgress(progress, { type: "onboarding/reopen" });
-  assert.equal(progress.phase, "tutorial");
-  assert.equal(progress.tutorialStep, 0);
-  assert.equal(progress.survey.goal, "Ôn phản ứng hóa học");
-});
-
-test("reopening guidance starts from the latest editable draft instead of stale survey values", () => {
-  let progress = createStudyOnboardingProgress({
-    goal: "Mục tiêu khảo sát cũ",
-    topicId: "biology",
-    topicLabel: "Sinh học",
-    preferredMinutes: 25,
-  });
-  progress = reduceStudyOnboardingProgress(progress, { type: "survey/next" });
-  progress = reduceStudyOnboardingProgress(progress, { type: "survey/next" });
-  progress = reduceStudyOnboardingProgress(progress, { type: "tutorial/used", control: "goal" });
-  progress = reduceStudyOnboardingProgress(progress, { type: "tutorial/used", control: "source", choice: "none" });
-  progress = reduceStudyOnboardingProgress(progress, { type: "tutorial/used", control: "duration" });
-  progress = reduceStudyOnboardingProgress(progress, { type: "tutorial/used", control: "retrieval" });
-  assert.equal(progress.phase, "complete");
-
-  const reopened = reopenStudyOnboardingFromDraft(progress, {
-    goal: "Mục tiêu mới trong buổi học",
-    topicId: "chemistry",
-    topicLabel: "Hóa học",
-    preferredMinutes: 90,
-    level: "Lớp 10",
-    confidence: 3,
-  });
-
-  assert.equal(reopened.phase, "tutorial");
-  assert.equal(reopened.tutorialStep, 0);
-  assert.equal(reopened.survey.goal, "Mục tiêu mới trong buổi học");
-  assert.equal(reopened.survey.topicId, "chemistry");
-  assert.equal(reopened.survey.preferredMinutes, 90);
-  assert.equal(reopened.survey.level, "Lớp 10");
-  assert.equal(reopened.survey.confidence, 3);
-});
-
-test("tutorial acknowledgements save the current goal and duration instead of stale survey answers", () => {
-  let progress = createStudyOnboardingProgress({
-    goal: "A",
-    topicId: "biology",
-    topicLabel: "Sinh học",
-    preferredMinutes: 25,
-  });
-  progress = reduceStudyOnboardingProgress(progress, {
-    type: "survey/change",
-    changes: { goal: "Ôn tế bào A", topicId: "biology", topicLabel: "Sinh học" },
-  });
-  progress = reduceStudyOnboardingProgress(progress, { type: "survey/next" });
-  progress = reduceStudyOnboardingProgress(progress, { type: "survey/change", changes: { preferredMinutes: 25 } });
-  progress = reduceStudyOnboardingProgress(progress, { type: "survey/next" });
-
-  const currentDraft = {
-    goal: "Ôn tế bào B",
-    topicId: "chemistry",
-    topicLabel: "Hóa học",
-    preferredMinutes: 90,
-    level: "Lớp 9",
-    confidence: 3,
-  };
-  const live = { ...progress, survey: syncStudySurveyWithCurrentDraft(progress.survey, currentDraft, 90) };
-  const advanced = reduceStudyOnboardingProgress(live, { type: "tutorial/used", control: "goal" });
-  const restored = JSON.parse(JSON.stringify(advanced));
-
-  assert.equal(restored.survey.goal, "Ôn tế bào B");
-  assert.equal(restored.survey.topicId, "chemistry");
-  assert.equal(restored.survey.preferredMinutes, 90);
-  assert.equal(restored.survey.level, "Lớp 9");
-  assert.equal(isValidStudyOnboardingProgress(restored), true);
-});
-
-test("a stale tutorial cannot acknowledge a duration after the current input becomes invalid", () => {
-  let progress = createStudyOnboardingProgress({
-    goal: "Ôn tế bào",
-    preferredMinutes: 25,
-  });
-  progress = reduceStudyOnboardingProgress(progress, { type: "survey/next" });
-  progress = reduceStudyOnboardingProgress(progress, { type: "survey/change", changes: { preferredMinutes: 25 } });
-  progress = reduceStudyOnboardingProgress(progress, { type: "survey/next" });
-  progress = reduceStudyOnboardingProgress(progress, { type: "tutorial/used", control: "goal" });
-  progress = reduceStudyOnboardingProgress(progress, { type: "tutorial/used", control: "source", choice: "none" });
-
-  const currentDraft = { ...progress.survey, preferredMinutes: 25 };
-  const live = { ...progress, survey: syncStudySurveyWithCurrentDraft(progress.survey, currentDraft, NaN) };
-  const unchanged = reduceStudyOnboardingProgress(live, { type: "tutorial/used", control: "duration" });
-
-  assert.equal(unchanged.tutorialStep, 2);
-  assert.equal(unchanged.survey.preferredMinutes, null);
-});
-
-test("retrieval tutorial waits for a valid question count, while explicit toggles still complete it", () => {
-  let progress = createStudyOnboardingProgress({ goal: "Ôn tế bào", preferredMinutes: 25 });
-  progress = reduceStudyOnboardingProgress(progress, { type: "survey/next" });
-  progress = reduceStudyOnboardingProgress(progress, { type: "survey/next" });
-  progress = reduceStudyOnboardingProgress(progress, { type: "tutorial/used", control: "goal" });
-  progress = reduceStudyOnboardingProgress(progress, { type: "tutorial/used", control: "source", choice: "none" });
-  progress = reduceStudyOnboardingProgress(progress, { type: "tutorial/used", control: "duration" });
-  assert.equal(progress.tutorialStep, 3);
-
-  for (const invalid of ["", "0", "3.5", "31"]) {
-    const unchanged = completeStudyOnboardingQuizCountChoice(progress, invalid);
-    assert.equal(unchanged, progress, `invalid count ${JSON.stringify(invalid)} must not complete onboarding`);
+test("an invalid duration blocks the step without losing the other answers", () => {
+  for (const preferredMinutes of [null, 0, 2.5, 241]) {
+    const progress = reduceStudyOnboardingProgress(at(2), { type: "guide/change", changes: { preferredMinutes } });
+    assert.equal(canContinueStudyOnboarding(progress), false, String(preferredMinutes));
+    assert.equal(next(progress), progress);
+    assert.equal(progress.survey.goal, survey.goal);
+    assert.equal(isValidStudyOnboardingProgress(progress), true, "an unfinished edit can still be saved");
   }
-  assert.equal(completeStudyOnboardingQuizCountChoice(progress, "3").phase, "complete");
-  assert.equal(completeStudyOnboardingRetrievalChoice(progress).phase, "complete");
+  assert.equal(next(at(2, { survey: { ...survey, preferredMinutes: 240 } })).step, 3);
 });
 
-test("an active session has priority over first-use onboarding", () => {
+test("the material answer only applies on its own step, and Back keeps every answer", () => {
+  const goalStep = at(1);
+  assert.equal(reduceStudyOnboardingProgress(goalStep, { type: "guide/source", choice: "files" }), goalStep);
+
+  const back = reduceStudyOnboardingProgress(at(4, { sourceChoice: "files" }), { type: "guide/previous" });
+  assert.equal(back.step, 3);
+  assert.equal(back.sourceChoice, "files");
+  assert.deepEqual(back.survey, survey);
+  const welcome = at(0);
+  assert.equal(reduceStudyOnboardingProgress(welcome, { type: "guide/previous" }), welcome);
+});
+
+test("every step can be skipped and resumes where it was left", () => {
+  for (const step of [0, 1, 2, 3, 4]) {
+    const progress = at(step, { sourceChoice: step === 4 ? "notes" : null });
+    const skipped = reduceStudyOnboardingProgress(progress, { type: "guide/skip" });
+    assert.equal(skipped.phase, "skipped", `step ${step}`);
+    assert.equal(canOpenStudyWorkspace(skipped), true);
+    assert.deepEqual(reduceStudyOnboardingProgress(skipped, { type: "guide/reopen", draft: survey }), progress);
+  }
+});
+
+test("reopening takes the current draft, and returns to the first answer that is now missing", () => {
+  const draft = { ...survey, goal: "Mục tiêu mới", preferredMinutes: 90, selectedPlanId: "plan-1" };
+  const finished = at(4, { phase: "complete", sourceChoice: "notes" });
+  const reopened = reduceStudyOnboardingProgress(finished, { type: "guide/reopen", draft });
+  assert.equal(reopened.phase, "guide");
+  assert.equal(reopened.step, 0);
+  assert.equal(reopened.survey.goal, "Mục tiêu mới");
+  assert.equal(reopened.survey.preferredMinutes, 90);
+  assert.equal("selectedPlanId" in reopened.survey, false);
+
+  const skipped = at(4, { phase: "skipped", sourceChoice: "notes" });
+  assert.equal(reduceStudyOnboardingProgress(skipped, { type: "guide/reopen", draft: { ...draft, goal: "" } }).step, 1);
+  assert.equal(reduceStudyOnboardingProgress(skipped, { type: "guide/reopen", draft: { ...draft, preferredMinutes: null } }).step, 2);
+});
+
+test("version 1 progress never sends finished or skipped learners back to the guide", () => {
+  const legacy = (changes) => ({
+    version: 1, phase: "survey", surveyStep: 0, tutorialStep: 0, survey, tutorial: { sourceChoice: null }, ...changes,
+  });
+  const cases = [
+    [legacy({ phase: "complete", tutorialStep: 3, tutorial: { sourceChoice: "files" } }), "complete", 0],
+    [legacy({ phase: "skipped", pausedFrom: "survey" }), "skipped", 0],
+    [legacy({ phase: "skipped", pausedFrom: "tutorial", tutorialStep: 2, tutorial: { sourceChoice: "files" } }), "skipped", 4],
+    [legacy({ phase: "survey", surveyStep: 1 }), "guide", 2],
+    [legacy({ phase: "paused", pausedFrom: "survey", surveyStep: 1 }), "guide", 2],
+    [legacy({ phase: "tutorial" }), "guide", 3],
+    [legacy({ phase: "tutorial", survey: { ...survey, goal: "" } }), "guide", 1],
+  ];
+  for (const [saved, phase, step] of cases) {
+    const restored = restoreStudyOnboardingProgress(saved);
+    const label = `${saved.phase} ${saved.pausedFrom ?? ""}`;
+    assert.equal(restored.phase, phase, label);
+    assert.equal(restored.step, step, label);
+    assert.deepEqual(restored.survey, saved.survey, label);
+    assert.equal(restored.sourceChoice, saved.tutorial.sourceChoice, label);
+    assert.equal(isValidStudyOnboardingProgress(restored), true, label);
+  }
+});
+
+test("saved progress rejects unknown versions and coerced types", () => {
   const progress = createStudyOnboardingProgress();
-
-  assert.equal(canShowStudyOnboarding(false, null, progress), false);
-  assert.equal(canShowStudyOnboarding(true, { id: "active-session" }, progress), false);
-  assert.equal(canShowStudyOnboarding(true, null, progress), true);
-  assert.equal(canShowStudyOnboarding(true, null, { ...progress, phase: "complete" }), false);
+  assert.equal(restoreStudyOnboardingProgress(progress), progress);
+  for (const changes of [{ phase: 1 }, { phase: "tutorial" }, { step: "0" }, { step: 5 }, { version: 3 }, { sourceChoice: "url" }, { survey: null }])
+    assert.equal(restoreStudyOnboardingProgress({ ...progress, ...changes }), null, JSON.stringify(changes));
+  assert.equal(restoreStudyOnboardingProgress(null), null);
+  assert.equal(restoreStudyOnboardingProgress({ version: 1, phase: "skipped", survey, tutorial: {} }), null);
 });
 
-test("an explicitly skipped guide unlocks the workspace without claiming completion", () => {
-  const survey = createStudyOnboardingProgress({ goal: "Ôn phản ứng hóa học" });
-  const tutorial = {
-    ...survey,
-    phase: "skipped",
-    pausedFrom: "tutorial",
-    tutorialStep: 2,
-    tutorial: { sourceChoice: "notes" },
-  };
-
-  assert.equal(isValidStudyOnboardingProgress(tutorial), true);
-  assert.equal(canShowStudyOnboarding(true, null, tutorial), false);
-  assert.equal(canOpenStudyWorkspace(tutorial), true);
-  assert.equal(tutorial.phase === "complete", false);
-  assert.equal(canShowStudyOnboarding(true, { id: "active-session" }, tutorial), false);
-});
-
-test("survey and tutorial remain visible while skipped progress returns to the workspace", () => {
-  const survey = createStudyOnboardingProgress({ goal: "Ôn phản ứng hóa học" });
-  const tutorial = { ...survey, phase: "tutorial" };
-  const paused = { ...survey, phase: "paused", pausedFrom: "survey" };
-  const complete = { ...survey, phase: "complete" };
-  const skipped = { ...survey, phase: "skipped", pausedFrom: "survey" };
-
-  assert.equal(canShowStudyOnboarding(true, null, survey), true);
-  assert.equal(canShowStudyOnboarding(true, null, tutorial), true);
-  assert.equal(canShowStudyOnboarding(true, null, paused), true);
-  assert.equal(canShowStudyOnboarding(true, null, skipped), false);
-  assert.equal(canShowStudyOnboarding(true, null, complete), false);
-  assert.equal(canOpenStudyWorkspace(survey), false);
-  assert.equal(canOpenStudyWorkspace(tutorial), false);
-  assert.equal(canOpenStudyWorkspace(paused), false);
-  assert.equal(canOpenStudyWorkspace(skipped), true);
-  assert.equal(canOpenStudyWorkspace(complete), true);
-});
-
-test("leaving the survey preserves its current answers and resumes at the same survey step", () => {
-  let progress = createStudyOnboardingProgress({
-    goal: "Ôn phản ứng hóa học",
-    topicId: "chemistry",
-    topicLabel: "Hóa học",
-  });
-  progress = reduceStudyOnboardingProgress(progress, { type: "survey/next" });
-  progress = reduceStudyOnboardingProgress(progress, {
-    type: "survey/change",
-    changes: { preferredMinutes: 45, level: "Lớp 9", confidence: 2 },
-  });
-  const survey = structuredClone(progress.survey);
-
-  const exited = reduceStudyOnboardingProgress(progress, { type: "onboarding/skip" });
-  assert.equal(exited.phase, "skipped");
-  assert.equal(exited.pausedFrom, "survey");
-  assert.equal(exited.surveyStep, 1);
-  assert.deepEqual(exited.survey, survey);
-
-  const resumed = reduceStudyOnboardingProgress(exited, { type: "onboarding/resume" });
-  assert.equal(resumed.phase, "survey");
-  assert.equal(resumed.surveyStep, 1);
-  assert.deepEqual(resumed.survey, survey);
-});
-
-test("leaving any tutorial step preserves progress without counting the step as complete", () => {
-  for (const tutorialStep of [0, 1, 2, 3]) {
-    const progress = {
-      ...createStudyOnboardingProgress({ goal: "Ôn phản ứng hóa học", preferredMinutes: 45 }),
-      phase: "tutorial",
-      tutorialStep,
-      tutorial: { sourceChoice: tutorialStep >= 2 ? "files" : null },
-    };
-
-    const exited = reduceStudyOnboardingProgress(progress, { type: "onboarding/skip" });
-    assert.equal(exited.phase, "skipped", `step ${tutorialStep}`);
-    assert.equal(exited.pausedFrom, "tutorial", `step ${tutorialStep}`);
-    assert.equal(exited.tutorialStep, tutorialStep, `step ${tutorialStep}`);
-    assert.equal(exited.tutorial.sourceChoice, progress.tutorial.sourceChoice, `step ${tutorialStep}`);
-
-    const resumed = reduceStudyOnboardingProgress(exited, { type: "onboarding/resume" });
-    assert.equal(resumed.phase, "tutorial", `step ${tutorialStep}`);
-    assert.equal(resumed.tutorialStep, tutorialStep, `step ${tutorialStep}`);
-    assert.deepEqual(resumed.survey, progress.survey, `step ${tutorialStep}`);
+test("the guide shows only before the workspace opens and never over an active session", () => {
+  const guide = createStudyOnboardingProgress();
+  assert.equal(canShowStudyOnboarding(false, null, guide), false);
+  assert.equal(canShowStudyOnboarding(true, { id: "active-session" }, guide), false);
+  assert.equal(canShowStudyOnboarding(true, null, guide), true);
+  assert.equal(canOpenStudyWorkspace(guide), false);
+  for (const phase of ["skipped", "complete"]) {
+    assert.equal(canShowStudyOnboarding(true, null, { ...guide, phase }), false, phase);
+    assert.equal(canOpenStudyWorkspace({ ...guide, phase }), true, phase);
   }
 });

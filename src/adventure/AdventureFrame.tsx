@@ -101,9 +101,7 @@ export function AdventureTopbar({ view, station, firstUseNeedsWorkspace, user, o
         <ThemeToggle />
         <span className={`connection ${online && !authOffline && !needsLogin ? "" : "offline"}`}>
           <i aria-hidden="true" />
-          {firstUseNeedsWorkspace
-            ? "Hướng dẫn có thể bỏ qua"
-            : online && !authOffline && !needsLogin
+          {online && !authOffline && !needsLogin
             ? "Trực tuyến"
             : needsLogin
               ? "Đăng nhập lại"

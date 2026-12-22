@@ -25,7 +25,7 @@ import {
   studyWorkspaceSourceContentChanged,
   updateStudyPlanDraftFromQuickTrip,
 } from "../src/adventure/studyPlanStorage.ts";
-import { reduceStudyOnboardingProgress, reopenStudyOnboardingFromDraft } from "../src/adventure/studyOnboardingModel.ts";
+import { reduceStudyOnboardingProgress } from "../src/adventure/studyOnboardingModel.ts";
 
 function withLocalStorage(callback) {
   const descriptor = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
@@ -123,7 +123,7 @@ test("an empty owner starts the survey with current manual-study defaults", () =
   withLocalStorage(() => {
     const restored = readSaved("new-owner");
 
-    assert.equal(restored.studyPlanStorage.onboarding.phase, "survey");
+    assert.equal(restored.studyPlanStorage.onboarding.phase, "guide");
     assert.equal(restored.studyPlanStorage.draft.goal, "");
     assert.equal(restored.studyPlanStorage.draft.topicId, "biology");
     assert.equal(restored.studyPlanStorage.draft.topicLabel, "Sinh học");
@@ -131,12 +131,14 @@ test("an empty owner starts the survey with current manual-study defaults", () =
   });
 });
 
-test("a skipped walkthrough survives owner-local reload and resumes at its saved step", () => {
+test("a guide skipped in the old format stays skipped after reload and resumes with its answers", () => {
   withLocalStorage(() => {
     const storage = createStudyPlanStorage();
     storage.onboarding = {
-      ...storage.onboarding,
-      phase: "tutorial",
+      version: 1,
+      phase: "skipped",
+      pausedFrom: "tutorial",
+      surveyStep: 1,
       tutorialStep: 2,
       survey: {
         ...storage.onboarding.survey,
@@ -147,20 +149,20 @@ test("a skipped walkthrough survives owner-local reload and resumes at its saved
       },
       tutorial: { sourceChoice: "files" },
     };
-    storage.onboarding = reduceStudyOnboardingProgress(storage.onboarding, { type: "onboarding/skip" });
     localStorage.setItem("train-adventure:v1:guest", JSON.stringify(legacySaved({ studyPlanStorage: storage })));
 
     const restored = readSaved("guest");
     assert.equal(restored.studyPlanStorage.onboarding.phase, "skipped");
-    assert.equal(restored.studyPlanStorage.onboarding.pausedFrom, "tutorial");
-    assert.equal(restored.studyPlanStorage.onboarding.tutorialStep, 2);
+    assert.equal(restored.studyPlanStorage.onboarding.version, 2);
     assert.equal(restored.studyPlanStorage.onboarding.survey.goal, "Ôn phản ứng hóa học");
     assert.equal(restored.studyPlanStorage.onboarding.survey.preferredMinutes, 45);
 
-    const resumed = reduceStudyOnboardingProgress(restored.studyPlanStorage.onboarding, { type: "onboarding/resume" });
-    assert.equal(resumed.phase, "tutorial");
-    assert.equal(resumed.tutorialStep, 2);
-    assert.equal(resumed.tutorial.sourceChoice, "files");
+    const resumed = reduceStudyOnboardingProgress(restored.studyPlanStorage.onboarding, {
+      type: "guide/reopen", draft: restored.studyPlanStorage.onboarding.survey,
+    });
+    assert.equal(resumed.phase, "guide");
+    assert.equal(resumed.step, 4);
+    assert.equal(resumed.sourceChoice, "files");
   });
 });
 
@@ -245,7 +247,9 @@ test("reopening onboarding uses the edited goal and duration while preserving pr
     localStorage.setItem("train-adventure:v1:guest", JSON.stringify(legacySaved({ studyPlanStorage: storage })));
 
     const saved = readSaved("guest");
-    const reopened = reopenStudyOnboardingFromDraft(saved.studyPlanStorage.onboarding, saved.studyPlanStorage.draft);
+    const reopened = reduceStudyOnboardingProgress(saved.studyPlanStorage.onboarding, {
+      type: "guide/reopen", draft: saved.studyPlanStorage.draft,
+    });
     const nextSaved = {
       ...saved,
       studyPlanStorage: { ...saved.studyPlanStorage, onboarding: reopened },
