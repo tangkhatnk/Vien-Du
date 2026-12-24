@@ -1,13 +1,11 @@
 /*
- * Design tokens, "Đường ray đêm": mist paper for study content, night navy for
- * everything that belongs to the train (top bar, scene, ticket, arrival), one
- * lamp amber for the action that moves the train. Components read only roles.
+ * Design tokens, "Chuyến ban ngày": off-white paper, teal ink for words and
+ * actions, one vermilion that only ever marks the train and where it stands.
+ * Dark is the same line after sunset. Components read only roles.
  */
 :root {
   color-scheme: light;
-  --font-sans: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  /* Platform signage. Only station names use it, so it always means "where the train is". */
-  --font-sign: "Big Shoulders Display", "Be Vietnam Pro", sans-serif;
+  --font-sans: "Geist Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 
   /* Motion: a train pulling in. Things arrive fast and settle without bouncing,
      leave a little quicker than they came, and slide rather than pop. */
@@ -19,7 +17,7 @@
   --motion-slow: 400ms;
 
   /* Type scale, about 1.25 per step. Nothing meaningful goes below --text-xs.
-     --text-4xl is reserved for the station sign. Labels drawn inside illustrations
+     --text-4xl is reserved for the station name. Labels drawn inside illustrations
      (scene, map, flip clock, learning route) keep their own sizes. */
   --text-xs: 13px;
   --text-sm: 15px;
@@ -27,8 +25,8 @@
   --text-lg: 21px;
   --text-xl: 28px;
   --text-2xl: 40px;
-  --text-3xl: 56px;
-  --text-4xl: 88px;
+  --text-3xl: 52px;
+  --text-4xl: 80px;
 
   /* Spacing rhythm on a 4px grid. */
   --space-1: 4px;
@@ -40,34 +38,39 @@
   --space-7: 48px;
   --space-8: 64px;
 
-  --bg: #e9edf2;
-  --bg-deep: #13233a;
+  --bg: #f7f9f8;
+  --bg-deep: #dcebe6;
   --surface: #ffffff;
-  --surface-raised: #f4f6f9;
-  --surface-inset: #dde3eb;
-  --line: #cdd5e0;
-  --line-strong: #96a4b8;
+  --surface-raised: #f0f4f2;
+  --surface-inset: #e5edea;
+  --line: #d5e0dc;
+  --line-strong: #93aaa6;
   /* Text field edges: 3:1 against every field and page surface (WCAG 1.4.11). */
-  --line-field: #748297;
-  --text: #13233a;
-  --text-muted: #3f4f66;
-  --text-subtle: #556378;
+  --line-field: #6b8581;
+  --text: #0c3138;
+  --text-muted: #3f5f63;
+  --text-subtle: #54706f;
   --on-fill: #ffffff;
 
-  --primary: #1e3a5f;
-  --primary-strong: #152c4a;
-  --primary-soft: #dbe4ef;
-  --primary-text: #1e3a5f;
+  --primary: #06525c;
+  --primary-strong: #043f47;
+  --primary-soft: #dcecea;
+  --primary-text: #06525c;
 
-  --accent: #f2b544;
-  --accent-strong: #e3a12a;
-  --accent-soft: #fbecc9;
-  --accent-text: #7a4d00;
-  --on-accent: #13233a;
+  /* The action colour: buttons, current section, links that move you on. */
+  --accent: #06525c;
+  --accent-strong: #043f47;
+  --accent-soft: #dcecea;
+  --accent-text: #06525c;
+  --on-accent: #ffffff;
+
+  /* The train and its position on the line. Never a button, never a warning. */
+  --signal: #d9472b;
+  --signal-soft: #fbe3dc;
 
   --success: #1f7a4d;
   --success-soft: #dff2e7;
-  --danger: #b3362a;
+  --danger: #a8231a;
   --danger-soft: #fbe5e2;
 
   /* Categorical series in study-guide charts; distinct in hue, not semantic. */
@@ -75,39 +78,75 @@
   --chart-2: #8b4d9b;
   --chart-3: #b45b27;
 
-  /* A running trip dims everything else. */
-  --quiet-bg: #f4f6f9;
+  /* A running trip quiets everything else. */
+  --quiet-bg: #eef3f1;
 
-  /* Boarding ticket paper: the same cream and ink in both themes, like the night chrome. */
-  --ticket-paper: #f4efe2;
-  --ticket-ink: #13233a;
-  --ticket-ink-muted: #4a5a70;
-  --ticket-rule: #d6ccb6;
+  /* Boarding ticket: white card with a teal stub, the same in both themes. */
+  --ticket-paper: #ffffff;
+  --ticket-ink: #0c3138;
+  --ticket-ink-muted: #3f5f63;
+  --ticket-rule: #d5e0dc;
+  --ticket-stub: #06525c;
+  --ticket-stub-ink: #ffffff;
+  --ticket-stub-muted: #c4dedb;
+  --ticket-stub-rule: #2f727b;
 
-  /* Study journal notebook: ruled cream paper with a red margin line. */
-  --journal-paper: #fbf8f1;
-  --journal-paper-edge: #e4dccb;
-  --journal-line: #d6e0ea;
-  --journal-margin: #e3a7a0;
-  --journal-shade-strength: 16%;
+  /* Study journal notebook: ruled paper with a red margin line. */
+  --journal-paper: #ffffff;
+  --journal-paper-edge: #dbe5e1;
+  --journal-line: #e3ebe8;
+  --journal-margin: #edb0a2;
+  --journal-shade-strength: 12%;
 
-  --focus: #1e3a5f;
-  --shadow: #13233a;
+  --focus: #06525c;
+  --shadow: #0c3138;
   --highlight: #ffffff;
 
-  /* Rail chrome stays night in both themes: it is the train itself. */
-  --rail-bg: #1e3a5f;
-  --rail-surface: #274a74;
-  --rail-line: #3a5d86;
-  --rail-text: #f4efe2;
-  --rail-muted: #bccada;
+  /* Journey surfaces: the panels attached to the train scene. */
+  --rail-bg: #ffffff;
+  --rail-surface: #f0f4f2;
+  --rail-line: #d5e0dc;
+  --rail-text: #0c3138;
+  --rail-muted: #3f5f63;
+
+  /* Artwork: one countryside, by day here and after sunset in dark. */
+  --art-sky-high: #cde7ec;
+  --art-sky-low: #f5f7ec;
+  --art-sun: #f9cf6b;
+  --art-cloud: #ffffff;
+  --art-hill-far: #b3d3d0;
+  --art-hill-mid: #8fbdb4;
+  --art-hill-near: #6da593;
+  --art-land: #cfe0b4;
+  --art-land-deep: #b4cf97;
+  --art-land-dark: #8fb77c;
+  --art-water: #b5dde0;
+  --art-water-deep: #86c3cb;
+  --art-glint: #ffffff;
+  --art-tree: #3f8a6d;
+  --art-tree-deep: #2b6e59;
+  --art-tree-lit: #74b487;
+  --art-ink: #123d44;
+  --art-wall: #fbf4e2;
+  --art-roof: #c4694b;
+  --art-ballast: #cbc4b0;
+  --art-sleeper: #8d8574;
+  --art-rail: #56686b;
+  --art-cream: #fdf6e6;
+  --art-train: #d9472b;
+  --art-train-deep: #a93119;
+  --art-glass: #d9eef1;
+  --art-lamp: #f9cf6b;
+  --art-beam: 0;
+  --art-fog: #f4f7f5;
+  --art-fog-deep: #dfe9e6;
 
   /* Radii follow hierarchy: controls are tight, panels softer, the scene softest. */
-  --radius-sm: 6px;
-  --radius: 10px;
-  --radius-lg: 16px;
+  --radius-sm: 8px;
+  --radius: 12px;
+  --radius-lg: 20px;
   --shadow-sm: 0 1px 2px color-mix(in srgb, var(--shadow) 8%, transparent);
-  --shadow-md: 0 12px 32px -16px color-mix(in srgb, var(--shadow) 28%, transparent);
+  --shadow-md: 0 18px 40px -24px color-mix(in srgb, var(--shadow) 34%, transparent);
 
   /* Names older component styles still use. */
   --page-bg: var(--bg);
@@ -124,80 +163,118 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #13233a;
-  --bg-deep: #0d1828;
-  --surface: #1a2d48;
-  --surface-raised: #203654;
-  --surface-inset: #0f1c2f;
-  --line: #2f4767;
-  --line-strong: #4f6a8f;
-  --line-field: #6f89ad;
-  --text: #f4efe2;
-  --text-muted: #bcc6d5;
-  --text-subtle: #9aa8bd;
-  --on-fill: #f7f4ec;
+  --bg: #0b1f24;
+  --bg-deep: #08171b;
+  --surface: #122b31;
+  --surface-raised: #18353c;
+  --surface-inset: #0d2429;
+  --line: #26464d;
+  --line-strong: #4b7076;
+  --line-field: #6f9399;
+  --text: #ecf4f2;
+  --text-muted: #b6cbc9;
+  --text-subtle: #97b1af;
+  --on-fill: #ffffff;
 
-  --primary: #3d6aa3;
-  --primary-strong: #4b7ab5;
-  --primary-soft: #22406a;
-  --primary-text: #a9c4ea;
+  --primary: #1b7680;
+  --primary-strong: #22858f;
+  --primary-soft: #16424a;
+  --primary-text: #9adbd3;
 
-  --accent: #f2b544;
-  --accent-strong: #f6c76f;
-  --accent-soft: #3d3423;
-  --accent-text: #f4c266;
-  --on-accent: #13233a;
+  --accent: #8ed6cc;
+  --accent-strong: #aee5dc;
+  --accent-soft: #16424a;
+  --accent-text: #9adbd3;
+  --on-accent: #06282d;
+
+  --signal: #ff7d5c;
+  --signal-soft: #47281f;
 
   --success: #84d3a5;
   --success-soft: #1d3b35;
-  --danger: #f29486;
+  --danger: #f59a8c;
   --danger-soft: #45262c;
 
   --chart-1: #6bc4df;
   --chart-2: #d39be0;
   --chart-3: #f0a978;
 
-  --quiet-bg: #0b1424;
+  --quiet-bg: #08171b;
 
-  --journal-paper: #1c2b42;
-  --journal-paper-edge: #31455f;
-  --journal-line: #2b3f5b;
-  --journal-margin: #8a4f55;
-  --journal-shade-strength: 45%;
+  --journal-paper: #142e34;
+  --journal-paper-edge: #26464d;
+  --journal-line: #1f3d44;
+  --journal-margin: #8a4f47;
+  --journal-shade-strength: 40%;
 
-  --focus: #f2b544;
-  --shadow: #050b14;
+  --focus: #9adbd3;
+  --shadow: #030b0d;
   --highlight: #ffffff00;
 
-  --rail-bg: #1e3a5f;
-  --rail-surface: #274a74;
-  --rail-line: #3a5d86;
+  --rail-bg: #122b31;
+  --rail-surface: #18353c;
+  --rail-line: #26464d;
+  --rail-text: #ecf4f2;
+  --rail-muted: #b6cbc9;
+
+  --art-sky-high: #0b2229;
+  --art-sky-low: #245058;
+  --art-sun: #f3ecd2;
+  --art-cloud: #2c5760;
+  --art-hill-far: #1f474f;
+  --art-hill-mid: #193c43;
+  --art-hill-near: #143238;
+  --art-land: #1d4440;
+  --art-land-deep: #193b39;
+  --art-land-dark: #2a5a50;
+  --art-water: #163c47;
+  --art-water-deep: #12323c;
+  --art-glint: #a9cfcd;
+  --art-tree: #1f5247;
+  --art-tree-deep: #153d36;
+  --art-tree-lit: #34705f;
+  --art-ink: #071619;
+  --art-wall: #41626a;
+  --art-roof: #6d4238;
+  --art-ballast: #2d454a;
+  --art-sleeper: #1a2c30;
+  --art-rail: #8fa8a7;
+  --art-cream: #f3e9d3;
+  --art-train: #d9472b;
+  --art-train-deep: #96301c;
+  --art-glass: #ffd98a;
+  --art-lamp: #ffd98a;
+  --art-beam: 1;
+  --art-fog: #54767c;
+  --art-fog-deep: #2f5057;
 }
 
 /*
- * Journey surfaces (the train scene's panels, the ticket, the arrival) are
- * night chrome in both themes. Remapping the roles keeps every component
- * inside readable without per-component overrides.
+ * Surfaces joined to the train scene (its toolbar, the station panel, the
+ * arrival board) take the rail roles, so any component placed inside reads
+ * as part of the same object.
  */
-.night-surface {
-  color-scheme: dark;
+.journey-surface {
   --surface: var(--rail-surface);
   --surface-raised: var(--rail-surface);
-  --surface-inset: var(--rail-bg);
+  --surface-inset: var(--rail-line);
   --line: var(--rail-line);
-  --line-strong: #5d7ea8;
   --text: var(--rail-text);
   --text-muted: var(--rail-muted);
   --text-subtle: var(--rail-muted);
-  --primary-soft: #2d5180;
-  --primary-text: #b9cff0;
-  --accent-text: #f4c266;
-  --focus: var(--accent);
-  --muted: var(--rail-muted);
-  --ink: var(--rail-text);
-  --border: var(--rail-line);
   background: var(--rail-bg);
   color: var(--rail-text);
+}
+
+/* A ticket stub that holds ordinary components, e.g. the sign-in panel. */
+.ticket-stub-surface {
+  --line: var(--ticket-stub-rule);
+  --line-strong: var(--ticket-stub-muted);
+  --text: var(--ticket-stub-ink);
+  --text-muted: var(--ticket-stub-muted);
+  --focus: var(--ticket-stub-ink);
+  background: var(--ticket-stub);
+  color: var(--ticket-stub-ink);
 }
 
 html,
