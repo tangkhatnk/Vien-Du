@@ -361,12 +361,12 @@ function appendBounded(current, value, limit) {
 function messageForLimit(reason) {
   if (reason === 'ocr-page-limit') return `Đã đọc một phần tệp; OCR dừng sau ${MAX_OCR_PAGES_PER_FILE} trang để không xử lý quá lâu.`;
   if (reason === 'ocr-time-limit') return 'Đã đọc một phần tệp; OCR dừng vì hết thời gian xử lý.';
-  if (reason === 'pdf-page-limit') return `Đã đọc được ${MAX_PDF_PAGES} trang đầu; các trang sau chưa được trích xuất.`;
+  if (reason === 'pdf-page-limit') return `Đã đọc được ${MAX_PDF_PAGES} trang đầu; các trang sau chưa được đọc.`;
   if (reason === 'pdf-render-timeout') return 'Đã đọc một phần tệp; OCR dừng vì một trang PDF xử lý quá lâu.';
   if (reason === 'pdf-load-timeout') return 'PDF mở quá lâu nên chưa đọc được nội dung.';
   if (reason === 'pdf-read-timeout') return 'Đã giữ các trang đọc được; phần còn lại xử lý quá lâu.';
   if (reason === 'ocr-unavailable') return 'Không khởi chạy được OCR trên thiết bị; phần chữ có sẵn trong PDF vẫn được giữ.';
-  if (reason === 'text-limit') return 'Chỉ lấy được một phần nội dung vì vượt giới hạn dung lượng.';
+  if (reason === 'text-limit') return 'Chỉ đọc được một phần vì nội dung vượt giới hạn.';
   return 'Đã đọc một phần tệp; OCR chưa xử lý hết các trang.';
 }
 

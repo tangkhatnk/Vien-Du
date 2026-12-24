@@ -53,8 +53,8 @@ function formatFromFile(file) {
 }
 
 function messageFor(status, format = '') {
-  if (status === 'extracted') return 'Đã trích xuất nội dung từ tệp.';
-  if (status === 'truncated') return 'Chỉ lấy được một phần nội dung vì vượt giới hạn dung lượng.';
+  if (status === 'extracted') return 'Đã đọc nội dung tệp.';
+  if (status === 'truncated') return 'Chỉ đọc được một phần vì nội dung vượt giới hạn.';
   if (status === 'too-large') {
     return format === 'image'
       ? 'Ảnh vượt giới hạn kích thước hoặc độ phân giải nên chưa đọc được.'
@@ -67,12 +67,12 @@ function messageFor(status, format = '') {
   }
   if (status === 'empty') {
     return format === 'pdf'
-      ? 'Không tìm thấy văn bản trong PDF, kể cả sau khi thử OCR cục bộ.'
+      ? 'Không tìm thấy chữ trong PDF, kể cả sau khi thử nhận diện chữ (OCR).'
       : format === 'image'
-        ? 'Không tìm thấy văn bản có thể đọc trong hình ảnh.'
-      : 'Tệp không có văn bản có thể đọc.';
+        ? 'Không tìm thấy chữ đọc được trong ảnh.'
+      : 'Tệp không có chữ đọc được.';
   }
-  if (status === 'cancelled') return 'Đã hủy trích xuất nội dung tệp.';
+  if (status === 'cancelled') return 'Đã hủy đọc tệp.';
   return 'Không đọc được nội dung tệp. Tệp có thể bị lỗi hoặc sai định dạng.';
 }
 
