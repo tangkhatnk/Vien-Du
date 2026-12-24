@@ -61,7 +61,7 @@ test("the logo opens the landing page on the web but never cuts off a running tr
   assert.equal(logoLeavesApp({ protocol: "viendu:" }, false), false, "the Windows app has no landing page");
 });
 
-test("the logo stays a working link during the first-use guide", () => {
+test("the logo stays a named, working link during the first-use guide", () => {
   const brand = render({ view: "station", firstUseNeedsWorkspace: true }).match(/<a class="brand"[^>]*>/u)?.[0];
-  assert.equal(brand, '<a class="brand" href="/">');
+  assert.equal(brand, '<a class="brand" href="/" aria-label="Viễn Du">');
 });

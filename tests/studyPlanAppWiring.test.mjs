@@ -842,6 +842,7 @@ test("mobile workspace header keeps the full connection label and separates the 
   assert.notEqual(phone, css);
   assert.doesNotMatch(css, /\.connection\s*\{[^}]*font-size:\s*0/u);
   assert.doesNotMatch(hiddenOnPhone, /\.connection\b/u);
+  assert.doesNotMatch(hiddenOnPhone, /\.brand\b/u, "the logo is the way home on phones too");
   assert.match(css, /\.topbar__trail\s*\{[^}]*min-width:\s*0/u);
   assert.match(phone, /\.topbar__trail\s*\{[^}]*flex:\s*1 1 auto/u);
   assert.match(phone, /\.top-actions\s*\{[^}]*flex:\s*0 0 auto/u);

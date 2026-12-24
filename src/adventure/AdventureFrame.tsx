@@ -1,4 +1,4 @@
-import { ChartColumn, Library, NotebookPen, RotateCcwClock, TrainTrack } from "lucide-react";
+import { ChartColumn, Library, MapPin, NotebookPen, RotateCcwClock, TrainTrack } from "lucide-react";
 import { ViewTransition } from "react";
 import type { User } from "@/services/contracts";
 import { shouldShowLanding } from "../landing/entry";
@@ -59,6 +59,7 @@ export function AdventureTopbar({ view, station, firstUseNeedsWorkspace, tripRun
       <a
         className="brand"
         href="/"
+        aria-label="Viễn Du"
         onClick={(e) => {
           if (logoLeavesApp(window.location, tripRunning)) return;
           e.preventDefault();
@@ -70,7 +71,7 @@ export function AdventureTopbar({ view, station, firstUseNeedsWorkspace, tripRun
       </a>
       {/* Phones only: the page name, since the sections sit at the bottom edge there. */}
       <span className="topbar__trail">
-        <strong>{nav.find((n) => n.id === view)?.label ?? pageNames[view] ?? "Hành trình"}</strong>
+        <strong>{nav.find((n) => n.id === view)?.mobileLabel ?? pageNames[view] ?? "Hành trình"}</strong>
       </span>
       <nav aria-label="Điều hướng chính">
         {nav.map((n) => {
@@ -99,7 +100,7 @@ export function AdventureTopbar({ view, station, firstUseNeedsWorkspace, tripRun
       <div className="top-actions">
         {station && !stationShownInPage.has(view) && (
           <button type="button" className="topbar-station" aria-label={`Ga hiện tại: ${station}. Mở bản đồ`} onClick={() => go("map")}>
-            <TrainIcon />
+            <MapPin {...navIcon} />
             <span>{station}</span>
           </button>
         )}

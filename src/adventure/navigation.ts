@@ -1,4 +1,5 @@
 import { addTransitionType, startTransition, useEffect, useState } from "react";
+import { shouldShowLanding } from "../landing/entry.ts";
 
 export function isStudyWorkspaceView(view: string): boolean {
   return view === "station" || view === "ticket";
@@ -27,6 +28,17 @@ export function replaceBrowserView(next: string): void {
   if (url.href === window.location.href) return;
   window.history.replaceState(null, "", url);
   window.dispatchEvent(new PopStateEvent("popstate"));
+}
+
+/**
+ * Back to the bare site root leaves for the landing page. A reload closes the
+ * workspace the way closing the tab does. A running trip stays in the app
+ * instead, as it does for the logo.
+ */
+export function followBackToLanding(tripRunning: boolean): void {
+  if (!shouldShowLanding(window.location)) return;
+  if (tripRunning) replaceBrowserView("station");
+  else window.location.reload();
 }
 
 function readView(): string {

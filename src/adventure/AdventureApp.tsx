@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, ViewTransition } from "react";
-import { canonicalStudyView, isStudyWorkspaceView, replaceBrowserView, useBrowserView } from "./navigation";
+import { canonicalStudyView, followBackToLanding, isStudyWorkspaceView, replaceBrowserView, useBrowserView } from "./navigation";
 import { useAuthStore } from "@/store/authStore";
 import { getAuthGeneration, post, request } from "@/services/api";
 import { postGuestAi, startGuestAiSession } from "@/services/guestAiApi";
@@ -304,6 +304,12 @@ function AdventureWorkspace() {
   const hasActiveTrip = Boolean(saved.active);
   const synchronizedTripInLobby = isSynchronizedTrip(saved.snapshot?.group?.trip) &&
     saved.snapshot.group.trip.status === "departed";
+  const tripRunning = hasActiveTrip || synchronizedTripInLobby;
+  useEffect(() => {
+    const back = () => followBackToLanding(tripRunning);
+    window.addEventListener("popstate", back);
+    return () => window.removeEventListener("popstate", back);
+  }, [tripRunning]);
   const studyFullscreen = useStudyFullscreen(view === "focus" && hasActiveTrip);
   const [exclusive, setExclusive] = useState(false);
   useEffect(() => {
@@ -3781,7 +3787,7 @@ function AdventureWorkspace() {
           view={view}
           station={firstUseNeedsWorkspace ? undefined : stations[mapProgress.station]}
           firstUseNeedsWorkspace={firstUseNeedsWorkspace}
-          tripRunning={hasActiveTrip || synchronizedTripInLobby}
+          tripRunning={tripRunning}
           user={user}
           online={online}
           authOffline={authOffline}
