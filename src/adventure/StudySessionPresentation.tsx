@@ -108,7 +108,7 @@ export function FocusStudyCompanion({
           <strong>{Math.min(100, Math.round((focused / target) * 100))}%</strong>
         </div>
         <progress className="study-companion__progress" value={Math.min(focused, target)} max={target} aria-label="Thời gian tập trung" />
-        <p className="study-companion__detail">{distractions} lần rời màn hình · không tính vào thời gian học</p>
+        <p className="study-companion__detail">{distractions} lần rời màn hình · lúc rời đi không tính vào thời gian học</p>
       </div>
     </section>
   );
@@ -151,7 +151,7 @@ export function SessionResultBoard({
           <dd className="summary-stats__note">
             {minutes === 0
               ? "Mỗi phút tập trung được 1 XP, dưới 1 phút thì chưa có. XP không đo mức độ thành thạo"
-              : "Ghi nhận thời gian tập trung, không đo mức độ thành thạo"}
+              : "XP tính theo thời gian tập trung, không đo mức độ thành thạo"}
           </dd>
         </div>
         <div>

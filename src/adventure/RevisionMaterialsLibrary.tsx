@@ -43,7 +43,7 @@ export function RevisionMaterialsLibrary({
     <header className="page-top">
       <div>
         <h1 id="revision-materials-library-title" tabIndex={-1}>Thư viện tài liệu ôn tập</h1>
-        <p>Kiểm tra nội dung trước khi dùng tài liệu trong kế hoạch ôn tập.</p>
+        <p>Kiểm tra nội dung trước khi dùng tài liệu trong buổi học.</p>
       </div>
     </header>
     <div className="revision-materials-library__add-actions" role="group" aria-label="Thêm tài liệu ôn tập">
@@ -89,10 +89,10 @@ export function RevisionMaterialsLibrary({
                 <button
                   type="button"
                   className="revision-materials-library__entry-action revision-materials-library__entry-action--use"
-                  aria-label={`Dùng ${entry.name} cho kế hoạch`}
+                  aria-label={`Dùng ${entry.name} để học`}
                   disabled={!reviewed}
                   onClick={() => onUseInPlan(entry.id)}
-                >Dùng cho kế hoạch</button>
+                >Dùng để học</button>
               </div>
             </article>
           </li>;

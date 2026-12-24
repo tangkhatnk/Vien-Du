@@ -106,7 +106,7 @@ test("only reviewed entries can be used in a plan while every entry can open its
   const markup = render();
   const tree = treeFor();
   const buttons = buttonsIn(tree);
-  const useButtons = buttons.filter((button) => buttonText(button) === "Dùng cho kế hoạch");
+  const useButtons = buttons.filter((button) => buttonText(button) === "Dùng để học");
   const previewButtons = buttons.filter((button) => buttonText(button) === "Xem trước");
   const previewed = [];
   const planned = [];
@@ -124,7 +124,7 @@ test("only reviewed entries can be used in a plan while every entry can open its
   assert.equal(previewButtons.length, 3);
   assert.match(markup, /aria-label="Xem trước: Vật lý — Năng lượng tái tạo"/u);
   interactiveButtons.find((button) => button.props["aria-label"] === "Xem trước: Lược sử khí hậu Việt Nam").props.onClick(trigger);
-  interactiveButtons.find((button) => button.props["aria-label"] === "Dùng Vật lý — Năng lượng tái tạo cho kế hoạch").props.onClick();
+  interactiveButtons.find((button) => button.props["aria-label"] === "Dùng Vật lý — Năng lượng tái tạo để học").props.onClick();
   assert.deepEqual(previewed, [{ id: "needs-review-id", trigger: trigger.currentTarget }]);
   assert.deepEqual(planned, ["reviewed-id"]);
 });

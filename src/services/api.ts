@@ -173,11 +173,20 @@ async function decode<T>(response: Response, path?: string): Promise<T> {
   return body as T;
 }
 // Server messages meant for students are written in Vietnamese; English ones are
-// internal ("Gemini is not configured") and must not reach the page.
+// internal ("Gemini is not configured") and must not reach the page. Validation
+// failures arrive as a JSON list, which can hold Vietnamese text and is internal too.
 const VIETNAMESE_LETTER = /[À-ỹ]/u;
+const STATUS_MESSAGES: Record<number, string> = {
+  401: "Bạn cần đăng nhập lại.",
+  403: "Bạn không có quyền thực hiện thao tác này.",
+  404: "Không tìm thấy nội dung này.",
+  413: "Nội dung gửi lên quá lớn. Hãy rút gọn rồi thử lại.",
+  429: "Bạn thao tác quá nhiều lần. Hãy chờ một lát rồi thử lại.",
+  503: "Dịch vụ này đang tạm ngưng. Hãy thử lại sau ít phút.",
+};
 export function problemMessage(status: number, detail: unknown): string {
-  if (typeof detail === "string" && (status < 500 || VIETNAMESE_LETTER.test(detail))) return detail;
-  if (status === 503) return "Dịch vụ này đang tạm ngưng. Hãy thử lại sau ít phút.";
+  if (typeof detail === "string" && VIETNAMESE_LETTER.test(detail) && !detail.startsWith("[")) return detail;
+  if (STATUS_MESSAGES[status]) return STATUS_MESSAGES[status];
   if (status >= 500) return `Máy chủ tạm thời không phản hồi (HTTP ${status}). Hãy thử lại sau.`;
   return "Không thực hiện được yêu cầu. Hãy thử lại.";
 }

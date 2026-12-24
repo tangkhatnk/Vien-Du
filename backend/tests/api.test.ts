@@ -955,7 +955,7 @@ it("rejects incoherent partial corrections, audits atomically, and tombstones su
   const incoherentReset = await app.inject({ method: "PATCH", url: `/api/v1/admin/sessions/${id}`, headers: adminHeaders,
     payload: { expectedVersion: 1, reason: "Reset study measurement", changes: { actualStudySeconds: null } } });
   expect(incoherentReset.statusCode).toBe(422);
-  expect(incoherentReset.json().detail).toBe("Thời lượng đã trôi qua phải bao gồm thời gian học và thời gian nghỉ.");
+  expect(incoherentReset.json().detail).toBe("Tổng thời lượng phải bao gồm thời gian học và thời gian nghỉ.");
   expect((await app.inject({ url: `/api/v1/admin/sessions/${id}`, headers: adminHeaders })).json())
     .toMatchObject({ correctionVersion: 1, metrics: { actualStudySeconds: 20, actualBreakSeconds: 10 } });
 

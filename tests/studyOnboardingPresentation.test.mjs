@@ -87,8 +87,8 @@ test("goal and duration are each asked on a single step", () => {
 test("a missing answer disables Continue and says what is needed", () => {
   const cases = [
     [at(1, { survey: { ...at(1).survey, goal: "" } }), /Viết mục tiêu từ 3 ký tự trở lên/u],
-    [at(2, { survey: { ...at(2).survey, preferredMinutes: null } }), /Nhập số phút nguyên từ 1 đến 240/u],
-    [at(3), /Chọn một ý ở trên/u],
+    [at(2, { survey: { ...at(2).survey, preferredMinutes: null } }), /Nhập số nguyên từ 1 đến 240/u],
+    [at(3), /Chọn một mục ở trên/u],
   ];
   for (const [progress, hint] of cases) {
     const html = markup(progress);
@@ -124,9 +124,9 @@ test("the ticket repeats the answers and leaves starting the clock to the learne
   assert.match(html, /Hóa học/u);
   assert.match(html, /45 phút/u);
   assert.match(html, /Đồng hồ chỉ chạy khi bạn bấm/u);
-  assert.match(html, /làm 3 câu hỏi ôn lại/u);
+  assert.match(html, /làm 3 câu hỏi ôn tập/u);
   assert.match(html, /Tới chỗ bắt đầu học/u);
-  assert.doesNotMatch(markup(at(4, { sourceChoice: "none" }), { reviewCount: 0 }), /câu hỏi ôn lại/u);
+  assert.doesNotMatch(markup(at(4, { sourceChoice: "none" }), { reviewCount: 0 }), /câu hỏi ôn tập/u);
 });
 
 test("locked drafts stay read-only while the learner can still leave the guide", () => {

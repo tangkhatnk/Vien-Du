@@ -168,7 +168,7 @@ export function adminSessionDraftValidationError(
     return "Chủ đề mới cần có từ 1 đến 100 ký tự.";
   const limits = {
     targetSeconds: { minimum: 60, maximum: 14400, integer: true, label: "Thời lượng học dự kiến" },
-    elapsedSeconds: { minimum: 0, maximum: 32400, integer: false, label: "Thời lượng đã trôi qua" },
+    elapsedSeconds: { minimum: 0, maximum: 32400, integer: false, label: "Tổng thời lượng" },
     actualStudySeconds: { minimum: 0, maximum: 14400, integer: false, label: "Thời gian học thực tế" },
     focusedSeconds: { minimum: 0, maximum: 14400, integer: false, label: "Thời gian tập trung" },
     actualBreakSeconds: { minimum: 0, maximum: 32400, integer: false, label: "Thời gian nghỉ thực tế" },
@@ -190,7 +190,7 @@ export function adminSessionDraftValidationError(
       const total = Number(draft.quizTotal);
       if (draft.quizScore === "" || draft.quizTotal === "" || !Number.isInteger(score) || !Number.isInteger(total) ||
         score < 0 || score > 1000 || total < 1 || total > 1000 || score > total) {
-        return "Hãy nhập điểm và tổng số câu hợp lệ, hoặc đặt lại kết quả theo dữ liệu đo.";
+        return "Hãy nhập điểm và tổng số câu hợp lệ, hoặc đặt lại kết quả ban đầu.";
       }
     }
   }
@@ -202,7 +202,7 @@ export function adminSessionDraftValidationError(
   const actualBreakSeconds = changes.actualBreakSeconds === null ? detail.measuredMetrics.actualBreakSeconds : changes.actualBreakSeconds ?? detail.metrics.actualBreakSeconds;
   if (actualStudySeconds > targetSeconds) return "Thời gian học thực tế không thể vượt thời lượng mục tiêu.";
   if (focusedSeconds > actualStudySeconds) return "Thời gian tập trung không thể vượt thời gian học thực tế.";
-  if (elapsedSeconds < actualStudySeconds + actualBreakSeconds) return "Thời lượng đã trôi qua phải bao gồm thời gian học và nghỉ thực tế.";
+  if (elapsedSeconds < actualStudySeconds + actualBreakSeconds) return "Tổng thời lượng phải bao gồm thời gian học và nghỉ thực tế.";
   return "";
 }
 
@@ -647,7 +647,7 @@ export function AdminAuditView({ actions, loading, error, total, offset, onOffse
         {actions.map((item, index) => <li key={item.createdAt + "-" + item.actorId + "-" + index}>
           <div className="admin-audit-heading"><strong>{item.action === "profile" ? "Chỉnh sửa tên" : item.action === "deletion" ? "Xóa / khôi phục tài khoản" : item.action === "role" ? "Thay đổi quyền quản trị" : "Thay đổi trạng thái tài khoản"}</strong><time dateTime={item.createdAt}>{utcTime(item.createdAt)}</time></div>
           <p>Người thực hiện: <code>{item.actorId}</code></p>
-          <p>Mục tiêu: <code>{item.targetId}</code></p>
+          <p>Tài khoản được thay đổi: <code>{item.targetId}</code></p>
           <p>Quyền: {adminRoleLabel(item.before.isAdmin)} → {adminRoleLabel(item.after.isAdmin)}</p>
           <p>Trạng thái: {item.before.deleted ? "Đã xóa" : adminStatusLabel(item.before.suspended)} → {item.after.deleted ? "Đã xóa" : adminStatusLabel(item.after.suspended)}</p>
           {item.action === "profile" && <p>Tên: {item.before.name} → {item.after.name}</p>}
@@ -661,7 +661,11 @@ export function AdminAuditView({ actions, loading, error, total, offset, onOffse
 }
 
 function adminMetricSource(source: "measured" | "corrected") {
-  return source === "corrected" ? "Đã chỉnh sửa" : "Theo dữ liệu đo";
+  return source === "corrected" ? "Đã chỉnh sửa" : "Chưa chỉnh sửa";
+}
+
+function adminQuizResult({ quizScore, quizTotal }: { quizScore: number | null; quizTotal: number | null }) {
+  return quizScore === null || quizTotal === null ? "Chưa chấm" : `${quizScore}/${quizTotal}`;
 }
 
 function adminMetricValue(value: string | number | boolean | null) {
@@ -793,8 +797,8 @@ export function AdminSessionEditor({
         <div className="admin-session-edit-grid">
           <label htmlFor="admin-session-goal">Mục tiêu riêng
             <input id="admin-session-goal" maxLength={500} value={draft.goal} disabled={mutationBusy} onChange={(event) => updateField("goal", event.target.value)} />
-            <small>Đang áp dụng: {adminMetricValue(detail.goal)} · Theo ghi nhận ban đầu: {adminMetricValue(detail.measuredContent.goal)} · {adminMetricSource(detail.metricSources.goal)}</small>
-            <button type="button" disabled={mutationBusy || detail.metricSources.goal !== "corrected"} onClick={() => resetField("goal")}>Đặt lại theo dữ liệu đo</button>
+            <small>Đang áp dụng: {adminMetricValue(detail.goal)} · Ban đầu: {adminMetricValue(detail.measuredContent.goal)} · {adminMetricSource(detail.metricSources.goal)}</small>
+            <button type="button" disabled={mutationBusy || detail.metricSources.goal !== "corrected"} onClick={() => resetField("goal")}>Đặt lại giá trị ban đầu</button>
           </label>
           <label htmlFor="admin-session-topic">Chủ đề
             <input id="admin-session-topic" maxLength={100} value={draft.topic} list="admin-session-topic-suggestions" disabled={mutationBusy} onChange={(event) => updateField("topic", event.target.value)} />
@@ -802,38 +806,38 @@ export function AdminSessionEditor({
               {studyTopics.map((topic) => <option key={topic.id} value={topic.id} label={`${topic.name} (${topic.id})`} />)}
             </datalist>
             <small>Chọn mã chủ đề trong danh sách gợi ý. Giá trị cũ ngoài danh sách vẫn được giữ nếu bạn không đổi.</small>
-            <small>Đang áp dụng: {detail.topic} · Theo ghi nhận ban đầu: {detail.measuredContent.topic} · {adminMetricSource(detail.metricSources.topic)}</small>
-            <button type="button" disabled={mutationBusy || detail.metricSources.topic !== "corrected"} onClick={() => resetField("topic")}>Đặt lại theo dữ liệu đo</button>
+            <small>Đang áp dụng: {detail.topic} · Ban đầu: {detail.measuredContent.topic} · {adminMetricSource(detail.metricSources.topic)}</small>
+            <button type="button" disabled={mutationBusy || detail.metricSources.topic !== "corrected"} onClick={() => resetField("topic")}>Đặt lại giá trị ban đầu</button>
           </label>
           <label htmlFor="admin-session-target">Thời lượng học dự kiến (giây)
             <input id="admin-session-target" type="number" min={60} max={14400} step="1" value={draft.targetSeconds} disabled={mutationBusy} onChange={(event) => updateField("targetSeconds", event.target.value)} />
-            <small>Đang áp dụng: {adminMetricValue(detail.metrics.targetSeconds)} · Theo ghi nhận ban đầu: {adminMetricValue(detail.measuredMetrics.targetSeconds)} · {adminMetricSource(detail.metricSources.targetSeconds)}</small>
-            <button type="button" disabled={mutationBusy || detail.metricSources.targetSeconds !== "corrected"} onClick={() => resetField("targetSeconds")}>Đặt lại theo dữ liệu đo</button>
+            <small>Đang áp dụng: {adminMetricValue(detail.metrics.targetSeconds)} · Ban đầu: {adminMetricValue(detail.measuredMetrics.targetSeconds)} · {adminMetricSource(detail.metricSources.targetSeconds)}</small>
+            <button type="button" disabled={mutationBusy || detail.metricSources.targetSeconds !== "corrected"} onClick={() => resetField("targetSeconds")}>Đặt lại giá trị ban đầu</button>
           </label>
-          <label htmlFor="admin-session-elapsed">Thời lượng đã trôi qua (giây)
+          <label htmlFor="admin-session-elapsed">Tổng thời lượng (giây)
             <input id="admin-session-elapsed" type="number" min={0} max={32400} step="any" value={draft.elapsedSeconds} disabled={mutationBusy} onChange={(event) => updateField("elapsedSeconds", event.target.value)} />
-            <small>Đang áp dụng: {adminMetricValue(detail.metrics.elapsedSeconds)} · Theo ghi nhận ban đầu: {adminMetricValue(detail.measuredMetrics.elapsedSeconds)} · {adminMetricSource(detail.metricSources.elapsedSeconds)}</small>
-            <button type="button" disabled={mutationBusy || detail.metricSources.elapsedSeconds !== "corrected"} onClick={() => resetField("elapsedSeconds")}>Đặt lại theo dữ liệu đo</button>
+            <small>Đang áp dụng: {adminMetricValue(detail.metrics.elapsedSeconds)} · Ban đầu: {adminMetricValue(detail.measuredMetrics.elapsedSeconds)} · {adminMetricSource(detail.metricSources.elapsedSeconds)}</small>
+            <button type="button" disabled={mutationBusy || detail.metricSources.elapsedSeconds !== "corrected"} onClick={() => resetField("elapsedSeconds")}>Đặt lại giá trị ban đầu</button>
           </label>
           <label htmlFor="admin-session-actual-study">Thời gian học thực tế (giây)
             <input id="admin-session-actual-study" type="number" min={0} max={14400} step="any" value={draft.actualStudySeconds} disabled={mutationBusy} onChange={(event) => updateField("actualStudySeconds", event.target.value)} />
-            <small>Đang áp dụng: {adminMetricValue(detail.metrics.actualStudySeconds)} · Theo ghi nhận ban đầu: {adminMetricValue(detail.measuredMetrics.actualStudySeconds)} · {adminMetricSource(detail.metricSources.actualStudySeconds)}</small>
-            <button type="button" disabled={mutationBusy || detail.metricSources.actualStudySeconds !== "corrected"} onClick={() => resetField("actualStudySeconds")}>Đặt lại theo dữ liệu đo</button>
+            <small>Đang áp dụng: {adminMetricValue(detail.metrics.actualStudySeconds)} · Ban đầu: {adminMetricValue(detail.measuredMetrics.actualStudySeconds)} · {adminMetricSource(detail.metricSources.actualStudySeconds)}</small>
+            <button type="button" disabled={mutationBusy || detail.metricSources.actualStudySeconds !== "corrected"} onClick={() => resetField("actualStudySeconds")}>Đặt lại giá trị ban đầu</button>
           </label>
           <label htmlFor="admin-session-focused">Thời gian tập trung (giây)
             <input id="admin-session-focused" type="number" min={0} max={14400} step="any" value={draft.focusedSeconds} disabled={mutationBusy} onChange={(event) => updateField("focusedSeconds", event.target.value)} />
-            <small>Đang áp dụng: {adminMetricValue(detail.metrics.focusedSeconds)} · Theo ghi nhận ban đầu: {adminMetricValue(detail.measuredMetrics.focusedSeconds)} · {adminMetricSource(detail.metricSources.focusedSeconds)}</small>
-            <button type="button" disabled={mutationBusy || detail.metricSources.focusedSeconds !== "corrected"} onClick={() => resetField("focusedSeconds")}>Đặt lại theo dữ liệu đo</button>
+            <small>Đang áp dụng: {adminMetricValue(detail.metrics.focusedSeconds)} · Ban đầu: {adminMetricValue(detail.measuredMetrics.focusedSeconds)} · {adminMetricSource(detail.metricSources.focusedSeconds)}</small>
+            <button type="button" disabled={mutationBusy || detail.metricSources.focusedSeconds !== "corrected"} onClick={() => resetField("focusedSeconds")}>Đặt lại giá trị ban đầu</button>
           </label>
           <label htmlFor="admin-session-break">Thời gian nghỉ thực tế (giây)
             <input id="admin-session-break" type="number" min={0} max={32400} step="any" value={draft.actualBreakSeconds} disabled={mutationBusy} onChange={(event) => updateField("actualBreakSeconds", event.target.value)} />
-            <small>Đang áp dụng: {adminMetricValue(detail.metrics.actualBreakSeconds)} · Theo ghi nhận ban đầu: {adminMetricValue(detail.measuredMetrics.actualBreakSeconds)} · {adminMetricSource(detail.metricSources.actualBreakSeconds)}</small>
-            <button type="button" disabled={mutationBusy || detail.metricSources.actualBreakSeconds !== "corrected"} onClick={() => resetField("actualBreakSeconds")}>Đặt lại theo dữ liệu đo</button>
+            <small>Đang áp dụng: {adminMetricValue(detail.metrics.actualBreakSeconds)} · Ban đầu: {adminMetricValue(detail.measuredMetrics.actualBreakSeconds)} · {adminMetricSource(detail.metricSources.actualBreakSeconds)}</small>
+            <button type="button" disabled={mutationBusy || detail.metricSources.actualBreakSeconds !== "corrected"} onClick={() => resetField("actualBreakSeconds")}>Đặt lại giá trị ban đầu</button>
           </label>
           <label htmlFor="admin-session-distractions">Số lần rời màn hình học
             <input id="admin-session-distractions" type="number" min={0} max={10000} step="1" value={draft.distractions} disabled={mutationBusy} onChange={(event) => updateField("distractions", event.target.value)} />
-            <small>Đang áp dụng: {adminMetricValue(detail.metrics.distractions)} · Theo ghi nhận ban đầu: {adminMetricValue(detail.measuredMetrics.distractions)} · {adminMetricSource(detail.metricSources.distractions)}</small>
-            <button type="button" disabled={mutationBusy || detail.metricSources.distractions !== "corrected"} onClick={() => resetField("distractions")}>Đặt lại theo dữ liệu đo</button>
+            <small>Đang áp dụng: {adminMetricValue(detail.metrics.distractions)} · Ban đầu: {adminMetricValue(detail.measuredMetrics.distractions)} · {adminMetricSource(detail.metricSources.distractions)}</small>
+            <button type="button" disabled={mutationBusy || detail.metricSources.distractions !== "corrected"} onClick={() => resetField("distractions")}>Đặt lại giá trị ban đầu</button>
           </label>
           <fieldset className="admin-session-quiz-edit">
             <legend>Kết quả ôn tập của buổi học</legend>
@@ -843,8 +847,8 @@ export function AdminSessionEditor({
             <label htmlFor="admin-session-quiz-total">Tổng số câu
               <input id="admin-session-quiz-total" type="number" min={1} max={1000} step="1" value={draft.quizTotal} disabled={mutationBusy} onChange={(event) => updateField("quizTotal", event.target.value)} />
             </label>
-            <small>Điểm ban đầu: {adminMetricValue(detail.measuredMetrics.quizScore)}/{adminMetricValue(detail.measuredMetrics.quizTotal)} · Đang áp dụng: {adminMetricValue(detail.metrics.quizScore)}/{adminMetricValue(detail.metrics.quizTotal)} · {adminMetricSource(detail.metricSources.quizResult)}. Chỉnh sửa này không đổi nhận xét hoặc bài chấm ban đầu.</small>
-            <button type="button" disabled={mutationBusy || detail.metricSources.quizResult !== "corrected"} onClick={() => resetField("quizResult")}>Đặt lại theo dữ liệu đo</button>
+            <small>Điểm ban đầu: {adminQuizResult(detail.measuredMetrics)} · Đang áp dụng: {adminQuizResult(detail.metrics)} · {adminMetricSource(detail.metricSources.quizResult)}. Chỉnh sửa này không đổi nhận xét hoặc bài chấm ban đầu.</small>
+            <button type="button" disabled={mutationBusy || detail.metricSources.quizResult !== "corrected"} onClick={() => resetField("quizResult")}>Đặt lại giá trị ban đầu</button>
           </fieldset>
         </div>
         <p className="admin-analysis-note">Thời gian nghỉ dự kiến và trạng thái hoàn tất được tính tự động nên không sửa trực tiếp được. Mọi thời lượng tính bằng giây; số thập phân được giữ nguyên.</p>
