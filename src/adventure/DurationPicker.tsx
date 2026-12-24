@@ -116,6 +116,82 @@ export function DurationPickerControls({
   );
 }
 
+/** Which parts of a duration and break plan are usable, and the total they add up to. */
+function readDurationPlan(value: number, breakCount: number, breakMinutes: number) {
+  const durationValid = Number.isSafeInteger(value) && value >= 1 && value <= 240;
+  const maxBreakCount = durationValid ? Math.min(10, value - 1) : 0;
+  const breakCountValid = Number.isSafeInteger(breakCount) &&
+    breakCount >= 0 && breakCount <= maxBreakCount;
+  // A zero count makes the rest duration irrelevant, including while it is blank.
+  const breakMinutesValid = breakCount === 0 || (
+    Number.isSafeInteger(breakMinutes) && breakMinutes >= 1 && breakMinutes <= 30
+  );
+  const breakPlan: BreakPlan | undefined = breakCount > 0
+    ? { count: breakCount, seconds: breakMinutes * 60 }
+    : undefined;
+  const totalSeconds = durationValid && breakCountValid && breakMinutesValid
+    ? totalDurationSeconds(value * 60, breakPlan)
+    : null;
+  return { durationValid, maxBreakCount, breakCountValid, breakMinutesValid, breakPlan, totalSeconds };
+}
+
+/** The whole trip in one number, with the exact legs behind a disclosure. */
+export function DurationTotal({ value, breakCount, breakMinutes }: {
+  value: number;
+  breakCount: number;
+  breakMinutes: number;
+}) {
+  const { breakPlan, totalSeconds } = readDurationPlan(value, breakCount, breakMinutes);
+  const timeline: string[] = [];
+  if (totalSeconds !== null) {
+    let cursor = 0;
+    for (const interval of breakCount > 0 ? breakWindows(0, value * 60, breakPlan) : []) {
+      const studySeconds = (interval.start - cursor) / 1000;
+      if (studySeconds > 0) timeline.push(`Học ${clockTime(studySeconds)}`);
+      timeline.push(`Nghỉ ${clockTime((interval.end - interval.start) / 1000)}`);
+      cursor = interval.end;
+    }
+    const lastStudySeconds = (totalSeconds * 1000 - cursor) / 1000;
+    if (lastStudySeconds > 0) timeline.push(`Học ${clockTime(lastStudySeconds)}`);
+  }
+  return (
+    <section className="duration-total">
+      {totalSeconds === null ? (
+        <p className="duration-total-invalid" aria-live="polite">
+          Hãy sửa thời gian học và lịch nghỉ để xem tổng thời lượng.
+        </p>
+      ) : (
+        <>
+          <div className="duration-total-summary" aria-live="polite" aria-atomic="true">
+            <div className="duration-total-heading">
+              <span>Tổng thời lượng</span>
+              <strong>{totalSeconds / 60} phút</strong>
+            </div>
+            <p className="duration-total-detail">
+              {breakCount > 0
+                ? `${value} phút học · ${breakCount} lần nghỉ × ${breakMinutes} phút`
+                : `${value} phút học liên tục`}
+            </p>
+            {breakCount > 0 && (
+              <p className="duration-total-explanation">
+                {breakCount + 1} chặng học, chia đều {value} phút học.
+              </p>
+            )}
+          </div>
+          {breakCount > 0 && (
+            <details className="duration-details">
+              <summary>Xem lịch từng chặng</summary>
+              <p className="duration-timeline" aria-label="Trình tự phiên học">
+                {timeline.join(" → ")}
+              </p>
+            </details>
+          )}
+        </>
+      )}
+    </section>
+  );
+}
+
 export function DurationPicker({
   value,
   onChange,
@@ -125,6 +201,7 @@ export function DurationPicker({
   onBreakMinutesChange,
   durationLocked = false,
   breaksLocked = false,
+  showTotal = true,
 }: {
   value: number;
   onChange: (minutes: number) => void;
@@ -134,6 +211,8 @@ export function DurationPicker({
   onBreakMinutesChange?: (minutes: number) => void;
   durationLocked?: boolean;
   breaksLocked?: boolean;
+  /** Off when the caller shows DurationTotal itself, as the ticket stub does. */
+  showTotal?: boolean;
 }) {
   const id = useId();
   const durationHelpId = `${id}-duration-help`;
@@ -142,38 +221,8 @@ export function DurationPicker({
   const breakErrorId = `${id}-break-error`;
   const canConfigureBreaks = Boolean(onBreakCountChange && onBreakMinutesChange);
 
-  const durationValid = Number.isSafeInteger(value) && value >= 1 && value <= 240;
-  const maxBreakCount = durationValid ? Math.min(10, value - 1) : 0;
-  const breakCountValid = Number.isSafeInteger(breakCount) &&
-    breakCount >= 0 && breakCount <= maxBreakCount;
-  // A zero count makes the rest duration irrelevant, including while it is blank.
-  const breakMinutesValid = breakCount === 0 || (
-    Number.isSafeInteger(breakMinutes) && breakMinutes >= 1 && breakMinutes <= 30
-  );
-  const breakInputsValid = breakCountValid && breakMinutesValid;
-  const previewValid = durationValid && breakInputsValid;
-  const breakPlan: BreakPlan | undefined = breakCount > 0
-    ? { count: breakCount, seconds: breakMinutes * 60 }
-    : undefined;
-  const breakIntervals = previewValid && breakCount > 0
-    ? breakWindows(0, value * 60, breakPlan)
-    : [];
-  const totalSeconds = previewValid
-    ? totalDurationSeconds(value * 60, breakPlan)
-    : null;
-
-  const timeline: string[] = [];
-  if (previewValid && totalSeconds !== null) {
-    let cursor = 0;
-    for (const interval of breakIntervals) {
-      const studySeconds = (interval.start - cursor) / 1000;
-      if (studySeconds > 0) timeline.push(`Học ${clockTime(studySeconds)}`);
-      timeline.push(`Nghỉ ${clockTime((interval.end - interval.start) / 1000)}`);
-      cursor = interval.end;
-    }
-    const lastStudySeconds = (totalSeconds * 1000 - cursor) / 1000;
-    if (lastStudySeconds > 0) timeline.push(`Học ${clockTime(lastStudySeconds)}`);
-  }
+  const { durationValid, maxBreakCount, breakCountValid, breakMinutesValid } =
+    readDurationPlan(value, breakCount, breakMinutes);
 
   const breakError = !breakCountValid
     ? "Số lượt nghỉ là số nguyên từ 0 đến 10 và phải ít hơn số phút học."
@@ -251,41 +300,8 @@ export function DurationPicker({
         </p>
       )}
 
-      {canConfigureBreaks && (
-        <section className="duration-total">
-          {totalSeconds === null ? (
-            <p className="duration-total-invalid" aria-live="polite">
-              Hãy sửa thời gian học và lịch nghỉ để xem tổng thời lượng.
-            </p>
-          ) : (
-            <>
-              <div className="duration-total-summary" aria-live="polite" aria-atomic="true">
-                <div className="duration-total-heading">
-                  <span>Tổng thời lượng</span>
-                  <strong>{totalSeconds / 60} phút</strong>
-                </div>
-                <p className="duration-total-detail">
-                  {breakCount > 0
-                    ? `${value} phút học · ${breakCount} lần nghỉ × ${breakMinutes} phút`
-                    : `${value} phút học liên tục`}
-                </p>
-                {breakCount > 0 && (
-                  <p className="duration-total-explanation">
-                    {breakCount + 1} chặng học, chia đều {value} phút học.
-                  </p>
-                )}
-              </div>
-              {breakCount > 0 && (
-                <details className="duration-details">
-                  <summary>Xem lịch từng chặng</summary>
-                  <p className="duration-timeline" aria-label="Trình tự phiên học">
-                    {timeline.join(" → ")}
-                  </p>
-                </details>
-              )}
-            </>
-          )}
-        </section>
+      {canConfigureBreaks && showTotal && (
+        <DurationTotal value={value} breakCount={breakCount} breakMinutes={breakMinutes} />
       )}
     </div>
   );

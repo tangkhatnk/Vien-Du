@@ -33,6 +33,7 @@ import {
   eligiblePublicMaterialSummaryCandidates,
   type PublicMaterialSummaryCandidate,
 } from "@/services/publicMaterialSummary";
+import { DurationTotal } from "./DurationPicker";
 import { StudyWorkspaceSettings } from "./StudyWorkspaceSettings";
 import { ExperimentResults } from "./ExperimentResults";
 import { PublicReport } from "./PublicReport";
@@ -3885,10 +3886,7 @@ function AdventureWorkspace() {
                 <>
                   <StudyPlanWorkspace
                     goal={goal}
-                    subject={ticketTopicName}
                     preferredMinutes={minutes}
-                    breakCount={breakCount}
-                    breakMinutes={breakMinutes}
                     plan={selectedStudyPlan}
                     stepStates={studyPlanStepStates}
                     selectedStepId={selectedStudyPlanStep?.id ?? ""}
@@ -3909,6 +3907,7 @@ function AdventureWorkspace() {
                   >
                   <div className="boarding-preparation">
                     <section className="panel form departure-settings" aria-labelledby="departure-ticket-title">
+                      <div className="departure-ticket__body">
                       <h2 id="departure-ticket-title">Chuyến tiếp theo</h2>
                       <StudyWorkspaceSettings
                         goal={goal}
@@ -3939,6 +3938,10 @@ function AdventureWorkspace() {
                         }}
                       />
                       <p className="material-hint">Mục tiêu có thể hiện trong lịch sử phiên học, nên tránh ghi thông tin riêng tư.</p>
+                      </div>
+                      <div className="departure-ticket__stub ticket-stub-surface">
+                      <p className="departure-ticket__from"><span>Khởi hành từ</span> {stations[journey?.station ?? 0]}</p>
+                      <DurationTotal value={minutes} breakCount={breakCount} breakMinutes={breakMinutes} />
                       <button
                         ref={boardingStartRef}
                         className="primary"
@@ -3983,6 +3986,7 @@ function AdventureWorkspace() {
                           Tiếp tục phiên đang mở
                         </button>
                       )}
+                      </div>
                     </section>
                     <details className="trip-customize" ref={attachTripCustomize}>
                       <summary>
