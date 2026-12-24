@@ -85,9 +85,9 @@ export default function LandingPage({ onEnter }: { onEnter: () => void }) {
 
       <section className="landing-hero" aria-labelledby="landing-title">
         <div className="landing-wrap landing-hero__sign">
-          <h1 id="landing-title">App học tập trung cho học sinh</h1>
+          <h1 id="landing-title">Giúp học sinh tập trung học</h1>
           <p>
-            Mỗi phiên học là một chuyến tàu. Bạn đặt mục tiêu, tàu chạy khi bạn học
+            Mỗi buổi học là một chuyến tàu. Bạn đặt mục tiêu, tàu chạy khi bạn học
             và vào ga khi hết giờ.
           </p>
           <div className="landing-hero__action">
@@ -123,8 +123,8 @@ export default function LandingPage({ onEnter }: { onEnter: () => void }) {
           <div className="landing-copy landing-copy--row">
             <h2 id="landing-focus" tabIndex={-1}>Đồng hồ chạy theo giờ thật</h2>
             <p>
-              Rời màn học được tính là một lần xao nhãng, và sương phủ kín cảnh tàu
-              cho tới khi bạn quay lại. Giờ nghỉ đã đặt thì không tính.
+              Mỗi lần rời màn hình học được tính là một lần xao nhãng, và sương phủ kín cảnh
+              tàu cho tới khi bạn quay lại. Giờ nghỉ đã đặt thì không tính.
             </p>
           </div>
           <div className="landing-stage quiet-focus-canvas__stage ride__card" inert>
@@ -135,7 +135,7 @@ export default function LandingPage({ onEnter }: { onEnter: () => void }) {
               <p className="landing-stage__goal">{goal}</p>
               <p>Lượt học 1/3</p>
               <StageClock control={clock} />
-              <p className="landing-stage__away">Đang rời phiên · đồng hồ vẫn chạy</p>
+              <p className="landing-stage__away">Bạn đang rời màn hình học · đồng hồ vẫn chạy</p>
             </div>
           </div>
         </div>
@@ -151,7 +151,7 @@ export default function LandingPage({ onEnter }: { onEnter: () => void }) {
             </p>
             <ul className="landing-points">
               <li>Chữ trong ảnh và PDF quét được đọc ngay trên máy, cả tiếng Việt và tiếng Anh.</li>
-              <li>Câu trả lời sai chỉ ra phần cần ôn lại, lưu cùng nhật ký của phiên.</li>
+              <li>Câu trả lời sai cho biết phần cần ôn lại và được lưu trong nhật ký buổi học.</li>
             </ul>
           </div>
           <div className="landing-review ride__card" inert>
