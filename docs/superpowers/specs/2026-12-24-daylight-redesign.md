@@ -43,7 +43,9 @@ Học là một chuyến tàu ban ngày qua đồng quê Việt Nam. Nền giấ
 - Tên ga viết trên nền trời của cảnh tàu; tiến độ tới ga kế tiếp nằm trong một thẻ ở góc phải (dưới 900px: ngay dưới cảnh).
 - Dưới cảnh là một tấm vé để điền. Thân vé có mục tiêu, chủ đề, thời lượng và giải lao; cuống vé có ga khởi hành, tổng thời lượng và nút bắt đầu. Mỗi thông tin chỉ hiện một lần.
 - Thời lượng là một giá trị trên một hàng: ô nhập số nằm cạnh nhãn, bốn mốc nhanh và thanh trượt ở dưới.
+- Từ 700px trở lên, thân vé có hai hàng: mục tiêu cạnh chủ đề, rồi thời lượng cạnh giải lao. Ô mục tiêu cao theo nội dung; lời nhắc riêng tư nằm ngay dưới ô.
 - "Tùy chỉnh chuyến đi" vẫn là một mục mở rộng dưới vé, với quy tắc tự mở như trước. Lộ trình cá nhân nằm sau tấm vé vì đó là phần tùy chọn.
+- Lộ trình cá nhân là một tuyến ga nằm ngang, chi tiết của bước đang chọn ở ngay dưới. Nét liền là đoạn đã học, nét đứt là đoạn chưa tới. Từ 860px trở xuống, tuyến dựng dọc và chi tiết nằm phía trên.
 
 ## Màn tập trung
 
