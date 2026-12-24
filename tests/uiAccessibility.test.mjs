@@ -52,3 +52,13 @@ test("the journal's single column can shrink to a phone width", () => {
   const block = css.slice(css.indexOf(".study-journal {"), css.indexOf("}", css.indexOf(".study-journal {")));
   assert.match(block, /grid-template-columns: minmax\(0, 1fr\);/u);
 });
+
+test("selects drop native rendering, which Safari draws at half height, and keep room for their own arrow", () => {
+  const css = read("adventure.css");
+  const start = css.indexOf(".adventure select:not([multiple]) {");
+  assert.notEqual(start, -1);
+  const rule = css.slice(start, css.indexOf("\n}", start));
+  assert.match(rule, /appearance:\s*none/u);
+  assert.match(rule, /padding-right:\s*40px/u);
+  assert.match(rule, /background-image:\s*url\("data:image\/svg\+xml,/u);
+});
