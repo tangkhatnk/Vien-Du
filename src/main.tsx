@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client";
 import AdventureApp from "./adventure/AdventureApp";
 import { bootstrapThemePreference, ThemeProvider } from "./adventure/theme";
 import { shouldShowLanding } from "./landing/entry";
-import "@fontsource-variable/geist/wght.css";
+import "@fontsource-variable/nunito/wght.css";
 import "./adventure/theme.css";
 
 // Loaded only when shown, so the app bundle itself does not grow.

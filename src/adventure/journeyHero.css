@@ -66,9 +66,9 @@
   margin: 0;
   color: var(--text);
   font-size: clamp(var(--text-3xl), 7vw, var(--text-4xl));
-  font-weight: 600;
+  font-weight: 750;
   line-height: 1.04;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.025em;
   text-wrap: balance;
 }
 

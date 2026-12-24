@@ -25,7 +25,7 @@ Học là một chuyến tàu ban ngày qua đồng quê Việt Nam. Nền giấ
 
 ## Chữ
 
-Geist cho mọi chữ, đóng gói qua `@fontsource-variable/geist` (có bộ tiếng Việt), chạy offline trong Electron. Tên ga là chữ lớn nhất trong app, độ đậm 600.
+Nunito cho mọi chữ, đóng gói qua `@fontsource-variable/nunito` (có bộ tiếng Việt), chạy offline trong Electron. Tên ga là chữ lớn nhất trong app, độ đậm 750. Nunito được chọn vì dấu tiếng Việt thoáng, nét bo tròn hợp với tranh, chữ số dễ đọc ở đồng hồ.
 
 ## Hình vẽ
 
