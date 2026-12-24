@@ -1,5 +1,7 @@
 # Dựng lại giao diện: đợt 1 (token, khung app, trang ga)
 
+> Phần màu, chữ và hình vẽ đã được thay bằng `2026-12-24-daylight-redesign.md`.
+
 Ngày: 2026-12-16. Liên quan: #123.
 
 Đợt đầu của việc dựng lại giao diện web. Hành vi phiên học, vé, dải ga và cập ga trong `2026-12-11-train-journey-return.md` giữ nguyên; tài liệu này **thay mục "Khung app"** của spec đó.
