@@ -21,7 +21,7 @@ Manual study and local OCR work offline. Sign in only for account sync or admini
 
 ## A study session
 
-The bare site address on the web opens a short landing page: what Viễn Du is, followed by the app's own boarding ticket, focus screen, review questions and route map. **Bắt đầu học** (start studying) opens the app. Any other link, including the app's own `?view=` pages, and the Windows app open the app directly.
+The bare site address on the web opens a short landing page: what Viễn Du is, followed by the app's own boarding ticket, focus screen, review questions and route map. On wide screens it plays as a train ride driven by scrolling; small screens and reduced motion get the same content as a plain page. **Bắt đầu học** (start studying) opens the app. Any other link, including the app's own `?view=` pages, and the Windows app open the app directly.
 
 You start by describing what you want to learn. The app can suggest a plan, which you review or edit, and you can add study material that you have reviewed.
 
