@@ -9,6 +9,7 @@ import { resolve } from "node:path";
 const projectRoot = resolve(fileURLToPath(new URL("..", import.meta.url)));
 let vite;
 let AdventureTopbar;
+let logoLeavesApp;
 let ThemeProvider;
 
 before(async () => {
@@ -19,7 +20,7 @@ before(async () => {
     logLevel: "silent",
     server: { middlewareMode: true },
   });
-  ({ AdventureTopbar } = await vite.ssrLoadModule("/src/adventure/AdventureFrame.tsx"));
+  ({ AdventureTopbar, logoLeavesApp } = await vite.ssrLoadModule("/src/adventure/AdventureFrame.tsx"));
   ({ ThemeProvider } = await vite.ssrLoadModule("/src/adventure/theme.tsx"));
 });
 
@@ -30,6 +31,7 @@ after(async () => {
 function render(props) {
   return renderToStaticMarkup(React.createElement(ThemeProvider, null, React.createElement(AdventureTopbar, {
     firstUseNeedsWorkspace: false,
+    tripRunning: false,
     user: null,
     online: true,
     authOffline: false,
@@ -51,4 +53,15 @@ test("pages that already show the station, and the first-use guide, leave the ch
   for (const view of ["station", "ticket", "map"])
     assert.doesNotMatch(render({ view, station: "Ga Khởi đầu" }), /topbar-station/u, view);
   assert.doesNotMatch(render({ view: "journal" }), /topbar-station/u);
+});
+
+test("the logo opens the landing page on the web but never cuts off a running trip", () => {
+  assert.equal(logoLeavesApp({ protocol: "https:" }, false), true);
+  assert.equal(logoLeavesApp({ protocol: "https:" }, true), false);
+  assert.equal(logoLeavesApp({ protocol: "viendu:" }, false), false, "the Windows app has no landing page");
+});
+
+test("the logo stays a working link during the first-use guide", () => {
+  const brand = render({ view: "station", firstUseNeedsWorkspace: true }).match(/<a class="brand"[^>]*>/u)?.[0];
+  assert.equal(brand, '<a class="brand" href="/">');
 });
