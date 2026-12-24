@@ -1,5 +1,5 @@
 /*
- * App frame: one night bar across the top (brand, sections, account), then the
+ * App frame: one paper bar across the top (brand, sections, account), then the
  * page column. On phones the sections become a tab bar on the bottom edge.
  */
 
@@ -33,14 +33,14 @@
 
 .brand-icon {
   display: inline-flex;
-  color: var(--accent);
+  color: var(--signal);
   font-size: 24px;
 }
 
 .brand-name {
   font-size: var(--text-md);
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  font-weight: 650;
+  letter-spacing: -0.02em;
 }
 
 /* Phones show the page name here instead of the section bar. */
@@ -100,8 +100,8 @@
 .adventure button.nav .nav__signal {
   position: absolute;
   inset: auto var(--space-3) -12px;
-  height: 3px;
-  border-radius: 3px 3px 0 0;
+  height: 2px;
+  border-radius: 2px 2px 0 0;
   background: var(--accent);
 }
 
@@ -119,7 +119,7 @@
   margin-left: auto;
 }
 
-/* Where the train stands, one click from the map. Station names always wear the sign face. */
+/* Where the train stands, one click from the map. */
 .topbar-station {
   display: inline-flex;
   align-items: center;
@@ -130,15 +130,13 @@
   border-radius: 999px;
   background: transparent;
   color: var(--rail-text);
-  font-family: var(--font-sign);
-  font-size: var(--text-md);
-  font-weight: 800;
-  letter-spacing: 0.01em;
+  font-size: var(--text-sm);
+  font-weight: 550;
   white-space: nowrap;
 }
 
 .topbar-station .ui-icon {
-  color: var(--accent);
+  color: var(--signal);
   font-size: 16px;
 }
 
@@ -163,7 +161,7 @@
 }
 
 .connection.offline i {
-  background: var(--accent);
+  background: var(--line-strong);
 }
 
 .adventure .avatar {

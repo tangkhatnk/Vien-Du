@@ -39,7 +39,7 @@
 }
 
 .quiet-focus-canvas__warnings {
-  border-inline-start: 3px solid var(--accent);
+  border-inline-start: 3px solid var(--danger);
   padding: 0.2rem 0 0.2rem 0.85rem;
   color: var(--text);
   line-height: 1.5;
@@ -198,11 +198,11 @@
 }
 
 .focus-leg-rail__leg[data-state="done"] {
-  background: var(--accent);
+  background: var(--signal);
 }
 
 .focus-leg-rail__leg[data-state="current"] {
-  background: linear-gradient(90deg, var(--accent) 50%, var(--rail-line) 50%);
+  background: linear-gradient(90deg, var(--signal) 50%, var(--rail-line) 50%);
 }
 
 .focus-leg-rail__stop {
@@ -216,15 +216,15 @@
 }
 
 .focus-leg-rail__stop[data-state="passed"] {
-  border-color: var(--accent);
-  background: var(--accent);
+  border-color: var(--signal);
+  background: var(--signal);
 }
 
 .focus-leg-rail__stop[data-state="here"] {
   width: 14px;
   height: 14px;
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent);
+  border-color: var(--signal);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--signal) 25%, transparent);
 }
 
 /* The flip clock reads as a departure board: dark tiles, a hinge across, cream digits. */

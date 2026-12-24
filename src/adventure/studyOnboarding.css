@@ -125,10 +125,10 @@
 .study-onboarding__progress li[aria-current="step"] { color: var(--text); }
 
 .study-onboarding__progress li[aria-current="step"] > span:first-child {
-  border: 2px solid var(--accent-strong);
-  background: var(--accent);
-  color: var(--on-accent);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 25%, transparent);
+  border: 2px solid var(--signal);
+  background: var(--signal);
+  color: var(--on-fill);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--signal) 22%, transparent);
 }
 
 .study-onboarding__progress li[data-complete="true"] > span:first-child {

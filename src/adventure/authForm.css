@@ -1,10 +1,10 @@
 /*
- * The sign-in panel is a ticket: a night stub (train chrome in both themes)
- * torn from a paper half that holds the form. The perforation and the two
- * notches show the page through the ticket, so they paint with --bg.
+ * The sign-in panel is a ticket: a teal stub (the same in both themes) torn
+ * from a paper half that holds the form. The perforation and the two notches
+ * show the page through the ticket, so they paint with --bg.
  */
 .adventure .auth-shell {
-  --auth-edge: 4px;
+  --auth-edge: 0px;
   --auth-notch: 22px;
   --auth-hole: 7px;
   position: relative;
@@ -12,7 +12,6 @@
   grid-template-columns: minmax(0, 0.92fr) 0 minmax(0, 1.08fr);
   padding: 0;
   margin-bottom: 28px;
-  border-top: var(--auth-edge) solid var(--accent);
 }
 
 /* Stub ------------------------------------------------------------------- */
@@ -38,7 +37,7 @@
 }
 .auth-ticket-art > span:nth-child(2) {
   display: inline-flex;
-  color: var(--accent-text);
+  color: var(--ticket-stub-muted);
   font-size: var(--text-md);
 }
 .auth-ticket-art > span:last-child {
@@ -106,9 +105,9 @@
   left: -26px;
   width: 12px;
   height: 12px;
-  border: 3px solid var(--surface-inset);
+  border: 3px solid var(--ticket-stub);
   border-radius: 50%;
-  background: var(--accent);
+  background: var(--ticket-stub-ink);
   box-sizing: border-box;
 }
 .adventure .auth-stub .auth-guest-link {
@@ -130,7 +129,7 @@
 @media (hover: hover) and (pointer: fine) {
   .adventure .auth-stub .auth-guest-link:hover:not(:disabled) {
     background: transparent;
-    text-decoration-color: var(--accent);
+    text-decoration-color: var(--ticket-stub-ink);
   }
 }
 

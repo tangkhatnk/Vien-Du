@@ -6,7 +6,7 @@
   --journal-rule: 28px;
   --journal-margin-x: 52px;
   --journal-turn: 360ms;
-  --journal-cover: var(--rail-bg);
+  --journal-cover: var(--ticket-stub);
   --journal-cover-text: var(--rail-text);
   --journal-stitch: var(--rail-text);
   --journal-shade: color-mix(in srgb, var(--shadow) var(--journal-shade-strength), transparent);

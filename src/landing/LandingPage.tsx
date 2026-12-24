@@ -2,7 +2,7 @@ import { ArrowRight, Clock, Coffee, ListChecks, NotebookPen, ScanText, UserRound
 import { stations } from "../adventure/adventureFormat";
 import { TrainIcon } from "../adventure/icons";
 import { ThemeToggle } from "../adventure/theme";
-import { TopDownScene } from "../adventure/TopDownScene";
+import { TrainScene } from "../adventure/TrainScene";
 import carriageWindow from "./photos/carriage-window.webp";
 import fieldFromTrain from "./photos/field-from-train.webp";
 import studyNotes from "./photos/study-notes.webp";
@@ -57,7 +57,7 @@ const credits = [
 export default function LandingPage({ onEnter }: { onEnter: () => void }) {
   return <div className="adventure landing">
     <a className="landing-skip" href="#landing-main">Bỏ qua tới nội dung</a>
-    <header className="topbar night-surface">
+    <header className="topbar journey-surface">
       <span className="brand">
         <span className="brand-icon" aria-hidden="true"><TrainIcon /></span>
         <span className="brand-name">Viễn Du</span>
@@ -74,10 +74,10 @@ export default function LandingPage({ onEnter }: { onEnter: () => void }) {
     </header>
 
     <main id="landing-main" tabIndex={-1}>
-      <section className="journey-hero night-surface" aria-labelledby="landing-title">
+      <section className="journey-hero journey-surface" aria-labelledby="landing-title">
         {/* A picture here: its carriage and zoom buttons belong to the app. */}
         <div className="journey-hero__scene" inert>
-          <TopDownScene carriages={firstCarriage} ownId="landing" running={false} fogStrength={0} motionAllowed={false} />
+          <TrainScene carriages={firstCarriage} ownId="landing" running={false} fogStrength={0} motionAllowed={false} />
         </div>
         <div className="journey-hero__sign">
           <div className="journey-hero__name">
@@ -129,7 +129,7 @@ export default function LandingPage({ onEnter }: { onEnter: () => void }) {
         </div>
       </section>
 
-      <section className="landing-section landing-section--night night-surface" id="nam-ga" aria-labelledby="landing-line">
+      <section className="landing-section landing-section--night journey-surface" id="nam-ga" aria-labelledby="landing-line">
         <div className="landing-wrap landing-split">
           <div className="landing-split__text">
             <h2 id="landing-line">Năm ga trên một tuyến đường</h2>

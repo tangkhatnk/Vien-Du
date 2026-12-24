@@ -65,11 +65,10 @@
 .adventure .journey-hero h2 {
   margin: 0;
   color: var(--text);
-  font-family: var(--font-sign);
   font-size: clamp(var(--text-3xl), 7vw, var(--text-4xl));
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: 0.005em;
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.045em;
   text-wrap: balance;
 }
 
@@ -112,9 +111,9 @@
   width: 18px;
   height: 18px;
   margin-block: -3px;
-  border-color: var(--accent);
-  background: var(--accent);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 25%, transparent);
+  border-color: var(--signal);
+  background: var(--signal);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--signal) 22%, transparent);
 }
 
 .journey-hero__meter {
@@ -127,7 +126,7 @@
 .journey-hero__meter span {
   display: block;
   height: 100%;
-  background: var(--accent);
+  background: var(--signal);
   /* Grows by scale, not width, so the change stays off layout; the track clips the ends. */
   transform-origin: left center;
   transition: transform var(--motion-slow) var(--ease-in-out);

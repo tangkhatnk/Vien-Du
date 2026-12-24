@@ -224,7 +224,6 @@
 
 /* A station name, so it wears the sign face as it does in the app. */
 .landing-stations__name {
-  font-family: var(--font-sign);
   font-size: var(--text-xl);
   font-weight: 800;
   line-height: 1;
