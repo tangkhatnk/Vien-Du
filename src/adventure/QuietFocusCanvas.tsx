@@ -58,8 +58,8 @@ export function QuietFocusCanvas({
     <section className={`quiet-focus-canvas${scene != null ? " quiet-focus-canvas--scene" : ""}`} aria-label="Phiên tập trung">
       {scene != null ? (
         <div className="quiet-focus-canvas__stage">
-          <div className="quiet-focus-canvas__scene night-surface">{scene}</div>
-          <div className="quiet-focus-canvas__panel night-surface">{session}</div>
+          <div className="quiet-focus-canvas__scene journey-surface">{scene}</div>
+          <div className="quiet-focus-canvas__panel journey-surface">{session}</div>
         </div>
       ) : session}
 

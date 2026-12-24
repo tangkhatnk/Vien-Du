@@ -25,7 +25,7 @@ import { SessionResultBoard } from "./StudySessionPresentation";
 import { detectDeviceCategory } from "./device";
 import { explorationProgress, journeyExplorationFraction } from "./exploration";
 import { JourneyHero } from "./JourneyHero";
-import { TopDownScene } from "./TopDownScene";
+import { TrainScene } from "./TrainScene";
 import type { MaterialExtractionProgress } from "./materialExtraction";
 import { createMaterialSource, editMaterialSourceText, reviewMaterialSource, recoveredMaterialSource, quizSourceText, validateStudyGuideAppend, type MaterialSource } from "./materialSources";
 import { cachedMaterialSummary, canApplyMaterialSummaryResponse, canRequestMaterialSummary, fingerprintMaterialSourceText, type MaterialSummaryScope } from "./materialSummary";
@@ -3761,7 +3761,7 @@ function AdventureWorkspace() {
     startButton.scrollIntoView({ behavior: "auto", block: "center" });
     startButton.focus({ preventScroll: true });
   }, [onboardingPhase, onboardingSourceChoice, view]);
-  const parkedScene = <TopDownScene
+  const parkedScene = <TrainScene
     carriages={trainCars}
     ownId={owner}
     running={false}
@@ -4286,8 +4286,8 @@ function AdventureWorkspace() {
                       title="Phiên học đã được lưu."
                       text={summarySession.goal}
                     />
-                    <div className="summary-arrival night-surface">
-                      <TopDownScene
+                    <div className="summary-arrival journey-surface">
+                      <TrainScene
                         carriages={trainCars}
                         ownId={owner}
                         running={false}

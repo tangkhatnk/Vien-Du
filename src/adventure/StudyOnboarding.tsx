@@ -42,7 +42,7 @@ function GuideLine({ step }: { step: number }) {
 
 /** The station page's night header: the parked train, then the current step where the station sign hangs. */
 function GuideHeader({ scene, children }: { scene?: ReactNode; children: ReactNode }) {
-  return <header className="journey-hero night-surface">
+  return <header className="journey-hero journey-surface">
     {/* A picture here: the carriage and zoom buttons wait until the guide is done. */}
     {scene && <div className="journey-hero__scene" inert>{scene}</div>}
     <div className="study-onboarding__sign">{children}</div>

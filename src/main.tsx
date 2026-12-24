@@ -3,11 +3,7 @@ import { createRoot } from "react-dom/client";
 import AdventureApp from "./adventure/AdventureApp";
 import { bootstrapThemePreference, ThemeProvider } from "./adventure/theme";
 import { shouldShowLanding } from "./landing/entry";
-import "@fontsource/be-vietnam-pro/400.css";
-import "@fontsource/be-vietnam-pro/500.css";
-import "@fontsource/be-vietnam-pro/600.css";
-import "@fontsource/be-vietnam-pro/700.css";
-import "@fontsource/big-shoulders-display/800";
+import "@fontsource-variable/nunito/wght.css";
 import "./adventure/theme.css";
 
 // Loaded only when shown, so the app bundle itself does not grow.

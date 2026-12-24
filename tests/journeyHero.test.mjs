@@ -38,7 +38,7 @@ function render(progress) {
 test("the first station leads with its name, story and minutes to the next stop", () => {
   const html = render({ station: 0, fraction: 0.4, remainingSeconds: 720 });
 
-  assert.match(html, /class="journey-hero night-surface"/u);
+  assert.match(html, /class="journey-hero journey-surface"/u);
   assert.match(html, /data-scene="parked"/u);
   assert.match(html, /Ga 1 trên 5/u);
   assert.match(html, new RegExp(`<h2 id="journey-hero-station">${stations[0]}</h2>`, "u"));

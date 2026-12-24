@@ -56,8 +56,8 @@
   border-radius: var(--radius-lg);
   max-height: min(55vh, 520px);
   border: 1px solid var(--rail-line);
-  background: var(--bg-deep);
-  scrollbar-color: var(--rail-line) var(--bg-deep);
+  background: var(--art-hill-far);
+  scrollbar-color: var(--line-strong) transparent;
   scrollbar-width: thin;
 }
 .overhead-world {
@@ -68,29 +68,26 @@
 .map-rail-bed { opacity: .7; }
 .map-rail-sleepers { opacity: .9; }
 .map-rail-runner { opacity: 1; }
-/* The travelled line is lit like the train's lamp. */
-.map-rail-progress { filter: drop-shadow(0 0 4px color-mix(in srgb, var(--accent) 70%, transparent)); }
 .map-landmarks { filter: drop-shadow(0 3px 2px color-mix(in srgb, var(--shadow) 22%, transparent)); }
 .map-engine { filter: drop-shadow(0 3px 2px color-mix(in srgb, var(--shadow) 27%, transparent)); }
 .map-station-marker { filter: drop-shadow(0 2px 1px color-mix(in srgb, var(--shadow) 27%, transparent)); }
 .overhead-region {
-  fill: var(--rail-muted);
+  fill: var(--text);
   font-size: var(--text-xs);
-  letter-spacing: 1.5px;
+  letter-spacing: .04em;
   font-weight: 600;
   opacity: .8;
 }
-/* Station names on the chart are platform signage. */
 .map-station-name {
-  fill: var(--rail-text);
-  font-family: var(--font-sign);
-  font-size: 16px;
-  font-weight: 800;
-  letter-spacing: .4px;
+  fill: var(--ticket-stub-ink);
+  font-size: 15px;
+  font-weight: 600;
 }
+.map-station-number { fill: var(--text); }
+.map-car-number { fill: var(--ticket-ink); }
+.map-compass { fill: var(--text); }
 .map-station-number,
 .map-car-number {
-  fill: var(--rail-text);
   font-size: 14px;
   font-weight: 700;
 }
@@ -107,7 +104,7 @@
   outline: none;
 }
 .overhead-car:focus-visible .overhead-car-body {
-  stroke: var(--accent);
+  stroke: var(--focus);
   stroke-width: 5;
 }
 .overhead-status {
@@ -1154,9 +1151,9 @@
   margin-bottom: 18px;
 }
 .message.error {
-  background: var(--surface-raised);
-  border-color: var(--accent);
-  color: var(--accent-text);
+  background: var(--danger-soft);
+  border-color: var(--danger);
+  color: var(--danger);
 }
 .message button {
   display: inline-grid;
@@ -1663,44 +1660,21 @@ body {
   overflow-x: hidden;
 }
 
-.travel-scene { overflow: hidden; border: 1px solid var(--line); border-radius: 20px; background: linear-gradient(150deg, var(--surface-inset), var(--primary-soft)); box-shadow: 0 12px 32px color-mix(in srgb, var(--shadow) 13%, transparent); text-align: left; }
+.travel-scene { overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); text-align: left; }
 .travel-toolbar, .travel-caption { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding: 12px 16px; font-size: var(--text-xs); color: var(--text-muted); }
 .travel-world { position: relative; display: block; width: 100%; height: auto; min-height: 210px; aspect-ratio: 900 / 420; }
-.travel-parallax-layer { animation-timing-function: linear; animation-iteration-count: infinite; }
-.travel-far-layer { animation-name: travel-far; animation-duration: 86s; }
-.travel-mid-layer { animation-name: travel-mid; animation-duration: 54s; }
-.travel-near-layer { animation-name: travel-near; animation-duration: 32s; }
-.travel-cloud-cover { animation-name: travel-cloud-drift; animation-duration: 70s; }
-.travel-track { animation: travel-track 1.6s linear infinite; }
 .travel-train-motion { transform-box: fill-box; transform-origin: center; animation: travel-train-bob 2.6s ease-in-out infinite; }
 .travel-wheel { transform-box: fill-box; transform-origin: center; animation: travel-wheel-turn .9s linear infinite; }
-.train-steam-puff { fill: var(--surface-raised); opacity: 0; transform-box: fill-box; transform-origin: center; animation: travel-steam-rise 2.5s ease-out infinite; }
-.train-steam-puff.puff-two { animation-delay: .8s; }
-.train-steam-puff.puff-three { animation-delay: 1.55s; }
-.travel-scene[data-moving="false"] .travel-parallax-layer,
-.travel-scene[data-moving="false"] .travel-track,
 .travel-scene[data-moving="false"] .travel-train-motion,
-.travel-scene[data-moving="false"] .travel-wheel,
-.travel-scene[data-moving="false"] .train-steam-puff { animation-play-state: paused; }
+.travel-scene[data-moving="false"] .travel-wheel { animation-play-state: paused; }
 .travel-fog { transition: opacity 1s linear; }
-.travel-caption { background: var(--surface-inset); }
-@keyframes travel-far { to { transform: translateX(-900px); } }
-@keyframes travel-mid { to { transform: translateX(-900px); } }
-@keyframes travel-near { to { transform: translateX(-900px); } }
-@keyframes travel-cloud-drift { to { transform: translateX(-900px); } }
-@keyframes travel-track { to { transform: translateX(-30px); } }
 @keyframes travel-train-bob {
   0%, 100% { transform: translateY(0) rotate(0); }
   50% { transform: translateY(-2px) rotate(.15deg); }
 }
 @keyframes travel-wheel-turn { to { transform: rotate(360deg); } }
-@keyframes travel-steam-rise {
-  0% { opacity: 0; transform: translateY(5px) scale(.7); }
-  28% { opacity: .78; }
-  100% { opacity: 0; transform: translateY(-13px) scale(1.16); }
-}
 @media (prefers-reduced-motion: reduce) {
-  .travel-parallax-layer, .travel-track, .travel-train-motion, .travel-wheel, .train-steam-puff { animation: none !important; }
+  .travel-train-motion, .travel-wheel { animation: none !important; }
   .travel-fog { transition: none; }
 }
 .experiment-table-wrap { overflow-x: auto; margin: 20px 0; border: 1px solid var(--line); border-radius: 12px; }

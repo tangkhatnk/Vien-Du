@@ -1,7 +1,7 @@
 import type { Journey } from "../../backend/src/adventure/domain";
 import { TopDownMap } from "./TopDownMap";
-import { TopDownScene } from "./TopDownScene";
-import type { SceneSessionTiming } from "./TopDownScene";
+import { TrainScene } from "./TrainScene";
+import type { SceneSessionTiming } from "./TrainScene";
 import type { ActiveTrip } from "./focus";
 import { journeyExplorationFraction, sceneryShouldMove } from "./exploration";
 
@@ -42,7 +42,7 @@ export function JourneyView({
   return (
     <div className="journey-view">
       {focusState ? (
-        <TopDownScene
+        <TrainScene
           carriages={carriages}
           ownId={ownId}
           running={running}

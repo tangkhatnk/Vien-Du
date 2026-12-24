@@ -48,7 +48,7 @@ export function AdventureTopbar({ view, station, firstUseNeedsWorkspace, user, o
   go: Go;
 }) {
   return (
-    <header className="topbar night-surface">
+    <header className="topbar journey-surface">
       <a
         className="brand"
         href="/"

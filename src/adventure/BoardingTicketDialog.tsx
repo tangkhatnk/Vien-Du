@@ -16,7 +16,7 @@ export function BoardingTicketDialog({
   return (
     <div className="modal-backdrop">
       <section
-        className="modal boarding-dialog night-surface"
+        className="modal boarding-dialog journey-surface"
         role="dialog"
         aria-modal="true"
         aria-labelledby="boarding-dialog-title"

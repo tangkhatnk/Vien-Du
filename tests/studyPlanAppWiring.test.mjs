@@ -813,7 +813,7 @@ test("goal-first workspace shares one desktop editing surface and quiet focus ce
   assert.match(quietFocusCard, /background:\s*transparent/u);
   assert.match(quietFocusCard, /border:\s*0/u);
   assert.match(adventureCss, /\.adventure--quiet-focus,\s*\.adventure--quiet-focus \.main-area\s*\{[^}]*background:\s*var\(--quiet-bg\)/u);
-  assert.match(themeCss, /:root\[data-theme="dark"\]\s*\{[^}]*--quiet-bg:\s*#0b1424/u);
+  assert.match(themeCss, /:root\[data-theme="dark"\]\s*\{[^}]*--quiet-bg:\s*#08171b/u);
   assert.match(fullscreenCss, /\.adventure:fullscreen \.topbar\s*\{\s*display:\s*none/u);
 });
 

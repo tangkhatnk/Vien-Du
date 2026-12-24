@@ -1,4 +1,6 @@
 export const SCENE_ENGINE_CENTER_X = 450;
+/** Top of the rail in scene units; the train stands on it and shrinks towards it. */
+export const SCENE_RAIL_Y = 300;
 export const SCENE_REST_STATION_X = SCENE_ENGINE_CENTER_X;
 export const SCENE_ARRIVAL_STATION_X = SCENE_ENGINE_CENTER_X;
 export const SCENE_TRAIN_ARRIVAL_X = SCENE_ENGINE_CENTER_X;
@@ -7,7 +9,7 @@ export const SCENE_WORLD_LAYER_VIEWPORTS = 3;
 export const SCENE_BASE_WORLD_SPEED = 50 / 3;
 export const SCENE_MIN_STATION_SPACING = 220;
 export const SCENE_MAX_INTERPOLATION_GAP_SECONDS = 2;
-const SCENE_TRAIN_CARRIAGE_STEP = 64;
+export const SCENE_TRAIN_CARRIAGE_STEP = 138;
 
 /** Keep the engine centered while the surrounding world moves past it. */
 export function sceneTrainLayout(engineX: number) {
@@ -19,9 +21,9 @@ export function sceneTrainLayout(engineX: number) {
   };
 }
 
-/** The car shadow is the furthest-left rendered extent for each carriage. */
+/** The rear wall of the last carriage is the furthest-left rendered extent. */
 export function sceneTrainLeftExtent(carriageCount: number): number {
-  return carriageCount > 0 ? carriageCount * SCENE_TRAIN_CARRIAGE_STEP + 34 : 41;
+  return carriageCount * SCENE_TRAIN_CARRIAGE_STEP + 72;
 }
 
 /** Compress the train around its engine only enough to fit its current viewBox. */

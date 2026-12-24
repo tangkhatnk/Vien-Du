@@ -19,7 +19,7 @@ export function JourneyHero({ progress, scene }: {
   const shownMinutes = atTerminal ? studiedMinutes : Math.min(studiedMinutes, stopMinutes);
   const percent = Math.round((atTerminal ? 1 : progress.fraction) * 100);
 
-  return <section className="journey-hero night-surface" aria-labelledby="journey-hero-station">
+  return <section className="journey-hero journey-surface" aria-labelledby="journey-hero-station">
     <div className="journey-hero__scene">{scene}</div>
     <div className="journey-hero__sign">
       <div className="journey-hero__name">

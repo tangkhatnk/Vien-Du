@@ -34,7 +34,7 @@ export function AuthForm({ busy, blocked, disableRegistration, lockedEmail, onAu
     setShowPassword(false);
   }
   return <section className="panel auth-shell" aria-labelledby="auth-title">
-    <div className="auth-stub night-surface">
+    <div className="auth-stub ticket-stub-surface">
       <div className="auth-ticket-art" aria-hidden="true"><span>Viễn Du</span><span><SparkIcon /></span><span>Học một chút,<br />đi thật xa</span></div>
       <div className="auth-stub-copy" key={mode}>
         <h2 id="auth-title">{lockedEmail ? "Tiếp nối hành trình." : registration ? "Giữ lại mọi chặng đường bạn đi." : "Mừng bạn quay lại."}</h2>
