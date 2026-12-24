@@ -149,7 +149,7 @@ export default function LandingPage({ onEnter }: { onEnter: () => void }) {
         </div>
       </section>
 
-      <section className="landing-close ticket-stub-surface" aria-labelledby="landing-close">
+      <section className="landing-close" aria-labelledby="landing-close">
         <div className="landing-wrap landing-close__inner">
           <h2 id="landing-close">Chuyến đầu tiên chỉ cần một mục tiêu</h2>
           <p>Mở ngay trên trình duyệt. Đăng nhập sau nếu bạn muốn học tiếp trên máy khác.</p>

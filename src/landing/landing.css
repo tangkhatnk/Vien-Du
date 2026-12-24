@@ -63,6 +63,18 @@
   white-space: nowrap;
 }
 
+/* The one action looks the same in the bar as on the page. */
+.landing .top-actions button:last-child {
+  border-color: var(--accent-strong);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 650;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .landing .top-actions button:last-child:hover { background: var(--accent-strong); }
+}
+
 .landing .primary {
   min-height: 52px;
   padding-inline: var(--space-6);
@@ -147,7 +159,7 @@
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
   gap: clamp(32px, 6vw, 88px);
-  align-items: center;
+  align-items: start;
 }
 
 .landing-split--media-first { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
@@ -272,11 +284,11 @@
 }
 .landing-map .overhead-world { flex: none; min-width: 0 !important; }
 
-/* Close and footer share the ticket's stub. */
+/* The close sits on paper, so its button is the same one as in the hero. */
 .landing-close { padding-block: clamp(72px, 14svh, 140px) clamp(56px, 10svh, 104px); }
 .landing-close__inner { display: grid; justify-items: center; gap: var(--space-4); text-align: center; }
-.landing-close h2 { max-width: 18ch; font-size: clamp(34px, 5vw, 64px); }
-.landing-close p { max-width: 46ch; font-size: var(--text-md); }
+.landing-close h2 { max-width: 18ch; }
+.landing-close p { max-width: 46ch; color: var(--text); font-size: var(--text-md); }
 .landing-close .primary { margin-top: var(--space-3); }
 
 .landing-footer { font-size: var(--text-sm); }
@@ -288,12 +300,6 @@
   justify-content: space-between;
   gap: var(--space-3) var(--space-5);
   padding-block: var(--space-4);
-}
-
-.landing-footer__inner::before {
-  flex: 0 0 100%;
-  border-top: 1px solid var(--line);
-  content: "";
 }
 
 .landing-footer .brand { color: var(--text); font-weight: 650; }
