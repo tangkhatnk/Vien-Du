@@ -12,10 +12,10 @@ test('unreviewed OCR is rejected instead of becoming a generic topic quiz',()=>{
  assert.throws(()=>quizSourceText('',[source],[{name:'Vocabulary.pdf'}]),/kiểm tra/);
 });
 test('old attached files with lost text cannot silently fall back to the topic',()=>{
- assert.throws(()=>quizSourceText('',[],[{name:'Vocabulary.pdf'}]),/nội dung/);
+ assert.throws(()=>quizSourceText('',[],[{name:'Vocabulary.pdf'}]),/nội dung/i);
 });
 test('reviewing blank OCR never marks an unreadable document ready',()=>{
- assert.throws(()=>reviewMaterialSource(createMaterialSource('s',result()),' '),/nội dung/);
+ assert.throws(()=>reviewMaterialSource(createMaterialSource('s',result()),' '),/nội dung/i);
 });
 test('source budget rejects overflowing documents without silently dropping later files',()=>{
  const sources=[createMaterialSource('a',result({name:'a',text:'A'.repeat(30000),source:'embedded-text',quality:undefined})),createMaterialSource('b',result({name:'b',text:'B'.repeat(30000),source:'embedded-text',quality:undefined}))];
@@ -52,7 +52,7 @@ test('appending a reviewed guide respects the source-count and combined quiz-tex
  const ten=Array.from({length:10},(_,index)=>reviewMaterialSource(createMaterialSource(`s${index}`,{name:`Nguồn ${index}`,text:'Nội dung nguồn đủ dài.',source:'embedded-text'}),'Nội dung nguồn đủ dài.'));
  assert.deepEqual(materialSources.validateStudyGuideAppend(ten,[],candidate),{
   ok:false,
-  message:'Mỗi buổi học có tối đa 10 nguồn. Hãy gỡ hoặc thay một nguồn trước khi thêm.',
+  message:'Mỗi buổi học có tối đa 10 tài liệu. Hãy gỡ hoặc thay một tài liệu trước khi thêm.',
  });
  assert.deepEqual(materialSources.validateStudyGuideAppend(ten.slice(0,9),[],candidate),{ok:true});
 

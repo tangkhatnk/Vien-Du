@@ -69,7 +69,7 @@ docker build -t viendu .
 
 ## Where study history and AI questions are stored
 
-The public **Lịch sử phiên học** reads the `sessions` object inside the `state` JSONB column of `adventure_state` (row `id = 1`). In Railway’s PostgreSQL Data view, open `adventure_state`, then expand `state` → `sessions`. Each stored session contains its allowed summary fields, such as goal/topic, timestamps, study/rest schedule, device category, distractions, and any server-graded session quiz score. Private guest quiz/exercise state and detailed feedback expire from Redis after seven days; they are not part of the public history projection. `tester_runs` is a legacy table and is not the source of the current session-history page.
+The public **Lịch sử chung** reads the `sessions` object inside the `state` JSONB column of `adventure_state` (row `id = 1`). In Railway’s PostgreSQL Data view, open `adventure_state`, then expand `state` → `sessions`. Each stored session contains its allowed summary fields, such as goal/topic, timestamps, study/rest schedule, device category, distractions, and any server-graded session quiz score. Private guest quiz/exercise state and detailed feedback expire from Redis after seven days; they are not part of the public history projection. `tester_runs` is a legacy table and is not the source of the current session-history page.
 
 New group management is retired. Create, join, invite, roster-change, and new legacy group-start mutations return HTTP `410 feature-retired`; this does not delete group records or session history. Existing history/read paths remain available, and an already-active legacy group session can still complete and settle under its existing owner checks.
 

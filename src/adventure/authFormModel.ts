@@ -8,7 +8,7 @@ export function registrationPasswordChecks(password: string): { label: string; m
     { label: "Có chữ hoa A–Z", met: /[A-Z]/.test(password) },
     { label: "Có ít nhất một chữ số", met: /[0-9]/.test(password) },
     { label: "Có ký tự đặc biệt, như @ hoặc !", met: /[^a-zA-Z0-9]/.test(password) },
-    { label: "Tối đa 72 byte UTF-8 (chữ có dấu tốn nhiều byte hơn)", met: new TextEncoder().encode(password).length <= 72 },
+    { label: "Không quá 72 byte (chữ có dấu tính dài hơn)", met: new TextEncoder().encode(password).length <= 72 },
   ];
 }
 
@@ -23,7 +23,7 @@ export function validateAuthFields(mode: AuthMode, fields: AuthFields): AuthFiel
   if (mode === "register") {
     const name = fields.name.trim();
     if (!name || name.length > 100 || !/^[\p{L}\p{N} .'-]+$/u.test(name))
-      errors.name = "Điền tên từ 1–100 ký tự; dùng chữ, số, khoảng trắng, dấu chấm, nháy hoặc gạch nối.";
+      errors.name = "Điền tên từ 1 đến 100 ký tự, chỉ gồm chữ, số, khoảng trắng, dấu chấm, dấu nháy hoặc gạch nối.";
     const checks = registrationPasswordChecks(fields.password);
     const unmet = checks.filter(check => !check.met).map(check => check.label);
     if (unmet.length) errors.password = `Mật khẩu chưa đáp ứng: ${unmet.join("; ")}.`;

@@ -32,7 +32,7 @@ function renderCanvas(overrides = {}) {
     clockLabel: "Thời gian còn lại",
     motionAllowed: true,
     status: React.createElement("span", null, "Đang tập trung"),
-    essentialControls: React.createElement("button", { type: "button" }, "Kết thúc phiên"),
+    essentialControls: React.createElement("button", { type: "button" }, "Kết thúc buổi học"),
     ...overrides,
   }));
 }
@@ -40,24 +40,24 @@ function renderCanvas(overrides = {}) {
 test("quiet focus gives the goal and live session state names while keeping essential controls visible", () => {
   const markup = renderCanvas({
     status: React.createElement("span", null, "Đang tập trung · bước 2 trên 3"),
-    essentialControls: React.createElement("button", { type: "button" }, "Kết thúc phiên"),
+    essentialControls: React.createElement("button", { type: "button" }, "Kết thúc buổi học"),
     warnings: React.createElement("p", null, "Tài liệu chưa được xác nhận."),
     materials: React.createElement("p", null, "Tài liệu về quang hợp"),
     details: React.createElement("p", null, "Bắt đầu lúc 09:00"),
   });
 
   assert.match(markup, /<h1[^>]*>Ôn quang hợp<\/h1>/u);
-  assert.match(markup, /role="status"[^>]*aria-label="Trạng thái phiên"[^>]*>.*?Đang tập trung · bước 2 trên 3/u);
-  assert.match(markup, /<div class="quiet-focus-canvas__essentials" role="group" aria-label="Điều khiển phiên">/u);
-  assert.match(markup, /<button type="button">Kết thúc phiên<\/button>/u);
+  assert.match(markup, /role="status"[^>]*aria-label="Trạng thái buổi học"[^>]*>.*?Đang tập trung · bước 2 trên 3/u);
+  assert.match(markup, /<div class="quiet-focus-canvas__essentials" role="group" aria-label="Điều khiển buổi học">/u);
+  assert.match(markup, /<button type="button">Kết thúc buổi học<\/button>/u);
   assert.match(markup, /Tài liệu chưa được xác nhận\./u);
 
   const disclosures = [...markup.matchAll(/<details\b[^>]*>/gu)].map(([tag]) => tag);
   assert.equal(disclosures.length, 2);
   assert.ok(disclosures.every(tag => !/\bopen(?:=|\s|>)/u.test(tag)));
   assert.match(markup, /<details[^>]*>[\s\S]*?<summary><svg[^>]*aria-hidden="true"[\s\S]*?<\/svg>Tài liệu<\/summary>[\s\S]*?Tài liệu về quang hợp[\s\S]*?<\/details>/u);
-  assert.match(markup, /<details[^>]*>[\s\S]*?<summary><svg[^>]*aria-hidden="true"[\s\S]*?<\/svg>Chi tiết phiên<\/summary>[\s\S]*?Bắt đầu lúc 09:00[\s\S]*?<\/details>/u);
-  assert.ok(markup.indexOf("Kết thúc phiên") < markup.indexOf("<details"));
+  assert.match(markup, /<details[^>]*>[\s\S]*?<summary><svg[^>]*aria-hidden="true"[\s\S]*?<\/svg>Chi tiết buổi học<\/summary>[\s\S]*?Bắt đầu lúc 09:00[\s\S]*?<\/details>/u);
+  assert.ok(markup.indexOf("Kết thúc buổi học") < markup.indexOf("<details"));
 });
 
 test("optional warnings, materials, and details do not add empty disclosures", () => {
@@ -66,7 +66,7 @@ test("optional warnings, materials, and details do not add empty disclosures", (
   assert.doesNotMatch(markup, /<details\b/u);
   assert.doesNotMatch(markup, /quiet-focus-canvas__warnings/u);
   assert.match(markup, /Ôn quang hợp/u);
-  assert.match(markup, /Kết thúc phiên/u);
+  assert.match(markup, /Kết thúc buổi học/u);
 });
 
 test("quiet focus passes the 240-minute clock and its label and motion preference to FlipClock", () => {
@@ -98,10 +98,10 @@ test("a scene puts the session on a night panel over the scene and keeps the con
   const panelStart = markup.indexOf('class="quiet-focus-canvas__panel journey-surface"');
   assert.notEqual(panelStart, -1);
   assert.ok(markup.indexOf("Cảnh tàu") < panelStart);
-  for (const piece of ["<h1", 'role="timer"', "Kết thúc phiên"]) {
+  for (const piece of ["<h1", 'role="timer"', "Kết thúc buổi học"]) {
     assert.ok(markup.indexOf(piece) > panelStart, `${piece} sits on the panel`);
   }
-  assert.ok(markup.indexOf("Kết thúc phiên") < markup.indexOf("<details"));
+  assert.ok(markup.indexOf("Kết thúc buổi học") < markup.indexOf("<details"));
 });
 
 test("without a scene the canvas keeps the single quiet layout", () => {

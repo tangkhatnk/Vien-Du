@@ -46,7 +46,7 @@ export function CarriageView({
     <>
       <Heading
         title={carriage?.name ?? "Toa của tôi"}
-        text="Toa tàu luôn đi cùng bạn, kể cả khi bạn chuyển hoặc rời đoàn."
+        text="Toa tàu này đi cùng bạn trong mọi buổi học."
       />
       {/* The postcards in the cabin are cut from this drawing. */}
       <svg className="art-source" aria-hidden="true"><defs><MapArt id={art} coast={coast} /></defs></svg>
@@ -101,10 +101,10 @@ export function CarriageView({
         <dl>
           <div><dt>Cấp toa</dt><dd>{level}</dd><dd className="carriage-log__note">{minutesTotal} XP, thêm {level * 60 - minutesTotal} XP để lên cấp</dd></div>
           <div><dt>Bưu thiếp</dt><dd>{station + 1}/5</dd><dd className="carriage-log__note">Mỗi ga đã tới là một tấm trên vách</dd></div>
-          <div><dt>Chuyến đã đi</dt><dd>{sessions.length}</dd><dd className="carriage-log__note">{sessions.length ? "Đã nhận biển tên lữ hành" : "Hoàn thành một phiên để nhận biển tên"}</dd></div>
-          <div><dt>Dấu ấn hiểu bài</dt><dd>{quizzed}</dd><dd className="carriage-log__note">Phiên đã làm quiz</dd></div>
+          <div><dt>Chuyến đã đi</dt><dd>{sessions.length}</dd><dd className="carriage-log__note">{sessions.length ? "Đã nhận biển tên lữ hành" : "Hoàn thành một buổi học để nhận biển tên"}</dd></div>
+          <div><dt>Buổi đã ôn tập</dt><dd>{quizzed}</dd><dd className="carriage-log__note">Buổi học có làm câu hỏi ôn tập</dd></div>
         </dl>
-        <p>Trang trí không cộng điểm. 1 phút học hợp lệ là 1 XP, và nghỉ hay xao nhãng không làm mất XP.</p>
+        <p>Đồ trang trí không cộng điểm. Mỗi phút tập trung được 1 XP; nghỉ hay xao nhãng không làm mất XP.</p>
       </section>
     </>
   );

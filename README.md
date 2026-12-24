@@ -86,7 +86,7 @@ Guest requests are checked against daily quotas per IP, per credential, per task
 
 An account is for sync and administration. The profile, opened from your name or avatar, shows your own study totals, recent trips, journey progress and sync status.
 
-**Lịch sử phiên học** (session history) lists saved sessions, including guest summaries stored on the server. Each public entry contains:
+**Lịch sử chung** (shared session history) lists saved sessions, including guest summaries stored on the server. Each public entry contains:
 
 - HMAC trip and tester codes;
 - a goal summary of up to 200 characters;

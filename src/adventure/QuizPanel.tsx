@@ -122,12 +122,12 @@ export function QuizPanel({
         answers: {},
         ...(result.guestQuizId ? { guestQuizId: result.guestQuizId } : {}),
       };
-      if (!isValidQuizDraft(next)) throw new Error("AI trả về câu hỏi chưa hợp lệ. Hãy thử lại.");
+      if (!isValidQuizDraft(next)) throw new Error("AI tạo câu hỏi chưa đúng định dạng. Hãy thử lại.");
       saveDraft(next);
       if (result.guestQuizId) setGuestCredentialAvailable(hasGuestAiCredential());
     } catch (cause) {
       if (requests.current.isCurrent(request, ownerId, session.id))
-        setError(cause instanceof Error ? cause.message : "Chưa tạo được quiz. Hãy thử lại.");
+        setError(cause instanceof Error ? cause.message : "Chưa tạo được câu hỏi. Hãy thử lại.");
     } finally {
       if (requests.current.isCurrent(request, ownerId, session.id)) setGenerating(false);
     }
@@ -152,12 +152,12 @@ export function QuizPanel({
       if (!requests.current.isCurrent(request, ownerId, session.id)) return;
       if ("guestGrade" in result) {
         const next = { ...draft, guestGrade: result.guestGrade };
-        if (!isValidQuizDraft(next)) throw new Error("Máy chủ trả về kết quả riêng tư chưa hợp lệ.");
+        if (!isValidQuizDraft(next)) throw new Error("Kết quả chấm không hợp lệ. Hãy thử nộp lại.");
         saveDraft(next);
         setGradedQuiz(result.guestGrade);
         return;
       }
-      if (!result.quiz) throw new Error("Máy chủ chưa trả kết quả chấm. Câu trả lời vẫn được giữ lại.");
+      if (!result.quiz) throw new Error("Chưa nhận được kết quả chấm. Câu trả lời của bạn vẫn được giữ.");
       setGradedQuiz(result.quiz);
     } catch (cause) {
       if (requests.current.isCurrent(request, ownerId, session.id)) {
@@ -173,10 +173,10 @@ export function QuizPanel({
             answers: {},
           });
           setGuestCredentialAvailable(hasGuestAiCredential());
-          setError("Bộ câu hỏi riêng tư đã hết hạn. Hãy tạo lại câu hỏi để tiếp tục.");
+          setError("Bộ câu hỏi đã hết hạn. Hãy tạo lại để tiếp tục.");
           return;
         }
-        setError(cause instanceof Error ? cause.message : "Chưa chấm được quiz. Câu trả lời vẫn được giữ lại.");
+        setError(cause instanceof Error ? cause.message : "Chưa chấm được bài. Câu trả lời của bạn vẫn được giữ.");
       }
     } finally {
       if (requests.current.isCurrent(request, ownerId, session.id)) setGrading(false);
@@ -191,18 +191,18 @@ export function QuizPanel({
   const correctedTotal = session.effectiveMetrics?.quizTotal ?? null;
   return (
     <section className="quiz-panel" aria-labelledby="quiz-panel-title">
-      <h3 id="quiz-panel-title" className="quiz-panel-title">Câu hỏi học tập</h3>
+      <h3 id="quiz-panel-title" className="quiz-panel-title">Câu hỏi ôn tập</h3>
       {hasCorrectedQuizResult && (
         <p className="quiz-corrected-result" role="status">
-          Điểm theo lịch sử đã điều chỉnh: {correctedScore === null || correctedTotal === null
+          Điểm sau khi chỉnh sửa: {correctedScore === null || correctedTotal === null
             ? "chưa ghi nhận điểm"
             : `${correctedScore}/${correctedTotal}`}.
-          {assessment && " Phản hồi bên dưới vẫn giữ nguyên từ lượt chấm ban đầu."}
+          {assessment && " Nhận xét bên dưới vẫn theo lần chấm ban đầu."}
         </p>
       )}
       {hasCorrectedTopic && !hasCorrectedQuizResult && assessment && (
         <p className="quiz-corrected-result" role="status">
-          Chủ đề phiên học đã được hiệu chỉnh; điểm và phản hồi dưới đây vẫn là kết quả chấm ban đầu.
+          Chủ đề buổi học đã được chỉnh sửa; điểm và nhận xét dưới đây vẫn theo lần chấm ban đầu.
         </p>
       )}
       {assessment ? (
@@ -216,16 +216,16 @@ export function QuizPanel({
                   {gaps.length ? <ul>
                     {gaps.map((gap) => (
                       <li key={gap.knowledgePoint.toLocaleLowerCase()}>
-                        <strong><StudyGuideInlineText text={gap.knowledgePoint} /></strong> — {gap.wrong}/{gap.total} câu sai
+                        <strong><StudyGuideInlineText text={gap.knowledgePoint} /></strong>: {gap.wrong}/{gap.total} câu sai
                         {gap.feedback.map((item) => item.explanation && (
                           <p key={item.questionId}><StudyGuideInlineText text={item.explanation} /></p>
                         ))}
                       </li>
                     ))}
-                  </ul> : <p>Có câu sai nhưng máy chủ chưa cho biết phần kiến thức cần ôn.</p>}
+                  </ul> : <p>Có câu sai nhưng chưa xác định được phần cần ôn lại.</p>}
                 </div>
               ) : (
-                <p>Không có câu trả lời sai trong lượt quiz này.</p>
+                <p>Bạn không sai câu nào trong lượt này.</p>
               )}
               <details>
                 <summary>Xem lại câu trả lời</summary>
@@ -244,19 +244,19 @@ export function QuizPanel({
               </details>
             </>
           ) : (
-            <p>Kết quả đã lưu trên máy chủ, nhưng không có chi tiết câu hỏi của lượt cũ.</p>
+            <p>Điểm đã được lưu, nhưng lượt làm cũ này không còn chi tiết từng câu.</p>
           )}
-          <button className="primary" onClick={onStartReview}>Bắt đầu phiên ôn tập</button>
+          <button className="primary" onClick={onStartReview}>Bắt đầu buổi ôn tập</button>
         </div>
       ) : (
         <>
           <p>{isGuest
-            ? "Câu hỏi dùng chủ đề, mục tiêu và nguồn bạn đã xác nhận. Bộ câu hỏi và kết quả riêng tư không đi vào lịch sử công khai."
-            : "Câu hỏi dựa trên tài liệu đã kiểm tra. Nếu không có tệp, AI dùng chủ đề, mục tiêu và ghi chú của phiên."}</p>
-          {staleGuestDeck && <p className="quiz-prefetch-status" role="status">Bộ câu hỏi này không còn thuộc phiên AI riêng tư hiện tại. Hãy tạo lại trước khi trả lời.</p>}
+            ? "Câu hỏi dựa trên chủ đề, mục tiêu và tài liệu bạn đã xác nhận. Câu hỏi và kết quả không hiện trong lịch sử chung."
+            : "Câu hỏi dựa trên tài liệu đã kiểm tra. Nếu không có tệp, AI dùng chủ đề, mục tiêu và ghi chú của buổi học."}</p>
+          {staleGuestDeck && <p className="quiz-prefetch-status" role="status">Bộ câu hỏi này đã cũ. Hãy tạo lại trước khi trả lời.</p>}
           {draft.reviewSkipped ? (
             <div className="quiz-review-skipped" role="status">
-              <p>Đã bỏ qua ôn tập cho phiên này. Phần học và lịch sử vẫn được lưu.</p>
+              <p>Đã bỏ qua ôn tập cho buổi học này. Phần học và lịch sử vẫn được lưu.</p>
               <button type="button" onClick={() => saveDraft({ ...draft, correctionVersion, reviewSkipped: false })}>
                 Bật ôn tập
               </button>
@@ -289,13 +289,13 @@ export function QuizPanel({
                 {generating || prefetchStatus === "pending" ? "Đang chuẩn bị câu hỏi…" : questions.length ? "Tạo lại câu hỏi bằng AI" : "Tạo câu hỏi bằng AI"}
               </button>
               {prefetchNotice && <p className="quiz-prefetch-status" role={prefetchNotice.role}>{prefetchNotice.message}</p>}
-              {questions.length > 0 && <p className="quiz-replace-hint">Tạo lại trước khi chấm sẽ thay câu hỏi và câu trả lời hiện tại.</p>}
+              {questions.length > 0 && <p className="quiz-replace-hint">Nếu tạo lại trước khi chấm, câu hỏi và câu trả lời hiện tại sẽ bị thay.</p>}
             </>
           ) : (
             <div className="choice-row">
               <p>{isGuest
-                ? "Cần kết nối mạng để tạo câu hỏi AI riêng tư. Bài học có sẵn vẫn dùng được khi ngoại tuyến."
-                : needsLogin ? "Đăng nhập lại để tạo quiz AI." : "Quiz AI cần tài khoản đã đăng nhập."}</p>
+                ? "Cần kết nối mạng để tạo câu hỏi bằng AI. Bài học có sẵn vẫn dùng được khi không có mạng."
+                : needsLogin ? "Đăng nhập lại để tạo câu hỏi bằng AI." : "Đăng nhập để tạo câu hỏi bằng AI."}</p>
               {!isGuest && <button onClick={onLogin}>Đăng nhập</button>}
             </div>
           )}

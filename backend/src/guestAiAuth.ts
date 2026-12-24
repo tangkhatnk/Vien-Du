@@ -65,7 +65,7 @@ export async function issueGuestAiCredential(
     throw new ApiError(503, "service-unavailable", "Guest AI quota storage is unavailable.");
   }
   if (allowed !== 0)
-    throw new ApiError(429, "rate-limit-exceeded", "Đã đạt giới hạn tạo phiên AI khách.");
+    throw new ApiError(429, "rate-limit-exceeded", "Đã hết lượt dùng AI khi chưa đăng nhập. Hãy thử lại sau.");
 
   const token = randomBytes(32).toString("base64url");
   const expiresAt = now + GUEST_AI_CREDENTIAL_TTL_SECONDS * 1000;
@@ -83,7 +83,7 @@ export async function issueGuestAiCredential(
     throw new ApiError(503, "service-unavailable", "Guest AI credential storage is unavailable.");
   }
   if (created !== "OK")
-    throw new ApiError(503, "service-unavailable", "Không thể tạo phiên AI khách. Hãy thử lại sau.");
+    throw new ApiError(503, "service-unavailable", "Chưa kết nối được với AI. Hãy thử lại sau.");
 
   return { token, expiresAt: new Date(expiresAt).toISOString() };
 }

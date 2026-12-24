@@ -73,9 +73,9 @@ export async function claimGuestAiFeature(redis: Redis, input: ClaimInput): Prom
   }
   if (status === 2) return { status: "conflict" };
   if (status === 1 || status === 3)
-    throw new ApiError(409, "conflict", "Không thể chuẩn bị nội dung AI sau khi phiên học đã bắt đầu.");
+    throw new ApiError(409, "conflict", "Không thể chuẩn bị nội dung AI sau khi buổi học đã bắt đầu.");
   if (status === 7) throw new ApiError(409, "conflict", "Yêu cầu AI này đã bị hủy.");
-  throw new ApiError(409, "conflict", "Đã có nội dung AI khác gắn với phiên học này.");
+  throw new ApiError(409, "conflict", "Buổi học này đã có nội dung AI khác.");
 }
 
 const completeScript = `
@@ -116,7 +116,7 @@ export async function completeGuestAiFeature(
   }
   if (status !== 0)
     throw new ApiError(409, "conflict", status === 2
-      ? "Không tìm thấy nội dung AI khách."
+      ? "Không tìm thấy nội dung AI."
       : "Nội dung AI đã thay đổi trong lúc chuẩn bị.");
 }
 
@@ -179,9 +179,9 @@ export async function bindGuestAiExercises(
   } catch {
     throw new ApiError(503, "service-unavailable", "Guest AI session storage is unavailable.");
   }
-  if (status === 2) missing("Không tìm thấy bộ bài tập AI khách.");
-  if (status === 3) throw new ApiError(409, "conflict", "Phiên học đã bắt đầu hoặc đã kết thúc.");
-  if (status !== 0) missing("Không tìm thấy bộ bài tập AI khách.");
+  if (status === 2) missing("Không tìm thấy bộ bài tập AI.");
+  if (status === 3) throw new ApiError(409, "conflict", "Buổi học đã bắt đầu hoặc đã kết thúc.");
+  if (status !== 0) missing("Không tìm thấy bộ bài tập AI.");
   return { ok: true as const, exerciseId };
 }
 
@@ -217,8 +217,8 @@ export async function cancelGuestAiExercises(
   } catch {
     throw new ApiError(503, "service-unavailable", "Guest AI session storage is unavailable.");
   }
-  if (status === 2) missing("Không tìm thấy yêu cầu bài tập AI khách.");
-  if (status === 3) throw new ApiError(409, "conflict", "Không thể hủy bài tập AI sau khi phiên học đã bắt đầu.");
+  if (status === 2) missing("Không tìm thấy yêu cầu tạo bài tập AI.");
+  if (status === 3) throw new ApiError(409, "conflict", "Không thể hủy bài tập AI sau khi buổi học đã bắt đầu.");
   return { ok: true as const };
 }
 
@@ -256,12 +256,12 @@ export async function commitGuestAiSessionStart(
     throw new ApiError(503, "service-unavailable", "Guest AI session storage is unavailable.");
   }
   if (status === 0 || status === 1) return status;
-  if (status === 2) missing("Không tìm thấy phiên AI khách.");
+  if (status === 2) missing("Không tìm thấy lượt dùng AI của buổi học này.");
   if (status === 4)
-    throw new ApiError(409, "conflict", "Nội dung AI đang được tạo. Hãy đợi chuẩn bị xong rồi bắt đầu phiên.");
+    throw new ApiError(409, "conflict", "AI đang soạn nội dung. Hãy đợi xong rồi bắt đầu học.");
   if (status === 5)
-    throw new ApiError(409, "conflict", "Hãy xác nhận bộ bài tập AI trước khi bắt đầu phiên.");
-  throw new ApiError(409, "conflict", "Phiên học AI khách đã được bắt đầu.");
+    throw new ApiError(409, "conflict", "Hãy xác nhận bộ bài tập AI trước khi bắt đầu buổi học.");
+  throw new ApiError(409, "conflict", "Buổi học này đã bắt đầu.");
 }
 
 export async function readGuestAiGate(redis: Redis, sessionId: string) {

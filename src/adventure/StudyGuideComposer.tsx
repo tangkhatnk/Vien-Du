@@ -44,15 +44,15 @@ export function StudyGuideComposer({ disabled, canGenerate, unavailableReason, r
     {!canGenerate && <p className="material-hint">{unavailableReason}</p>}
     {draft && <div className="study-guide__draft">
       <div className="study-guide__draft-heading"><h4>Bản ôn tập của bạn</h4><p className="material-hint">Đọc lại và sửa nếu cần.</p></div>
-      <p id="study-guide-review-gate" className="material-hint" role="status">Bản AI chưa phải tài liệu học. Hãy kiểm tra và xác nhận trước khi bắt đầu chuyến.</p>
+      <p id="study-guide-review-gate" className="material-hint" role="status">Bản AI soạn chưa phải tài liệu học. Hãy kiểm tra và xác nhận trước khi bắt đầu học.</p>
       <div className="study-guide__draft-toolbar" role="group" aria-label="Chế độ xem bản ôn tập">
         <button type="button" aria-pressed={review.view === "preview"} disabled={disabled} onClick={() => onReviewAction({ type: "set-view", view: "preview" })}>Bản xem trước</button>
         <button type="button" aria-pressed={review.view === "edit"} disabled={disabled} onClick={() => onReviewAction({ type: "set-view", view: "edit" })}>Chỉnh sửa</button>
       </div>
       {review.view === "preview" ? <StudyGuideArticle title={draft.title} text={draft.text} aiGenerated illustrations={draft.illustrations} /> : <div className="study-guide__editor">
         <label htmlFor="study-guide-draft-title">Tiêu đề<input id="study-guide-draft-title" maxLength={120} value={draft.title} disabled={disabled} onChange={event => onReviewAction({ type: "edit-title", title: event.target.value })} /></label>
-        <label htmlFor="study-guide-draft-text">Nội dung Markdown<textarea id="study-guide-draft-text" rows={14} maxLength={20000} value={draft.text} disabled={disabled} onChange={event => onReviewAction({ type: "edit-text", text: event.target.value })} /></label>
-        <p className="material-hint">Bạn đang sửa bản Markdown gốc. Mở Bản xem trước để xem cách trình bày.</p>
+        <label htmlFor="study-guide-draft-text">Nội dung (định dạng Markdown)<textarea id="study-guide-draft-text" rows={14} maxLength={20000} value={draft.text} disabled={disabled} onChange={event => onReviewAction({ type: "edit-text", text: event.target.value })} /></label>
+        <p className="material-hint">Đây là văn bản gốc, có ký hiệu định dạng Markdown. Mở “Bản xem trước” để xem bản đã trình bày.</p>
       </div>}
       {hasExistingContent ? <div className="study-guide__use-options" role="group" aria-label="Cách dùng bản ôn tập">
         <p>Nội dung hiện có được giữ nguyên cho đến khi bạn chọn cách dùng bản nháp.</p>

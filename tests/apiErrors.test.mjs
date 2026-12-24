@@ -46,7 +46,7 @@ test("an English 503 detail from the AI routes reaches the page in Vietnamese", 
 });
 
 test("Vietnamese server messages and client errors keep their own text", () => {
-  assert.equal(api.problemMessage(504, "Tạo câu hỏi quá thời gian chờ. Vui lòng thử lại."), "Tạo câu hỏi quá thời gian chờ. Vui lòng thử lại.");
+  assert.equal(api.problemMessage(504, "Tạo câu hỏi mất quá nhiều thời gian. Hãy thử lại."), "Tạo câu hỏi mất quá nhiều thời gian. Hãy thử lại.");
   assert.equal(api.problemMessage(400, "Goal is required"), "Goal is required");
   assert.match(api.problemMessage(500, "Study exercise data is unavailable"), /HTTP 500/u);
   assert.equal(api.problemMessage(502, undefined), "Máy chủ tạm thời không phản hồi (HTTP 502). Hãy thử lại sau.");

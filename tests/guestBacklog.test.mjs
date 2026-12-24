@@ -77,7 +77,7 @@ test("a guest 410 persists tombstone suppression separately from acknowledged pu
     isCurrent: () => true,
     send: async () => {
       sent++;
-      throw Object.assign(new Error("Phiên học đã được gỡ khỏi lịch sử."), { status: 410 });
+      throw Object.assign(new Error("Buổi học đã được gỡ khỏi lịch sử."), { status: 410 });
     },
   };
 

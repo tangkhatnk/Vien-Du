@@ -158,8 +158,8 @@ test('DurationPicker summarizes valid plans and keeps exact intervals behind a d
 
     assert.match(html, /<strong>20 phút<\/strong>/);
     assert.match(html, /15 phút học · 1 lần nghỉ × 5 phút/);
-    assert.match(html, /2 chặng học, chia đều 15 phút học\./);
-    assert.match(html, /<details class="duration-details"><summary>Xem lịch từng chặng<\/summary>/);
+    assert.match(html, /2 lượt học, chia đều 15 phút học\./);
+    assert.match(html, /<details class="duration-details"><summary>Xem lịch từng lượt<\/summary>/);
     assert.match(html, /Học 07:30 → Nghỉ 05:00 → Học 07:30/);
   });
 
@@ -168,8 +168,8 @@ test('DurationPicker summarizes valid plans and keeps exact intervals behind a d
 
     assert.match(html, /<strong>75 phút<\/strong>/);
     assert.match(html, /25 phút học · 10 lần nghỉ × 5 phút/);
-    assert.match(html, /11 chặng học, chia đều 25 phút học\./);
-    assert.match(html, /<details class="duration-details"><summary>Xem lịch từng chặng<\/summary>/);
+    assert.match(html, /11 lượt học, chia đều 25 phút học\./);
+    assert.match(html, /<details class="duration-details"><summary>Xem lịch từng lượt<\/summary>/);
     assert.match(html, /Học 02:16 → Nghỉ 05:00 → Học 02:16 → Nghỉ 05:00 → Học 02:16 → Nghỉ 05:00 → Học 02:16 → Nghỉ 05:00 → Học 02:16 → Nghỉ 05:00 → Học 02:16 → Nghỉ 05:00 → Học 02:16 → Nghỉ 05:00 → Học 02:16 → Nghỉ 05:00 → Học 02:16 → Nghỉ 05:00 → Học 02:16 → Nghỉ 05:00 → Học 02:16/);
 
     const detailsStart = html.indexOf('<details');

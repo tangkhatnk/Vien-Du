@@ -84,7 +84,7 @@ function AdminFixtureApp() {
   return <main className="adventure" style={{ padding: "18px", minHeight: "100vh" }}>
     <section style={{ maxWidth: 1180, margin: "0 auto 14px", padding: "14px 16px", border: "1px solid #d9dfd5", borderRadius: 14, background: "#fffdf8", color: "#31483c" }}>
       <p style={{ margin: "0 0 6px", fontSize: 11, fontWeight: 750, letterSpacing: ".08em", textTransform: "uppercase" }}>Fixture quản trị · chỉ dữ liệu tổng hợp</p>
-      <p style={{ margin: "0 0 12px", color: "#647267", fontSize: 12 }}>API bị khóa vào loopback cổng 5194. Tài khoản, phiên học và email đều là dữ liệu giả; không dùng thông tin người học thật.</p>
+      <p style={{ margin: "0 0 12px", color: "#647267", fontSize: 12 }}>API bị khóa vào loopback cổng 5194. Tài khoản, buổi học và email đều là dữ liệu giả; không dùng thông tin người học thật.</p>
       <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
         <label htmlFor="admin-fixture-theme">Giao diện</label>
         <select id="admin-fixture-theme" value={theme} onChange={(event) => setTheme(event.target.value)}><option value="light">Sáng</option><option value="dark">Tối</option></select>

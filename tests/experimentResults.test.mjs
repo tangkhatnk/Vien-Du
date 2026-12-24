@@ -62,8 +62,8 @@ const renderRunList = (runs = [fixture], openRunId = runs[0]?.id ?? null) => ren
 test("history uses compact semantic columns while retaining every run detail", () => {
   const markup = renderRunList();
 
-  assert.match(markup, /<caption>Lịch sử các phiên học đã lưu/u);
-  for (const heading of ["Mã chuyến", "Khởi hành", "Chủ đề", "Thời gian học", "Hiệu suất", "Tóm tắt mục tiêu", "Quiz"]) {
+  assert.match(markup, /<caption>Lịch sử các buổi học đã lưu/u);
+  for (const heading of ["Mã chuyến", "Bắt đầu", "Chủ đề", "Thời gian tập trung", "Tỷ lệ tập trung", "Tóm tắt mục tiêu", "Điểm ôn tập"]) {
     assert.match(markup, new RegExp(`<th[^>]*>${heading}</th>`, "u"));
   }
   assert.match(markup, /class="experiment-trip-code"[^>]*>V-1234567890AB/u);
@@ -71,7 +71,7 @@ test("history uses compact semantic columns while retaining every run detail", (
   assert.equal(focusCells.length, 2);
   for (const cell of focusCells) {
     assert.match(cell, /<strong>1 giờ 22 phút<\/strong>/u);
-    assert.match(cell, /<span class="experiment-run-card__meta">Mục tiêu: 1 giờ 30 phút · 1 lượt nghỉ<\/span>/u);
+    assert.match(cell, /<span class="experiment-run-card__meta">Mục tiêu: 1 giờ 30 phút · 1 lần nghỉ<\/span>/u);
     assert.equal((cell.match(/<span\b/gu) ?? []).length, 1);
     assert.doesNotMatch(cell, /tổng chuyến|dự kiến|giải lao/u);
   }
@@ -81,10 +81,10 @@ test("history uses compact semantic columns while retaining every run detail", (
     assert.match(cell, /<strong>105%<\/strong>/u);
     assert.doesNotMatch(cell, /<span\b|1 giờ 22 phút/u);
   }
-  assert.match(markup, /<dt>Khoảng học đã diễn ra \(không tính nghỉ\)<\/dt><dd>1 giờ 18 phút<\/dd>/u);
-  assert.match(markup, /<dt>Thời lượng chuyến<\/dt><dd>1 giờ 40 phút<\/dd>/u);
-  assert.match(markup, /<dt>Thời gian thực học<\/dt><dd>1 giờ 22 phút<\/dd>/u);
-  assert.match(markup, /<dt>Mục tiêu thời gian<\/dt><dd>1 giờ 30 phút<\/dd>/u);
+  assert.match(markup, /<dt>Thời gian học \(không tính nghỉ\)<\/dt><dd>1 giờ 18 phút<\/dd>/u);
+  assert.match(markup, /<dt>Tổng thời lượng<\/dt><dd>1 giờ 40 phút<\/dd>/u);
+  assert.match(markup, /<dt>Thời gian tập trung<\/dt><dd>1 giờ 22 phút<\/dd>/u);
+  assert.match(markup, /<dt>Thời lượng đặt ra<\/dt><dd>1 giờ 30 phút<\/dd>/u);
   assert.match(markup, /<dt>Giải lao thực tế<\/dt><dd>8 phút<\/dd>/u);
   assert.match(markup, /<dt>Giải lao dự kiến<\/dt><dd>10 phút<\/dd>/u);
   assert.match(markup, /4\/5 điểm/u);
@@ -109,8 +109,8 @@ test("history details retain the full anonymous ID and the complete duration tex
   };
   const markup = renderRunList([run]);
 
-  assert.match(markup, new RegExp(`<dt>ID chuyến ẩn danh</dt><dd><code>${fullAnonymousId}</code></dd>`, "u"));
-  assert.match(markup, /<dt>Khoảng học đã diễn ra \(không tính nghỉ\)<\/dt><dd>15 phút<\/dd>/u);
+  assert.match(markup, new RegExp(`<dt>Mã ẩn danh</dt><dd><code>${fullAnonymousId}</code></dd>`, "u"));
+  assert.match(markup, /<dt>Thời gian học \(không tính nghỉ\)<\/dt><dd>15 phút<\/dd>/u);
 });
 
 test("trip code and details control occupy separate rows in the first history column", () => {
@@ -133,24 +133,24 @@ test("expanded details use the open right side for a static decorative route ill
 test("history explains that saved sessions appear automatically and summarizes goal privacy", () => {
   const markup = renderToStaticMarkup(React.createElement(ExperimentResults));
 
-  assert.match(markup, /<h1>Lịch sử phiên học<\/h1>/u);
-  assert.match(markup, /Phiên đã lưu tự động hiện trong lịch sử chung/u);
+  assert.match(markup, /<h1>Lịch sử chung<\/h1>/u);
+  assert.match(markup, /Buổi học đã lưu sẽ tự hiện trong lịch sử chung/u);
   assert.match(markup, /tối đa 200 ký tự/u);
-  assert.match(markup, /Tránh ghi thông tin riêng tư vào mục tiêu/u);
-  assert.match(markup, /Tóm tắt tài liệu bạn chọn chia sẻ sẽ hiện dưới mục tiêu/u);
-  assert.match(markup, /CSV không có tóm tắt/u);
-  assert.match(markup, /không có trường riêng cho email, mã tài khoản, tên tệp, nội dung nguồn hay câu trả lời chi tiết/u);
-  assert.match(markup, /Khoảng học không tính giờ nghỉ; thời gian thực học không tính lúc xao nhãng/u);
-  assert.doesNotMatch(markup, /chọn công khai|Phiên riêng tư|Mức hoàn thành là tự đánh giá/u);
+  assert.match(markup, /Đừng ghi thông tin riêng tư vào mục tiêu/u);
+  assert.match(markup, /Bản tóm tắt tài liệu bạn chọn chia sẻ sẽ hiện dưới mục tiêu/u);
+  assert.match(markup, /CSV không có phần này/u);
+  assert.match(markup, /không hiện email, mã tài khoản, tên tệp, nội dung tài liệu hay câu trả lời chi tiết/u);
+  assert.match(markup, /Thời gian học không tính giờ nghỉ; thời gian tập trung trừ thêm lúc xao nhãng/u);
+  assert.doesNotMatch(markup, /chọn công khai|Buổi học riêng tư|Mức hoàn thành là tự đánh giá/u);
 });
 
 test("history provides a labeled mobile card layout for the same trip", () => {
   const markup = renderToStaticMarkup(React.createElement(ExperimentRunList, { runs: [fixture] }));
-  assert.match(markup, /class="experiment-run-cards" aria-label="Lịch sử chuyến đã lưu"/u);
+  assert.match(markup, /class="experiment-run-cards" aria-label="Lịch sử buổi học đã lưu"/u);
   assert.match(markup, /class="experiment-run-card"/u);
   assert.match(markup, /class="experiment-run-card__metrics"/u);
   assert.match(markup, /<h2[^>]*>Sinh học/u);
-  assert.match(markup, /<span class="experiment-run-card__metric-label">Thời gian học<\/span>/u);
+  assert.match(markup, /<span class="experiment-run-card__metric-label">Thời gian tập trung<\/span>/u);
   assert.match(markup, /class="experiment-quiz-badge experiment-quiz-badge--scored"/u);
   assert.match(markup, /<div class="experiment-goal-summary"><span>Ôn tập cấu trúc tế bào và chức năng của các bào quan<\/span><\/div>/u);
 });
@@ -173,8 +173,8 @@ test("history handles a missing quiz and missing optional timing values accessib
   }]);
   assert.match(markup, /class="experiment-quiz-badge experiment-quiz-badge--pending"[^>]*>Chưa làm/u);
   assert.match(markup, /Chưa có thời gian giải lao/u);
-  assert.match(markup, /Chưa ghi nhận khoảng học đã diễn ra/u);
-  assert.match(markup, /Mục tiêu: 1 giờ 30 phút · 1 lượt nghỉ/u);
+  assert.match(markup, /Chưa ghi nhận/u);
+  assert.match(markup, /Mục tiêu: 1 giờ 30 phút · 1 lần nghỉ/u);
 });
 
 test("public history keeps corrected timing provenance without inferring goal achievement", () => {
@@ -189,7 +189,7 @@ test("public history keeps corrected timing provenance without inferring goal ac
 
   assert.match(markup, /<dt>Giải lao thực tế<\/dt><dd>0 giây<\/dd>/u);
   assert.doesNotMatch(markup, /<dt>Trạng thái mục tiêu|Đạt mục tiêu|Chưa đạt mục tiêu/u);
-  assert.match(markup, /Giờ bắt đầu và kết thúc giữ theo lúc đo.*thời lượng chuyến đã được chỉnh/u);
+  assert.match(markup, /Chỉ tổng thời lượng được chỉnh sửa.*giờ bắt đầu và kết thúc giữ nguyên/u);
   assert.doesNotMatch(markup, /theo đồng hồ/u);
 });
 
@@ -200,8 +200,8 @@ test("history reports no efficiency when study denominator is absent or non-posi
       { ...fixture, studyElapsedSeconds: undefined },
     ],
   }));
-  assert.equal((markup.match(/<strong>Chưa có dữ liệu hiệu suất<\/strong>/gu) ?? []).length, 4);
-  assert.doesNotMatch(markup, /Hiệu suất: 105%/u);
+  assert.equal((markup.match(/<strong>Chưa có dữ liệu<\/strong>/gu) ?? []).length, 4);
+  assert.doesNotMatch(markup, /105%/u);
 });
 
 test("history displays focused seconds and rounded efficiency as the only primary metrics", () => {
@@ -210,7 +210,7 @@ test("history displays focused seconds and rounded efficiency as the only primar
   }));
   assert.equal((markup.match(/<strong>46 giây<\/strong>/gu) ?? []).length, 2);
   assert.equal((markup.match(/<strong>77%<\/strong>/gu) ?? []).length, 2);
-  assert.equal((markup.match(/<span class="experiment-run-card__meta">Mục tiêu: 2 phút · 1 lượt nghỉ<\/span>/gu) ?? []).length, 2);
+  assert.equal((markup.match(/<span class="experiment-run-card__meta">Mục tiêu: 2 phút · 1 lần nghỉ<\/span>/gu) ?? []).length, 2);
 });
 
 test("one shared disclosure state expands a full-width sibling row and its matching mobile card", () => {
@@ -223,7 +223,7 @@ test("one shared disclosure state expands a full-width sibling row and its match
   assert.equal((markup.match(/class="experiment-details-toggle"[^>]*aria-expanded="true"/gu) ?? []).length, 2);
   assert.equal((markup.match(/class="experiment-details-toggle"[^>]*aria-expanded="false"/gu) ?? []).length, 2);
   assert.equal((markup.match(/class="experiment-details-row"/gu) ?? []).length, 1);
-  assert.equal((markup.match(/<dt>ID chuyến ẩn danh<\/dt>/gu) ?? []).length, 2);
+  assert.equal((markup.match(/<dt>Mã ẩn danh<\/dt>/gu) ?? []).length, 2);
   assert.doesNotMatch(markup, /<details\b/u);
 });
 
@@ -237,8 +237,8 @@ test("history does not guess a planned break count from elapsed or break seconds
   const markup = renderToStaticMarkup(React.createElement(ExperimentRunList, {
     runs: [{ ...fixture, plannedBreakCount: null, plannedBreakSeconds: 0, breakSeconds: 8 * 60 }],
   }));
-  assert.match(markup, /Mục tiêu: 1 giờ 30 phút · Chưa ghi nhận lượt nghỉ/u);
-  assert.doesNotMatch(markup, /0 lượt nghỉ/u);
+  assert.match(markup, /Mục tiêu: 1 giờ 30 phút · Chưa ghi nhận số lần nghỉ/u);
+  assert.doesNotMatch(markup, /0 lần nghỉ/u);
 });
 
 test("public history shows a concise correction flag without exposing private fields", () => {
@@ -256,7 +256,7 @@ test("public history shows a concise correction flag without exposing private fi
     }],
   }));
 
-  assert.match(markup, /Đã hiệu chỉnh/u);
+  assert.match(markup, /Đã chỉnh sửa/u);
   assert.doesNotMatch(markup, /Không được công khai mục tiêu riêng/u);
   assert.doesNotMatch(markup, /private-owner-id/u);
   assert.doesNotMatch(markup, /private-material-name\.pdf/u);
@@ -275,7 +275,7 @@ test("a goal-only correction is marked while the row keeps only its summary", ()
 
   assert.match(markup, /<th[^>]*>Tóm tắt mục tiêu<\/th>/u);
   assert.match(markup, /Revised short goal/u);
-  assert.match(markup, /Đã hiệu chỉnh/u);
+  assert.match(markup, /Đã chỉnh sửa/u);
   assert.doesNotMatch(markup, /RAW CORRECTED GOAL/u);
   assert.equal(experimentRunHasCorrections({ goal: true }), true);
 });

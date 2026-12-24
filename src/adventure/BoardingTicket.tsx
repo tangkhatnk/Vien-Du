@@ -46,13 +46,13 @@ export function BoardingTicket({
   const safeTopic = topicName.trim() || "Chưa chọn chủ đề";
   const safeStation = station.trim() || "Ga Khởi đầu";
   const safeCarriage = carriageName.trim() || "Toa của bạn";
-  const focusValue = validStudyDuration ? `${minutes} phút` : "Cần kiểm tra";
+  const focusValue = validStudyDuration ? `${minutes} phút` : "Chưa hợp lệ";
   const restValue = !validBreakPlan
-    ? "Cần kiểm tra"
+    ? "Chưa hợp lệ"
     : breakCount === 0
       ? "Không nghỉ"
       : `${breakCount * breakMinutes} phút`;
-  const totalValue = totalMinutes === null ? "Cần kiểm tra" : `${totalMinutes} phút`;
+  const totalValue = totalMinutes === null ? "Chưa hợp lệ" : `${totalMinutes} phút`;
   const branchLabel = branch === "coast"
     ? "Ven biển"
     : branch === "mountain"

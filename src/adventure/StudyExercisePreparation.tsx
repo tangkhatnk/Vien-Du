@@ -59,8 +59,8 @@ type PreparedStudyExerciseSourceScope = StudyExerciseSourceScope & { preparation
 
 export function studyExerciseConfirmationCopy(mode: "provided" | "generated") {
   return mode === "provided"
-    ? "Tôi xác nhận gửi nguyên văn đề bài này cho AI để nhận lời giải sau khi phiên học hoàn tất."
-    : "Tôi xác nhận gửi nguồn đã xem lại cho AI để tạo bài tập theo dạng đã chọn; lời giải chỉ có sau khi phiên học hoàn tất.";
+    ? "Tôi đồng ý gửi nguyên văn đề bài này cho AI để nhận lời giải sau khi học xong."
+    : "Tôi đồng ý gửi tài liệu đã kiểm tra cho AI để tạo bài tập theo dạng đã chọn. Lời giải chỉ có sau khi học xong.";
 }
 
 const STUDY_EXERCISE_COUNT_FIELDS: Array<{
@@ -123,7 +123,7 @@ export function StudyExerciseProblemEditor({
         onChange={event => onChange(event.target.value)}
         aria-describedby="study-exercise-provided-help" />
     </label>
-    <p id="study-exercise-provided-help" className="material-hint">Giữ nguyên câu hỏi, mã nguồn và các ý được đánh số. Giới hạn 20.000 ký tự.</p>
+    <p id="study-exercise-provided-help" className="material-hint">Giữ nguyên câu hỏi, đoạn mã và số thứ tự các ý. Tối đa 20.000 ký tự.</p>
     {value && <details className="study-exercises__preview">
       <summary>Xem đúng nội dung sẽ gửi</summary><pre>{value}</pre>
     </details>}
@@ -167,7 +167,7 @@ export function StudyExerciseTextImportPanel({
     {state.message && !state.error && !state.extracting && <p className="material-hint" role="status">{state.fileName}: {state.message}</p>}
     {state.error && <p className="study-exercises__error" role="alert">{state.error}</p>}
     {state.text && <>
-      <label htmlFor="study-exercise-extracted-text">Kiểm tra và sửa nội dung đã trích xuất
+      <label htmlFor="study-exercise-extracted-text">Kiểm tra và sửa nội dung đọc được
         <textarea id="study-exercise-extracted-text" rows={5} maxLength={STUDY_EXERCISE_TEXT_LIMIT}
           value={state.text} disabled={disabled || state.extracting}
           onChange={event => onEdit(event.target.value)} />
@@ -175,7 +175,7 @@ export function StudyExerciseTextImportPanel({
       <p className="study-exercises__length">{state.text.length.toLocaleString("vi-VN")} / 20.000 ký tự</p>
       <div className="study-exercises__import-actions">
         <button type="button" disabled={disabled || state.extracting || !state.text.trim()}
-          onClick={() => onApply("replace")}>Thay đề bằng nội dung đã trích xuất</button>
+          onClick={() => onApply("replace")}>Thay đề bằng nội dung đọc được</button>
         <button type="button" disabled={disabled || state.extracting || !state.text.trim()}
           onClick={() => onApply("append")}>Nối vào cuối đề</button>
       </div>
@@ -263,7 +263,7 @@ export function StudyExercisePreparation({
         textFingerprint,
       });
     }).catch(() => {
-      if (active) setError("Không thể xác nhận phiên bản tài liệu. Hãy thử lại.");
+      if (active) setError("Chưa kiểm tra được tài liệu. Hãy thử lại.");
     });
     return () => { active = false; };
   }, [mode, selectedSourceIdValue, selectedSourceTextValue, selectedSourceReviewedValue]);
@@ -310,7 +310,7 @@ export function StudyExercisePreparation({
       requestSourceScopeRef.current = null;
       setPending(false);
       setConfirmationScope(null);
-      setError("Nguồn tài liệu đã thay đổi. Hãy xác nhận lại trước khi tạo đề.");
+      setError("Tài liệu đã thay đổi. Hãy xác nhận lại trước khi tạo đề.");
       if (requestId) {
         setInvalidating(true);
         void onInvalidate(plannedSessionId, requestId).then(() => {
@@ -334,7 +334,7 @@ export function StudyExercisePreparation({
     onPreparationChange(null, null);
     if (requestIdRef.current === stalePreparationId || requestIdRef.current === preparationId) requestIdRef.current = null;
     setInvalidating(true);
-    setError("Nguồn tài liệu đã thay đổi hoặc cần xem lại. Hãy xác nhận nguồn mới trước khi tạo đề.");
+    setError("Tài liệu đã thay đổi hoặc cần kiểm tra lại. Hãy xác nhận trước khi tạo đề.");
     void onInvalidate(plannedSessionId, stalePreparationId).catch(reason => {
       setError(reason instanceof Error ? reason.message : "Không thể hủy bộ bài tập cũ. Hãy thử lại.");
     }).finally(() => setInvalidating(false));
@@ -419,7 +419,7 @@ export function StudyExercisePreparation({
     setConfirmationScope(null);
   };
 
-  const cancelTextImport = () => textImportControllerRef.current?.cancel("Đã hủy trích xuất.");
+  const cancelTextImport = () => textImportControllerRef.current?.cancel("Đã hủy đọc tệp.");
 
   const extractExerciseText = (file: File) => {
     void textImportControllerRef.current?.start(file, { plannedSessionId, mode: "provided" });
@@ -488,7 +488,7 @@ export function StudyExercisePreparation({
         const resultRequestId = studyExerciseRequestId(result);
         await onInvalidate(plannedSessionId, resultRequestId);
         if (requestIdRef.current === resultRequestId) requestIdRef.current = null;
-        setError("Phiên bản nguồn không khớp với đề vừa tạo. Hãy xác nhận lại tài liệu.");
+        setError("Tài liệu không khớp với đề vừa tạo. Hãy xác nhận lại tài liệu.");
         return;
       }
       const currentSource = currentSourceRef.current;
@@ -500,7 +500,7 @@ export function StudyExercisePreparation({
         const resultRequestId = studyExerciseRequestId(result);
         await onInvalidate(plannedSessionId, resultRequestId);
         if (requestIdRef.current === resultRequestId) requestIdRef.current = null;
-        setError("Nguồn tài liệu đã thay đổi. Bộ bài tập cũ đã bị hủy; hãy xác nhận lại.");
+        setError("Tài liệu đã thay đổi nên bộ bài tập cũ đã bị hủy. Hãy xác nhận lại tài liệu.");
         return;
       }
       pendingRef.current = false;
@@ -532,7 +532,7 @@ export function StudyExercisePreparation({
     return <section className="study-exercises" aria-labelledby="study-exercises-title">
       <h3 id="study-exercises-title">Giải bài tập bằng AI</h3>
       <p className="material-hint" role="status">
-        Đăng nhập để lưu bài tập riêng tư và nhận lời giải sau phiên học. Bạn vẫn có thể học như bình thường.
+        Đăng nhập để lưu bài tập của riêng bạn và nhận lời giải sau khi học xong. Nếu không, bạn vẫn học bình thường.
       </p>
     </section>;
   }
@@ -541,12 +541,12 @@ export function StudyExercisePreparation({
     return <section className="study-exercises" aria-labelledby="study-exercises-title">
       <div className="study-exercises__heading">
         <div><h3 id="study-exercises-title">Giải bài tập bằng AI</h3>
-          <p className="material-hint">Trong phiên chỉ hiện đề. Lời giải mở sau khi máy chủ xác nhận phiên đã hoàn tất.</p></div>
+          <p className="material-hint">Trong lúc học chỉ hiện đề. Lời giải mở sau khi buổi học hoàn tất và đã đồng bộ.</p></div>
       </div>
       <StudyExerciseQuestionViewer preparation={activePreparation} phase="focus" />
       <div className="study-exercises__actions">
         <button type="button" disabled={disabled || invalidating} onClick={() => void editPreparedSet()}>
-          {invalidating ? "Đang hủy bộ bài…" : "Sửa đề hoặc nguồn"}
+          {invalidating ? "Đang hủy bộ bài…" : "Sửa đề hoặc tài liệu"}
         </button>
         <button type="button" className="study-exercises__secondary" disabled={disabled || invalidating} onClick={() => void cancelPreparedSet()}>
           Bỏ bộ bài tập
@@ -559,7 +559,7 @@ export function StudyExercisePreparation({
   if (skipped) {
     return <section className="study-exercises" aria-labelledby="study-exercises-title">
       <h3 id="study-exercises-title">Giải bài tập bằng AI</h3>
-      <p className="material-hint">Phiên này sẽ không dùng bộ bài tập riêng.</p>
+      <p className="material-hint">Buổi học này sẽ không dùng bộ bài tập riêng.</p>
       <button type="button" disabled={disabled} onClick={() => { setSkipped(false); setEditing(true); }}>
         Chuẩn bị bài tập
       </button>
@@ -572,7 +572,7 @@ export function StudyExercisePreparation({
   return <section className="study-exercises" aria-labelledby="study-exercises-title">
     <div className="study-exercises__heading">
       <div><h3 id="study-exercises-title">Giải bài tập bằng AI</h3>
-        <p className="material-hint">Dán đề để nhận lời giải sau phiên, hoặc tạo bài tập từ nguồn đã xem lại. Chỉ nội dung bạn xác nhận mới được gửi.</p></div>
+        <p className="material-hint">Dán đề để nhận lời giải sau khi học, hoặc tạo bài tập từ tài liệu đã kiểm tra. Chỉ nội dung bạn xác nhận mới được gửi.</p></div>
     </div>
 
     <fieldset className="study-exercises__modes" disabled={disabled || pending || invalidating}>
@@ -584,7 +584,7 @@ export function StudyExercisePreparation({
       <label className={`study-exercises__mode${mode === "generated" ? " study-exercises__mode--selected" : ""}`}>
         <input type="radio" name="study-exercise-mode" value="generated" checked={mode === "generated"}
         onChange={() => changeMode("generated")} />
-        Tạo đề từ tài liệu đã xem lại</label>
+        Tạo đề từ tài liệu đã kiểm tra</label>
     </fieldset>
 
     {mode === "provided" ? <>
@@ -598,12 +598,12 @@ export function StudyExercisePreparation({
         </select>
       </label>}
       {selectedSource && <div className="study-exercises__source-import">
-        <label htmlFor="study-exercise-source-preview">{selectedSource.reviewed ? "Xem lại nội dung nguồn đã xác nhận" : "Nội dung nguồn cần kiểm tra"}
+        <label htmlFor="study-exercise-source-preview">{selectedSource.reviewed ? "Xem lại nội dung đã xác nhận" : "Nội dung cần kiểm tra"}
           <textarea id="study-exercise-source-preview" rows={5} value={selectedSource.text} readOnly aria-readonly="true" />
         </label>
-        {!selectedSource.reviewed && <p className="material-hint" role="status">Hãy xác nhận nguồn trong phần Tài liệu trước khi chép vào đề.</p>}
+        {!selectedSource.reviewed && <p className="material-hint" role="status">Hãy xác nhận tài liệu này trong phần Tài liệu học tập trước khi chép vào đề.</p>}
         {selectedSource.text.length > STUDY_EXERCISE_TEXT_LIMIT &&
-          <p className="study-exercises__error" role="alert">Nguồn vượt 20.000 ký tự. Hãy chọn một phần ngắn hơn trong tài liệu.</p>}
+          <p className="study-exercises__error" role="alert">Tài liệu dài hơn 20.000 ký tự. Hãy chọn một phần ngắn hơn.</p>}
         <div className="study-exercises__import-actions">
           <button type="button" disabled={disabled || pending || invalidating || !isReviewedStudyExerciseSource(selectedSource)}
             onClick={() => applyProvidedTextImport(selectedSource.text, "replace")}>Thay đề bằng nội dung này</button>
@@ -625,18 +625,18 @@ export function StudyExercisePreparation({
         onChange={value => { setProvidedText(value); setConfirmationScope(null); setError(""); }}
       />
     </> : <>
-      <label className="study-exercises__source-select" htmlFor="study-exercise-source">Nguồn tài liệu
+      <label className="study-exercises__source-select" htmlFor="study-exercise-source">Tài liệu
         <select id="study-exercise-source" value={selectedSourceId} disabled={disabled || pending || invalidating}
           onChange={event => changeSource(event.target.value)}>
-          <option value="">Chọn nguồn đã xác nhận</option>
+          <option value="">Chọn tài liệu đã xác nhận</option>
           {sources.map(source => <option key={source.id} value={source.id}
             disabled={!source.reviewed || source.text.length > 20_000}>
             {source.name}{!source.reviewed ? " · cần kiểm tra" : source.text.length > 20_000 ? " · vượt giới hạn" : " · đã xác nhận"}
           </option>)}
         </select>
       </label>
-      {sourceNeedsReview && <p className="material-hint" role="status">Hãy xác nhận nguồn này trong phần Tài liệu trước khi dùng.</p>}
-      {sourceTooLong && <p className="study-exercises__error" role="alert">Nguồn vượt 20.000 ký tự. Hãy chọn phần cần học.</p>}
+      {sourceNeedsReview && <p className="material-hint" role="status">Hãy xác nhận tài liệu này trong phần Tài liệu học tập trước khi dùng.</p>}
+      {sourceTooLong && <p className="study-exercises__error" role="alert">Tài liệu dài hơn 20.000 ký tự. Hãy chọn phần cần học.</p>}
       {selectedSource && selectedSource.reviewed && <label htmlFor="study-exercise-source-preview">Xem lại đúng nội dung sẽ gửi
         <textarea id="study-exercise-source-preview" rows={5} value={selectedSource.text} readOnly aria-readonly="true" />
       </label>}
@@ -645,7 +645,7 @@ export function StudyExercisePreparation({
     </>}
 
     {isTooLong && <p className="study-exercises__error" role="alert">
-      {mode === "provided" ? "Đề vượt 20.000 ký tự. Hãy chọn phần cần giải." : "Nguồn vượt 20.000 ký tự. Hãy chọn phần cần học."}
+      {mode === "provided" ? "Đề dài hơn 20.000 ký tự. Hãy chọn phần cần giải." : "Tài liệu dài hơn 20.000 ký tự. Hãy chọn phần cần học."}
     </p>}
     <p className="study-exercises__length" aria-live="polite">{text.length.toLocaleString("vi-VN")} / 20.000 ký tự</p>
     <label className="study-exercises__confirmation">
@@ -674,7 +674,7 @@ export function StudyExercisePreparation({
         Bỏ qua bài tập
       </button>}
     </div>
-    {pending && <p className="material-hint" role="status">Đang tạo đề. Bạn có thể hủy; phiên tập trung không bị ảnh hưởng.</p>}
+    {pending && <p className="material-hint" role="status">Đang tạo đề. Bạn có thể hủy mà không ảnh hưởng đến buổi học.</p>}
     {error && <p className="study-exercises__error" role="alert">{error}</p>}
   </section>;
 }
@@ -720,7 +720,7 @@ export function StudyExerciseQuestionViewer({
     </ol>
 
     {phase === "summary" && solutionStatus === "locked" &&
-      <p className="material-hint" role="status">Lời giải chỉ mở sau khi phiên đã được lưu và máy chủ xác nhận hoàn tất.</p>}
+      <p className="material-hint" role="status">Lời giải chỉ mở sau khi buổi học hoàn tất và đã đồng bộ.</p>}
     {phase === "summary" && solutionStatus === "available" && <div className="study-exercises__actions">
       <button type="button" className="study-exercises__primary" onClick={onRequestSolution}>Xem lời giải</button>
       {onSkip && <button type="button" className="study-exercises__secondary" onClick={onSkip}>Bỏ qua lời giải</button>}
@@ -730,11 +730,11 @@ export function StudyExerciseQuestionViewer({
       {onCancelSolution && <button type="button" className="study-exercises__secondary" onClick={onCancelSolution}>Hủy yêu cầu</button>}
     </div>}
     {phase === "summary" && solutionStatus === "error" && <div className="study-exercises__actions">
-      <p className="study-exercises__error" role="alert">Chưa lấy được lời giải. Phiên học vẫn đã hoàn tất.</p>
+      <p className="study-exercises__error" role="alert">Chưa lấy được lời giải. Buổi học của bạn vẫn được tính là hoàn tất.</p>
       <button type="button" onClick={onRequestSolution}>Thử lại</button>
       {onSkip && <button type="button" className="study-exercises__secondary" onClick={onSkip}>Bỏ qua lời giải</button>}
     </div>}
     {phase === "summary" && solutionStatus === "ready" && !solutions &&
-      <p className="material-hint" role="status">Máy chủ chưa trả lời giải cho bộ bài tập này.</p>}
+      <p className="material-hint" role="status">Chưa có lời giải cho bộ bài tập này.</p>}
   </section>;
 }

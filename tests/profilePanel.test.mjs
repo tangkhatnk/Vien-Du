@@ -66,14 +66,14 @@ test("profile shows the account's own journey, study totals, and four newest pri
   assert.match(markup, /account-abc-123/u);
   assert.match(markup, /Toa Mây/u);
   assert.match(markup, /Rừng Sương mù/u);
-  assert.match(markup, /Chặng 2 \/ 5/u);
+  assert.match(markup, /Ga 2 \/ 5/u);
   assert.match(markup, /Tổng thời gian tập trung/u);
   assert.match(markup, /1 giờ 1 phút/u);
   assert.match(markup, /Ôn cấu trúc tế bào/u);
   assert.match(markup, /Read about ecosystems/u);
   assert.match(markup, /Practice fractions/u);
   assert.match(markup, /Review equations/u);
-  assert.match(markup, /Chỉ hiển thị các chuyến của bạn; tài liệu và ghi chú không đưa vào hồ sơ\./u);
+  assert.match(markup, /Ở đây chỉ có các buổi học của bạn, không có tài liệu hay ghi chú\./u);
   assert.doesNotMatch(markup, /Mục tiêu học tập chỉ xuất hiện trong hồ sơ của bạn/u);
   assert.doesNotMatch(markup, /Review photosynthesis|An older session outside the recent list/u);
   assert.ok(markup.indexOf("Ôn cấu trúc tế bào") < markup.indexOf("Practice fractions"));
@@ -85,17 +85,17 @@ test("profile keeps account sync and logout disabled when the parent restriction
 
   assert.match(markup, /<button[^>]*disabled=""[^>]*>Đồng bộ tài khoản/u);
   assert.match(markup, /<button[^>]*disabled=""[^>]*>Đăng xuất/u);
-  assert.match(markup, /kết thúc phiên đang chạy trước khi đăng xuất/u);
-  assert.match(markup, /Xuất dữ liệu riêng/u);
+  assert.match(markup, /kết thúc buổi học đang chạy trước khi đăng xuất/u);
+  assert.match(markup, /Xuất dữ liệu của bạn/u);
 });
 
 test("confirmed administrators get a clear opener while unconfirmed accounts get server-owned access guidance", () => {
   const available = renderPanel({ admin: { state: "available", canRefresh: true } });
   const unconfirmed = renderPanel({ admin: { state: "not-confirmed", canRefresh: true } });
 
-  assert.match(available, /Quyền quản trị đã được máy chủ xác nhận/u);
+  assert.match(available, /Tài khoản này có quyền quản trị/u);
   assert.match(available, /Mở khu vực quản trị/u);
-  assert.match(unconfirmed, /Máy chủ chưa xác nhận quyền quản trị/u);
+  assert.match(unconfirmed, /Tài khoản này chưa có quyền quản trị/u);
   assert.match(unconfirmed, /Kiểm tra lại quyền/u);
   assert.match(unconfirmed, /Sao chép mã tài khoản/u);
   assert.doesNotMatch(unconfirmed, /Cấp quyền quản trị|Trở thành quản trị viên/u);
@@ -149,9 +149,9 @@ test("profile labels recorded session end times and marks corrected effective va
     },
   });
 
-  assert.match(markup, /Đã hiệu chỉnh/u);
-  assert.match(markup, /Kết thúc ghi nhận/u);
-  assert.match(markup, /Tổng thời gian tập trung dùng số liệu sau khi chỉnh/u);
+  assert.match(markup, /Đã chỉnh sửa/u);
+  assert.match(markup, /Kết thúc lúc/u);
+  assert.match(markup, /Tổng thời gian tập trung tính theo số liệu đã chỉnh sửa/u);
   assert.match(markup, /Thời lượng đã được chỉnh; giờ kết thúc giữ nguyên/u);
   assert.doesNotMatch(markup, /thời điểm kết thúc đã được điều chỉnh/u);
 });

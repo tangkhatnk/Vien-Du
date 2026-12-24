@@ -79,18 +79,18 @@ function providerApiError(error: unknown, timedOut: boolean) {
   const { status, codes } = getProviderErrorDetails(error);
   const hasCode = (...expected: string[]) => expected.some(code => codes.includes(code));
   if (timedOut || status === 408 || status === 504 || hasCode("DEADLINE_EXCEEDED"))
-    return new ApiError(504, "upstream-timeout", "Đọc tài liệu quá thời gian chờ. Vui lòng thử lại.");
+    return new ApiError(504, "upstream-timeout", "Đọc tài liệu mất quá nhiều thời gian. Hãy thử lại.");
   if (status === 401 || status === 403 || hasCode("API_KEY_INVALID", "PERMISSION_DENIED"))
-    return new ApiError(502, "provider-authentication-failed", "Khóa Gemini không hợp lệ hoặc chưa được cấp quyền. Hãy kiểm tra GEMINI_API_KEY ở backend.");
+    return new ApiError(502, "provider-authentication-failed", "Khóa Gemini trên máy chủ không hợp lệ hoặc thiếu quyền. Hãy báo người quản trị kiểm tra GEMINI_API_KEY.");
   if (status === 402 || hasCode("FAILED_PRECONDITION"))
-    return new ApiError(402, "provider-billing-required", "Gemini cần được cấp thêm tín dụng hoặc bật thanh toán trong Google AI Studio.");
+    return new ApiError(402, "provider-billing-required", "Gemini đã hết tín dụng hoặc chưa bật thanh toán. Hãy báo người quản trị kiểm tra Google AI Studio.");
   if (status === 429 || hasCode("RESOURCE_EXHAUSTED"))
-    return new ApiError(429, "provider-quota-exceeded", "Gemini đã vượt hạn mức. Hãy kiểm tra hạn mức trong Google AI Studio rồi thử lại.");
+    return new ApiError(429, "provider-quota-exceeded", "Gemini đã hết hạn mức sử dụng. Hãy thử lại sau hoặc báo người quản trị kiểm tra Google AI Studio.");
   if (status === 404 || hasCode("NOT_FOUND"))
-    return new ApiError(502, "provider-model-unavailable", "Model đọc tài liệu không khả dụng. Hãy đổi GEMINI_READING_MODEL sang model hiện được hỗ trợ trong Google AI Studio.");
+    return new ApiError(502, "provider-model-unavailable", "Mô hình AI đọc tài liệu hiện không dùng được. Hãy báo người quản trị đổi GEMINI_READING_MODEL sang mô hình được Google AI Studio hỗ trợ.");
   if (status === 400)
-    return new ApiError(502, "provider-configuration-error", "Gemini từ chối cấu hình yêu cầu. Hãy kiểm tra GEMINI_READING_MODEL và cấu hình đầu ra.");
-  return new ApiError(503, "service-unavailable", "Gemini hiện không khả dụng. Vui lòng thử lại sau.");
+    return new ApiError(502, "provider-configuration-error", "Gemini từ chối yêu cầu vì cấu hình chưa đúng. Hãy báo người quản trị kiểm tra GEMINI_READING_MODEL và cấu hình đầu ra.");
+  return new ApiError(503, "service-unavailable", "Gemini đang tạm gián đoạn. Hãy thử lại sau.");
 }
 
 function requestCancelledError() {
@@ -105,11 +105,11 @@ async function loadPdf(data: Buffer): Promise<{ document: PDFDocument; pageCount
     count = document.getPageCount();
   } catch (error) {
     if (error instanceof Error && /encrypted/i.test(error.message))
-      throw new ApiError(400, "material-pdf-encrypted", "PDF được bảo vệ bằng mật khẩu hoặc mã hóa. Hãy mở khóa rồi chọn lại tệp.");
+      throw new ApiError(400, "material-pdf-encrypted", "PDF đang bị khóa bằng mật khẩu hoặc mã hóa. Hãy mở khóa rồi chọn lại tệp.");
     throw new ApiError(400, "invalid-material-pdf", "Không đọc được PDF. Hãy chọn một tệp PDF hợp lệ và không mã hóa.");
   }
   if (!Number.isSafeInteger(count) || count < 1)
-    throw new ApiError(422, "material-page-count-unavailable", "Không xác định được số trang PDF để đọc đầy đủ.");
+    throw new ApiError(422, "material-page-count-unavailable", "Không xác định được số trang của PDF nên chưa đọc được.");
   if (count > MAX_MATERIAL_PAGES)
     throw new ApiError(413, "material-too-many-pages", `Chỉ hỗ trợ tài liệu tối đa ${MAX_MATERIAL_PAGES} trang.`);
   return { document, pageCount: count };
@@ -140,7 +140,7 @@ async function splitPdfIntoChunks(document: PDFDocument, pageCount: number): Pro
       });
     }
   } catch {
-    throw new ApiError(400, "invalid-material-pdf", "Không thể chuẩn bị các trang PDF để đọc. Hãy chọn một tệp PDF hợp lệ và không mã hóa.");
+    throw new ApiError(400, "invalid-material-pdf", "Không mở được các trang PDF. Hãy chọn một tệp PDF hợp lệ và không mã hóa.");
   }
   return chunks;
 }
@@ -166,12 +166,12 @@ function readingSystemInstruction(recoverContext: boolean) {
 
 function parseChunkTranscription(text: string, pageNumbers: number[]): ChunkOutcome {
   if (Buffer.byteLength(text, "utf8") > MAX_PROVIDER_TEXT_BYTES)
-    throw new ApiError(502, "invalid-ai-output", "AI trả về bản chép quá lớn hoặc không hợp lệ.");
+    throw new ApiError(502, "invalid-ai-output", "Nội dung AI đọc được quá dài hoặc sai định dạng. Hãy thử lại.");
   let response: ReturnType<typeof materialReadResponseSchema.parse>;
   try {
     response = materialReadResponseSchema.parse(JSON.parse(text));
   } catch {
-    throw new ApiError(502, "invalid-ai-output", "AI trả về bản chép không hợp lệ cho một số trang.");
+    throw new ApiError(502, "invalid-ai-output", "AI đọc sai định dạng ở một số trang. Hãy thử lại.");
   }
 
   const expected = new Set(pageNumbers);
@@ -387,23 +387,23 @@ export async function readMaterialDocument(input: MaterialReadInput, callerSigna
 
     if (usablePages === 0) {
       if (timedOutChunkCount > 0 || deadlineExpired)
-        throw new ApiError(504, "upstream-timeout", "Đọc tài liệu quá thời gian chờ. Vui lòng thử lại.");
-      throw new ApiError(502, "invalid-ai-output", "AI chưa tạo được bản chép hợp lệ cho bất kỳ trang nào. Hãy thử lại hoặc chọn tệp rõ hơn.");
+        throw new ApiError(504, "upstream-timeout", "Đọc tài liệu mất quá nhiều thời gian. Hãy thử lại.");
+      throw new ApiError(502, "invalid-ai-output", "AI chưa đọc được trang nào. Hãy thử lại hoặc chọn tệp rõ hơn.");
     }
 
     const capped = capTranscription(text);
     const messages: string[] = [];
     if (timedOutChunkCount > 0 || deadlineExpired)
-      messages.push("Một số trang chưa được chép vì hết thời gian chờ. Hãy đối chiếu các trang có dấu [không rõ] với tài liệu gốc.");
+      messages.push("Một số trang chưa được đọc vì mất quá nhiều thời gian. Hãy đối chiếu các trang có dấu [không rõ] với tài liệu gốc.");
     if (invalidChunkCount > 0)
-      messages.push("AI không trả bản chép hợp lệ cho một số trang. Hãy đối chiếu các trang có dấu [không rõ] với tài liệu gốc.");
+      messages.push("AI chưa đọc được một số trang. Hãy đối chiếu các trang có dấu [không rõ] với tài liệu gốc.");
     if (hasInference)
-      messages.push("Bản chép có đoạn [suy luận: ...] được AI phục dựng theo ngữ cảnh; đây chỉ là gợi ý chưa xác minh. Hãy đối chiếu các đoạn suy luận và [không rõ] với tài liệu gốc.");
+      messages.push("Những đoạn ghi [suy luận: ...] là do AI đoán theo phần xung quanh, chưa được xác minh. Hãy đối chiếu các đoạn này và chỗ ghi [không rõ] với tài liệu gốc.");
     if (!complete && invalidChunkCount === 0 && timedOutChunkCount === 0)
       if (!hasInference)
-        messages.push("Bản chép AI chưa đầy đủ. Hãy đối chiếu các trang có dấu [không rõ] với tài liệu gốc.");
+        messages.push("AI chưa đọc được hết tài liệu. Hãy đối chiếu các trang có dấu [không rõ] với tài liệu gốc.");
     if (capped.truncated)
-      messages.push("Bản chép vượt giới hạn 50.000 ký tự và đã bị cắt; phần còn lại chưa được hiển thị.");
+      messages.push("Nội dung dài hơn 50.000 ký tự nên đã bị cắt; phần còn lại không hiện ở đây.");
     return {
       text: capped.text,
       ...(messages.length ? { message: messages.join(" ") } : {}),
@@ -418,18 +418,18 @@ function materialSummaryProviderError(error: unknown) {
   const { status, codes } = getProviderErrorDetails(error);
   const hasCode = (...expected: string[]) => expected.some(code => codes.includes(code));
   if (status === 408 || status === 504 || hasCode("DEADLINE_EXCEEDED"))
-    return new ApiError(504, "upstream-timeout", "Tóm tắt tài liệu quá thời gian chờ. Vui lòng thử lại.");
+    return new ApiError(504, "upstream-timeout", "Tóm tắt tài liệu mất quá nhiều thời gian. Hãy thử lại.");
   if (status === 401 || status === 403 || hasCode("API_KEY_INVALID", "PERMISSION_DENIED"))
-    return new ApiError(502, "provider-authentication-failed", "Khóa Gemini không hợp lệ hoặc chưa được cấp quyền. Hãy kiểm tra GEMINI_API_KEY ở backend.");
+    return new ApiError(502, "provider-authentication-failed", "Khóa Gemini trên máy chủ không hợp lệ hoặc thiếu quyền. Hãy báo người quản trị kiểm tra GEMINI_API_KEY.");
   if (status === 402 || hasCode("FAILED_PRECONDITION"))
-    return new ApiError(402, "provider-billing-required", "Gemini cần được cấp thêm tín dụng hoặc bật thanh toán trong Google AI Studio.");
+    return new ApiError(402, "provider-billing-required", "Gemini đã hết tín dụng hoặc chưa bật thanh toán. Hãy báo người quản trị kiểm tra Google AI Studio.");
   if (status === 429 || hasCode("RESOURCE_EXHAUSTED"))
-    return new ApiError(429, "provider-quota-exceeded", "Gemini đã vượt hạn mức. Hãy kiểm tra hạn mức trong Google AI Studio rồi thử lại.");
+    return new ApiError(429, "provider-quota-exceeded", "Gemini đã hết hạn mức sử dụng. Hãy thử lại sau hoặc báo người quản trị kiểm tra Google AI Studio.");
   if (status === 404 || hasCode("NOT_FOUND"))
-    return new ApiError(502, "provider-model-unavailable", "Model tóm tắt tài liệu không khả dụng. Hãy kiểm tra GEMINI_READING_MODEL.");
+    return new ApiError(502, "provider-model-unavailable", "Mô hình AI tóm tắt tài liệu hiện không dùng được. Hãy báo người quản trị kiểm tra GEMINI_READING_MODEL.");
   if (status === 400)
-    return new ApiError(502, "provider-configuration-error", "Gemini từ chối cấu hình yêu cầu tóm tắt. Hãy kiểm tra GEMINI_READING_MODEL và cấu hình đầu ra.");
-  return new ApiError(503, "service-unavailable", "Gemini hiện không khả dụng. Vui lòng thử lại sau.");
+    return new ApiError(502, "provider-configuration-error", "Gemini từ chối yêu cầu tóm tắt vì cấu hình chưa đúng. Hãy báo người quản trị kiểm tra GEMINI_READING_MODEL và cấu hình đầu ra.");
+  return new ApiError(503, "service-unavailable", "Gemini đang tạm gián đoạn. Hãy thử lại sau.");
 }
 
 export async function summarizeMaterialText(input: MaterialSummaryInput, callerSignal?: AbortSignal) {
@@ -461,10 +461,10 @@ export async function summarizeMaterialText(input: MaterialSummaryInput, callerS
   }
 
   if (Buffer.byteLength(responseText, "utf8") > MATERIAL_SUMMARY_MAX_OUTPUT_BYTES)
-    throw new ApiError(502, "invalid-ai-output", "AI trả bản tóm tắt quá lớn hoặc không hợp lệ.");
+    throw new ApiError(502, "invalid-ai-output", "Bản tóm tắt AI tạo quá dài hoặc sai định dạng. Hãy thử lại.");
   try {
     return materialSummaryResponseSchema.parse(JSON.parse(responseText));
   } catch {
-    throw new ApiError(502, "invalid-ai-output", "AI trả bản tóm tắt không hợp lệ. Vui lòng thử lại.");
+    throw new ApiError(502, "invalid-ai-output", "Bản tóm tắt AI tạo sai định dạng. Hãy thử lại.");
   }
 }

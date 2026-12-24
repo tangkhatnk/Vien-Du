@@ -208,7 +208,7 @@ export const JourneyPoster = memo(function JourneyPoster({
     </div>}
     <p className="journey-poster__note">
       {finished ? "Bạn đã tô xong cả tuyến đường." : "Phần chưa tô màu là đoạn đường bạn chưa tới."}
-      {draftSeconds > 0 && " Vị trí đã tính phiên đang học; tiến độ chỉ được lưu khi kết thúc phiên."}
+      {draftSeconds > 0 && " Vị trí này tính cả buổi học đang chạy; tiến độ chỉ được lưu khi kết thúc buổi học."}
     </p>
   </section>;
 });

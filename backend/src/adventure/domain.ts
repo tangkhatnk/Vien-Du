@@ -391,7 +391,7 @@ export function settle(
   const prior = world.sessions[input.id];
   if (prior) {
     if (prior.userId !== input.userId)
-      throw new Error("Mã phiên đã được sử dụng.");
+      throw new Error("Mã buổi học đã được sử dụng.");
     return prior;
   }
   if (
@@ -400,24 +400,24 @@ export function settle(
     input.ended < input.started
   )
     throw new Error(
-      "Thời gian phiên không hợp lệ (đồng bộ trong 30 ngày từ lúc bắt đầu).",
+      "Thời gian buổi học không hợp lệ. Mỗi buổi học cần được đồng bộ trong 30 ngày từ lúc bắt đầu.",
     );
   if (input.breakPlan !== undefined) {
     if (!isValidBreakPlan(input.breakPlan, input.target))
       throw new Error("Kế hoạch nghỉ không hợp lệ.");
     const deadline = input.started + totalDurationSeconds(input.target, input.breakPlan) * 1000;
     if (input.ended > deadline)
-      throw new Error("Thời gian phiên vượt thời lượng nghỉ đã chọn.");
+      throw new Error("Buổi học dài hơn thời lượng học và nghỉ đã chọn.");
     const windows = breakWindows(input.started, input.target, input.breakPlan);
     for (const segment of input.segments) {
       if (segment.kind === "break") {
         if (!windows.some(
           (window) => segment.start >= window.start && segment.end <= window.end,
-        )) throw new Error("Khoảng nghỉ không theo kế hoạch đã chọn.");
+        )) throw new Error("Giờ nghỉ không khớp với lịch nghỉ đã chọn.");
       } else if (windows.some(
         (window) => segment.start < window.end && segment.end > window.start,
       )) {
-        throw new Error("Khoảng học hoặc rời phiên trùng thời gian nghỉ theo kế hoạch.");
+        throw new Error("Thời gian học hoặc rời màn hình trùng với giờ nghỉ đã đặt.");
       }
     }
     const breakSegments = input.segments.filter((segment) => segment.kind === "break")
@@ -433,21 +433,21 @@ export function settle(
         if (coveredUntil >= requiredEnd) break;
       }
       if (coveredUntil < requiredEnd)
-        throw new Error("Khoảng nghỉ theo kế hoạch chưa được ghi nhận.");
+        throw new Error("Giờ nghỉ đã đặt chưa được ghi nhận.");
     }
   }
   if (
     input.distractions !== undefined &&
     (!Number.isSafeInteger(input.distractions) || input.distractions < 0)
   )
-    throw new Error("Số lần rời phiên không hợp lệ.");
+    throw new Error("Số lần rời màn hình học không hợp lệ.");
   for (const s of Object.values(world.sessions)) {
     if (
       s.userId === input.userId &&
       input.started < s.ended &&
       input.ended > s.started
     )
-      throw new Error("Phiên bị chồng với thời gian đã ghi nhận.");
+      throw new Error("Buổi học trùng giờ với một buổi đã lưu.");
   }
   let last = input.started,
     seconds = 0;
@@ -457,13 +457,13 @@ export function settle(
       segment.end <= segment.start ||
       segment.end > input.ended
     )
-      throw new Error("Khoảng học bị chồng hoặc ngoài phiên.");
+      throw new Error("Thời gian học bị trùng hoặc nằm ngoài buổi học.");
     last = segment.end;
     if (segment.kind === "focus" || segment.kind === "material")
       seconds += (segment.end - segment.start) / 1000;
   }
   if (seconds > input.target + 1)
-    throw new Error("Thời gian học vượt mục tiêu.");
+    throw new Error("Thời gian học vượt thời lượng đã đặt.");
   const p = person(world, input.userId);
   const tripBinding = Object.values(world.groups).find((group) =>
     Object.values(group.trip?.participants ?? {}).some((participant) => participant.sessionId === input.id),
@@ -472,9 +472,9 @@ export function settle(
   const participant = tripGroup?.trip?.participants[input.userId];
   const boundParticipant = tripBinding?.trip?.participants[input.userId];
   if (tripBinding && boundParticipant?.sessionId !== input.id)
-    throw new Error("Mã phiên đã được liên kết với thành viên khác.");
+    throw new Error("Mã buổi học này thuộc về thành viên khác.");
   if (tripBinding && tripBinding.id !== input.groupId)
-    throw new Error("Phiên đã được liên kết với một chuyến khác.");
+    throw new Error("Buổi học này đã gắn với một chuyến khác.");
   if (tripGroup?.trip) {
     if (tripGroup.trip.mode === "synchronized") {
       const trip = tripGroup.trip;
@@ -489,7 +489,7 @@ export function settle(
         input.target !== trip.target ||
         JSON.stringify(input.breakPlan ?? null) !== JSON.stringify(trip.breakPlan ?? null)
       )
-        throw new Error("Phiên chưa được liên kết hợp lệ với thời gian chung của chuyến.");
+        throw new Error("Buổi học không khớp với giờ chung của chuyến.");
     } else {
       if (
         tripGroup.trip.status !== "departed" ||
@@ -499,7 +499,7 @@ export function settle(
         participant?.status !== "bound" ||
         participant.sessionId !== input.id
       )
-        throw new Error("Phiên chưa được liên kết hợp lệ với chuyến này.");
+        throw new Error("Buổi học chưa được gắn đúng với chuyến này.");
       if (
         input.goal !== tripGroup.trip.goal ||
         input.topic !== tripGroup.trip.topic ||
@@ -508,7 +508,7 @@ export function settle(
         throw new Error("Mục tiêu, chủ đề hoặc thời lượng không khớp với chuyến đã lập.");
     }
   } else if (!input.groupId && tripBinding) {
-    throw new Error("Phiên cần được lưu theo chuyến đã liên kết.");
+    throw new Error("Buổi học cần được lưu cùng chuyến đã gắn.");
   }
   let contribution = seconds;
   if (input.groupId) {
@@ -525,7 +525,7 @@ export function settle(
         ? { joined: p.joinedAt, left: null }
         : null);
     if (!group || !membership)
-      throw new Error("Bạn không thuộc đoàn tại thời điểm bắt đầu phiên.");
+      throw new Error("Bạn không thuộc đoàn tại thời điểm bắt đầu buổi học.");
     contribution = 0;
     for (const s of input.segments.filter(
       (s) => s.kind === "focus" || s.kind === "material",

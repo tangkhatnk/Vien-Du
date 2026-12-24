@@ -79,14 +79,14 @@ export function buildStudyJournalSources(input: {
 }
 
 const quizLabels: Record<StudyJournalQuizOrigin, string> = {
-  "guest-ai": "Quiz AI",
-  curated: "Quiz lộ trình",
-  "legacy-session": "Quiz",
-  none: "Chưa có quiz",
+  "guest-ai": "Câu hỏi ôn tập AI",
+  curated: "Tự kiểm tra bài học",
+  "legacy-session": "Câu hỏi ôn tập",
+  none: "Chưa ôn tập",
 };
 
 function boundedGoalSummary(goal: string): string {
-  const normalized = goal.replace(/\s+/gu, " ").trim() || "Phiên học tập";
+  const normalized = goal.replace(/\s+/gu, " ").trim() || "Buổi học tập";
   const characters = Array.from(normalized);
   return characters.length <= 220
     ? normalized

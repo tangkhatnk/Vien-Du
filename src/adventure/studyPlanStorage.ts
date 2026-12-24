@@ -484,9 +484,9 @@ export function selectedStudyWorkspaceIdentity(storage: StudyPlanStorage): Study
 
 export function saveStudyWorkspaceDraft(storage: StudyPlanStorage, draft: StudyWorkspaceDraft): StudyPlanStorage {
   if (!validWorkspaceDraft(draft))
-    throw new Error("Nội dung vượt giới hạn lưu của buổi học. Hãy rút ngắn ghi chú hoặc gỡ bớt tài liệu.");
+    throw new Error("Nội dung buổi học quá dài nên không lưu được. Hãy rút ngắn ghi chú hoặc gỡ bớt tài liệu.");
   if (!workspaceDraftMatchesPlan(draft, storage.plans))
-    throw new Error("Bản nội dung buổi học không khớp với bước đã chọn.");
+    throw new Error("Nội dung buổi học không khớp với bước đã chọn.");
   const workspaceDrafts = [...storage.workspaceDrafts.filter((item) => item.sessionId !== draft.sessionId), draft]
     .slice(-MAX_LOCAL_STUDY_WORKSPACE_DRAFTS);
   return { ...storage, workspaceDrafts };
@@ -503,10 +503,10 @@ export function enterFreeStudyWorkspace(storage: StudyPlanStorage, input: {
   if (!isText(input.currentSessionId, 200, 1) || !isText(input.freeSessionId, 200, 1) ||
       input.currentSessionId === input.freeSessionId || !isTimestamp(input.updatedAt) ||
       storage.workspaceDrafts.some((draft) => draft.sessionId === input.freeSessionId))
-    throw new Error("Không thể mở buổi học tự do bằng mã bản nháp hiện tại.");
+    throw new Error("Không mở được buổi học tự do từ nội dung hiện tại.");
   const identity = selectedStudyWorkspaceIdentity(storage);
   if (identity.sessionId !== input.currentSessionId)
-    throw new Error("Bản nháp đã đổi trước khi mở buổi học tự do.");
+    throw new Error("Nội dung vừa thay đổi nên chưa mở được buổi học tự do.");
 
   const selectedPlan = storage.plans.find((plan) => plan.id === storage.draft.selectedPlanId);
   const selectedStep = selectedPlan?.steps.find((step) => step.id === storage.draft.selectedStepId);

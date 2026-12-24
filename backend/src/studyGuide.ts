@@ -72,18 +72,18 @@ function providerApiError(error: unknown, timedOut: boolean): ApiError {
   const { status, codes } = getProviderErrorDetails(error);
   const hasCode = (...expected: string[]) => expected.some(code => codes.includes(code));
   if (timedOut || status === 408 || status === 504 || hasCode("DEADLINE_EXCEEDED"))
-    return new ApiError(504, "upstream-timeout", "Tạo tài liệu ôn tập quá thời gian chờ. Vui lòng thử lại.");
+    return new ApiError(504, "upstream-timeout", "Tạo tài liệu ôn tập mất quá nhiều thời gian. Hãy thử lại.");
   if (status === 401 || status === 403 || hasCode("API_KEY_INVALID", "PERMISSION_DENIED"))
-    return new ApiError(502, "provider-authentication-failed", "Khóa Gemini không hợp lệ hoặc chưa được cấp quyền. Hãy kiểm tra GEMINI_API_KEY ở backend.");
+    return new ApiError(502, "provider-authentication-failed", "Khóa Gemini trên máy chủ không hợp lệ hoặc thiếu quyền. Hãy báo người quản trị kiểm tra GEMINI_API_KEY.");
   if (status === 402 || hasCode("FAILED_PRECONDITION"))
-    return new ApiError(402, "provider-billing-required", "Gemini cần được cấp thêm tín dụng hoặc bật thanh toán trong Google AI Studio.");
+    return new ApiError(402, "provider-billing-required", "Gemini đã hết tín dụng hoặc chưa bật thanh toán. Hãy báo người quản trị kiểm tra Google AI Studio.");
   if (status === 429 || hasCode("RESOURCE_EXHAUSTED"))
-    return new ApiError(429, "provider-quota-exceeded", "Gemini đã vượt hạn mức. Hãy kiểm tra hạn mức trong Google AI Studio rồi thử lại.");
+    return new ApiError(429, "provider-quota-exceeded", "Gemini đã hết hạn mức sử dụng. Hãy thử lại sau hoặc báo người quản trị kiểm tra Google AI Studio.");
   if (status === 404 || hasCode("NOT_FOUND"))
-    return new ApiError(502, "provider-model-unavailable", "Model gia sư AI không khả dụng. Hãy kiểm tra GEMINI_TUTOR_MODEL.");
+    return new ApiError(502, "provider-model-unavailable", "Mô hình AI soạn bài hiện không dùng được. Hãy báo người quản trị kiểm tra GEMINI_TUTOR_MODEL.");
   if (status === 400)
-    return new ApiError(502, "provider-configuration-error", "Gemini từ chối cấu hình yêu cầu. Hãy kiểm tra GEMINI_TUTOR_MODEL và cấu hình đầu ra.");
-  return new ApiError(503, "service-unavailable", "Gemini hiện không khả dụng. Vui lòng thử lại sau.");
+    return new ApiError(502, "provider-configuration-error", "Gemini từ chối yêu cầu vì cấu hình chưa đúng. Hãy báo người quản trị kiểm tra GEMINI_TUTOR_MODEL và cấu hình đầu ra.");
+  return new ApiError(503, "service-unavailable", "Gemini đang tạm gián đoạn. Hãy thử lại sau.");
 }
 
 function isProviderTimeoutError(error: unknown) {
@@ -189,13 +189,13 @@ export async function generateStudyGuide(input: StudyGuideInput, callerSignal?: 
   }
 
   if (Buffer.byteLength(text, "utf8") > MAX_PROVIDER_OUTPUT_BYTES)
-    throw new ApiError(502, "invalid-ai-output", "AI trả tài liệu ôn tập quá lớn hoặc không hợp lệ.");
+    throw new ApiError(502, "invalid-ai-output", "Bản ôn tập AI tạo quá dài hoặc sai định dạng. Hãy thử lại.");
   try {
     const response = parseStudyGuideProviderResponse(JSON.parse(text));
     const draft = formatStudyGuide(response);
     return studyGuideResponseSchema.parse(draft);
   } catch {
-    throw new ApiError(502, "invalid-ai-output", "AI trả tài liệu ôn tập không hợp lệ. Vui lòng thử lại.");
+    throw new ApiError(502, "invalid-ai-output", "Bản ôn tập AI tạo sai định dạng. Hãy thử lại.");
   }
 }
 

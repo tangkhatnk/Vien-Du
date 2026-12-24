@@ -175,11 +175,11 @@ export function StudyOnboarding({ progress, topics, scene, locked = false, revie
         <div><dt>Mục tiêu</dt><dd>{survey.goal}</dd></div>
         <div><dt>Môn học</dt><dd>{survey.topicLabel}</dd></div>
         <div><dt>Thời lượng</dt><dd>{survey.preferredMinutes} phút</dd></div>
-        <div><dt>Tài liệu</dt><dd>{sourceChoice === "none" ? "Chưa có" : "Thêm ở bước sau, trong mục “Tùy chỉnh chuyến đi”"}</dd></div>
+        <div><dt>Tài liệu</dt><dd>{sourceChoice === "none" ? "Chưa có" : "Thêm ở bước sau, trong mục “Tùy chỉnh buổi học”"}</dd></div>
       </dl>
       <p className="study-onboarding__note">
         Đồng hồ chỉ chạy khi bạn bấm “Bắt đầu buổi học”.
-        {reviewCount > 0 && ` Học xong, bạn có thể làm ${reviewCount} câu hỏi ôn lại. Đổi số câu hoặc tắt trong “Tùy chỉnh chuyến đi”.`}
+        {reviewCount > 0 && ` Học xong, bạn có thể làm ${reviewCount} câu hỏi ôn lại. Đổi số câu hoặc tắt trong “Tùy chỉnh buổi học”.`}
       </p>
     </>}
 

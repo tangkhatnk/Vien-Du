@@ -52,7 +52,7 @@ const renderLanding = () => renderToStaticMarkup(React.createElement(ThemeProvid
 test("the landing page says what the product is and names only the first station", () => {
   const html = renderLanding();
   assert.equal(html.match(/<h1\b/g)?.length, 1);
-  assert.match(html, /<h1 id="landing-title">App học tập trung cho học sinh<\/h1>/);
+  assert.match(html, /<h1 id="landing-title">Giúp học sinh tập trung học<\/h1>/);
   assert.match(html, /Ga Khởi đầu/);
   assert.doesNotMatch(html, /Đồng cỏ Gió|Rừng Sương mù|Đèo Ánh sao|Thành phố Bình minh/);
 });

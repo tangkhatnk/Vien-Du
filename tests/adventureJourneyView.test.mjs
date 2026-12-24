@@ -72,7 +72,7 @@ test("boarding pass keeps the goal, route, and planned time on a concise ticket"
   assert.match(markup, /Ven biển/u);
   assert.match(markup, /Cùng đoàn/u);
   assert.match(markup, /V-ABCDEF012345/u);
-  assert.doesNotMatch(markup, /Kết thúc phiên|Nghỉ xen kẽ/u);
+  assert.doesNotMatch(markup, /Kết thúc buổi học|Nghỉ xen kẽ/u);
   assert.doesNotMatch(markup, /Thành phố Bình minh/u);
   assert.match(markup, /<strong class="boarding-ticket__station">Rừng Sương mù<\/strong>/u);
   assert.match(markup, /<h3>Review cell structure<\/h3>/u);
@@ -155,7 +155,7 @@ test("pending AI guide review exposes a clearly primary confirmation and explici
   }));
 
   assert.match(markup, /<button class="primary"[^>]*>Xác nhận và dùng làm tài liệu<\/button>/u);
-  assert.match(markup, /Bản AI chưa phải tài liệu học/u);
+  assert.match(markup, /Bản AI soạn chưa phải tài liệu học/u);
   assert.match(markup, /Bỏ bản nháp AI/u);
   assert.match(markup, /Liệt kê từ vựng tiếng Anh về các môn thể thao/u);
   assert.match(markup, /Mô tả nội dung cần học và cách trình bày bạn muốn/u);
@@ -282,7 +282,7 @@ test("an ungraded private quiz asks the learner to regenerate the expired deck",
     onStartReview() {},
   }));
 
-  assert.match(markup, /Bộ câu hỏi này không còn thuộc phiên AI riêng tư hiện tại\. Hãy tạo lại trước khi trả lời\./u);
+  assert.match(markup, /Bộ câu hỏi này đã cũ\. Hãy tạo lại trước khi trả lời\./u);
   assert.match(markup, /Tạo lại câu hỏi bằng AI/u);
   assert.match(markup, /<fieldset disabled="">/u);
   assert.doesNotMatch(markup, /Đăng nhập/u);
@@ -302,7 +302,7 @@ test("a skipped review stays closed after the session and offers an explicit opt
     onStartReview: () => {},
   }));
 
-  assert.match(markup, /Đã bỏ qua ôn tập cho phiên này/u);
+  assert.match(markup, /Đã bỏ qua ôn tập cho buổi học này/u);
   assert.match(markup, /Bật ôn tập/u);
   assert.doesNotMatch(markup, /Tạo câu hỏi bằng AI/u);
 });
@@ -318,18 +318,18 @@ test("departure review preference uses an explicit skip toggle and hides the cou
   const enabledMarkup = control(false);
   assert.match(enabledMarkup, /type="number"[^>]*value="3"/u);
   assert.match(enabledMarkup, /aria-pressed="false"[^>]*>Bỏ qua ôn tập/u);
-  assert.match(enabledMarkup, /Quiz AI là tùy chọn/u);
-  assert.match(enabledMarkup, /Quiz AI là tùy chọn và không cần tài khoản/u);
-  assert.match(enabledMarkup, /Chuẩn bị câu hỏi trong lúc học \(tùy chọn\)/u);
-  assert.match(enabledMarkup, /Câu hỏi chỉ được chuẩn bị sẵn nếu bạn bật tùy chọn bên dưới/u);
-  assert.match(enabledMarkup, /Khi tắt, ứng dụng không gửi nội dung và không chuẩn bị câu hỏi/u);
+  assert.match(enabledMarkup, /Bạn có thể làm hoặc bỏ qua câu hỏi/u);
+  assert.match(enabledMarkup, /Bạn có thể làm hoặc bỏ qua câu hỏi, không cần tài khoản/u);
+  assert.match(enabledMarkup, /Tạo sẵn câu hỏi trong lúc học \(tùy chọn\)/u);
+  assert.match(enabledMarkup, /Câu hỏi chỉ được tạo sẵn nếu bạn bật tùy chọn bên dưới/u);
+  assert.match(enabledMarkup, /Khi tắt, ứng dụng không gửi nội dung và không tạo sẵn câu hỏi/u);
   assert.doesNotMatch(enabledMarkup, /chỉ khi đăng nhập/u);
 
   const skippedMarkup = control(true);
   assert.doesNotMatch(skippedMarkup, /type="number"/u);
   assert.match(skippedMarkup, /aria-pressed="true"[^>]*>Bật ôn tập/u);
-  assert.match(skippedMarkup, /Không chuẩn bị câu hỏi trong lúc học/u);
-  assert.match(skippedMarkup, /Sau phiên, bạn vẫn có thể tạo Quiz AI, không cần tài khoản/u);
+  assert.match(skippedMarkup, /không tạo câu hỏi trong lúc học/u);
+  assert.match(skippedMarkup, /Học xong, bạn vẫn có thể tạo câu hỏi bằng AI, không cần tài khoản/u);
 
   const busyMarkup = control(false, true);
   assert.match(busyMarkup, /<input[^>]*disabled=""/u);
@@ -351,7 +351,7 @@ test("source-backed prefetch asks for reviewed material consent only after expli
     onSourceConsentChange: () => {},
   }));
 
-  assert.match(markup, /Cho phép gửi nội dung đã kiểm tra để chuẩn bị Quiz AI/u);
+  assert.match(markup, /Cho phép gửi nội dung đã kiểm tra cho AI để tạo câu hỏi/u);
   assert.match(markup, /type="checkbox"/u);
   assert.doesNotMatch(markup, /checked=""[^>]*Cho phép gửi/u);
 });
@@ -366,9 +366,9 @@ test("corrected summary notice separates effective metrics from the recorded end
     recordedEnd: "22/10, 11:30",
   }));
 
-  assert.match(markup, /Một số nội dung hoặc số liệu phiên này đã được hiệu chỉnh/u);
-  assert.match(markup, /Thời điểm kết thúc vẫn giữ theo lúc đo: 22\/10, 11:30/u);
-  assert.match(markup, /riêng thời lượng đã được chỉnh/u);
+  assert.match(markup, /Một số nội dung hoặc số liệu buổi học này đã được chỉnh sửa/u);
+  assert.match(markup, /Giờ kết thúc vẫn là 22\/10, 11:30/u);
+  assert.match(markup, /chỉ thời lượng được chỉnh sửa/u);
 });
 
 test("summary correction notice stays absent when no correction is active", () => {
@@ -413,7 +413,7 @@ test("corrected quiz metrics stay separate from the original grade feedback", ()
     onStartReview: () => {},
   }));
 
-  assert.match(markup, /Điểm theo lịch sử đã điều chỉnh: 2\/3/u);
+  assert.match(markup, /Điểm sau khi chỉnh sửa: 2\/3/u);
   assert.match(markup, /Điểm chấm ban đầu: 0\/1/u);
   assert.match(markup, /Original explanation\./u);
 });
@@ -447,10 +447,10 @@ test("a corrected session topic keeps the original quiz score and feedback visib
     onStartReview: () => {},
   }));
 
-  assert.match(markup, /Chủ đề phiên học đã được hiệu chỉnh; điểm và phản hồi dưới đây vẫn là kết quả chấm ban đầu\./u);
+  assert.match(markup, /Chủ đề buổi học đã được chỉnh sửa; điểm và nhận xét dưới đây vẫn theo lần chấm ban đầu\./u);
   assert.match(markup, /Điểm chấm ban đầu: 0\/1/u);
   assert.match(markup, /Original feedback stays here\./u);
-  assert.doesNotMatch(markup, /Điểm theo lịch sử đã điều chỉnh/u);
+  assert.doesNotMatch(markup, /Điểm sau khi chỉnh sửa/u);
 });
 
 test("boarding pass shows the honest pending code copy unless given a valid history code", () => {
@@ -467,14 +467,14 @@ test("boarding pass shows no planned break time when the plan has no breaks", ()
 
   assert.match(markup, /25 phút/u);
   assert.match(markup, /Không nghỉ/u);
-  assert.doesNotMatch(markup, /lượt nghỉ/u);
+  assert.doesNotMatch(markup, /lần nghỉ/u);
 });
 
 test("boarding pass handles invalid duration and break values without exposing NaN", () => {
   const markup = boardingTicket({ minutes: Number.NaN, breakCount: 2, breakMinutes: Number.NaN });
 
   assert.doesNotMatch(markup, /NaN|Infinity/u);
-  assert.match(markup, /Cần kiểm tra/u);
+  assert.match(markup, /Chưa hợp lệ/u);
 });
 
 test("journey view uses the map and active 2D scene without exposing a 3D switch", () => {

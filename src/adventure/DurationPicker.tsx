@@ -174,14 +174,14 @@ export function DurationTotal({ value, breakCount, breakMinutes }: {
             </p>
             {breakCount > 0 && (
               <p className="duration-total-explanation">
-                {breakCount + 1} chặng học, chia đều {value} phút học.
+                {breakCount + 1} lượt học, chia đều {value} phút học.
               </p>
             )}
           </div>
           {breakCount > 0 && (
             <details className="duration-details">
-              <summary>Xem lịch từng chặng</summary>
-              <p className="duration-timeline" aria-label="Trình tự phiên học">
+              <summary>Xem lịch từng lượt</summary>
+              <p className="duration-timeline" aria-label="Trình tự buổi học">
                 {timeline.join(" → ")}
               </p>
             </details>
@@ -225,9 +225,9 @@ export function DurationPicker({
     readDurationPlan(value, breakCount, breakMinutes);
 
   const breakError = !breakCountValid
-    ? "Số lượt nghỉ là số nguyên từ 0 đến 10 và phải ít hơn số phút học."
+    ? "Số lần nghỉ phải là số nguyên từ 0 đến 10 và ít hơn số phút học."
     : !breakMinutesValid
-      ? "Mỗi lượt nghỉ cần từ 1 đến 30 phút."
+      ? "Mỗi lần nghỉ phải từ 1 đến 30 phút."
       : null;
 
   return (
@@ -244,10 +244,10 @@ export function DurationPicker({
 
       {canConfigureBreaks && (
         <fieldset className="duration-breaks">
-          <legend>Trạm dừng chân giữa giờ</legend>
+          <legend>Nghỉ giữa giờ</legend>
           <div className="duration-break-grid">
             <label className="duration-break-field" htmlFor={`${id}-break-count`}>
-              <span>Số lượt giải lao</span>
+              <span>Số lần nghỉ</span>
               <input
                 id={`${id}-break-count`}
                 type="number"
@@ -265,7 +265,7 @@ export function DurationPicker({
               />
             </label>
             <label className="duration-break-field" htmlFor={`${id}-break-minutes`}>
-              <span>Phút mỗi lượt</span>
+              <span>Phút mỗi lần</span>
               <input
                 id={`${id}-break-minutes`}
                 type="number"
@@ -284,7 +284,7 @@ export function DurationPicker({
             </label>
           </div>
           <small id={breakHelpId}>
-            Chọn 0 để học liền. Lượt nghỉ được chia đều, không cộng XP và không tính xao nhãng. Rời phiên ngoài giờ nghỉ vẫn tính xao nhãng.
+            Chọn 0 để học liền. Các lần nghỉ được chia đều, không cộng XP và không tính là xao nhãng. Rời màn hình học ngoài giờ nghỉ thì có tính.
           </small>
           {breakError && (
             <p id={breakErrorId} className="duration-error" role="alert">

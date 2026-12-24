@@ -20,10 +20,10 @@ export function MaterialSummaryControl({
   onCancel?: () => void;
 }) {
   if (!source.reviewed)
-    return <p className="material-hint" role="status">Xác nhận nội dung nguồn trước khi yêu cầu tóm tắt.</p>;
+    return <p className="material-hint" role="status">Hãy xác nhận nội dung tài liệu trước khi tạo tóm tắt.</p>;
 
   return <div className="material-summary-control">
-    <p className="material-hint">Khi tạo tóm tắt, nội dung đã kiểm tra của nguồn này sẽ được gửi đến Gemini.</p>
+    <p className="material-hint">Khi bạn tạo tóm tắt, nội dung đã kiểm tra của tài liệu này sẽ được gửi đến Google Gemini.</p>
     <button type="button" aria-busy={pending} disabled={pending || !canGenerate} onClick={onGenerate}>
       {pending ? "Đang tạo tóm tắt…" : "Tóm tắt tài liệu"}
     </button>

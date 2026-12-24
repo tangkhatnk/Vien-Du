@@ -88,18 +88,18 @@ function providerApiError(error: unknown, timedOut: boolean): ApiError {
   const { status, codes } = getProviderErrorDetails(error);
   const hasCode = (...expected: string[]) => expected.some(code => codes.includes(code));
   if (timedOut || status === 408 || status === 504 || hasCode("DEADLINE_EXCEEDED"))
-    return new ApiError(504, "upstream-timeout", "Tạo câu hỏi quá thời gian chờ. Vui lòng thử lại.");
+    return new ApiError(504, "upstream-timeout", "Tạo câu hỏi mất quá nhiều thời gian. Hãy thử lại.");
   if (status === 401 || status === 403 || hasCode("API_KEY_INVALID", "PERMISSION_DENIED"))
-    return new ApiError(502, "provider-authentication-failed", "Khóa Gemini không hợp lệ hoặc chưa được cấp quyền. Hãy kiểm tra GEMINI_API_KEY ở backend.");
+    return new ApiError(502, "provider-authentication-failed", "Khóa Gemini trên máy chủ không hợp lệ hoặc thiếu quyền. Hãy báo người quản trị kiểm tra GEMINI_API_KEY.");
   if (status === 402 || hasCode("FAILED_PRECONDITION"))
-    return new ApiError(402, "provider-billing-required", "Gemini cần được cấp thêm tín dụng hoặc bật thanh toán trong Google AI Studio.");
+    return new ApiError(402, "provider-billing-required", "Gemini đã hết tín dụng hoặc chưa bật thanh toán. Hãy báo người quản trị kiểm tra Google AI Studio.");
   if (status === 429 || hasCode("RESOURCE_EXHAUSTED"))
-    return new ApiError(429, "provider-quota-exceeded", "Gemini đã vượt hạn mức. Hãy kiểm tra hạn mức trong Google AI Studio rồi thử lại.");
+    return new ApiError(429, "provider-quota-exceeded", "Gemini đã hết hạn mức sử dụng. Hãy thử lại sau hoặc báo người quản trị kiểm tra Google AI Studio.");
   if (status === 404 || hasCode("NOT_FOUND"))
-    return new ApiError(502, "provider-model-unavailable", "Model Gemini tạo câu hỏi không khả dụng. Hãy kiểm tra GEMINI_QUESTION_MODEL.");
+    return new ApiError(502, "provider-model-unavailable", "Mô hình AI tạo câu hỏi hiện không dùng được. Hãy báo người quản trị kiểm tra GEMINI_QUESTION_MODEL.");
   if (status === 400)
-    return new ApiError(502, "provider-configuration-error", "Gemini từ chối cấu hình yêu cầu. Hãy kiểm tra GEMINI_QUESTION_MODEL và cấu hình đầu ra.");
-  return new ApiError(503, "service-unavailable", "Gemini hiện không khả dụng. Vui lòng thử lại sau.");
+    return new ApiError(502, "provider-configuration-error", "Gemini từ chối yêu cầu vì cấu hình chưa đúng. Hãy báo người quản trị kiểm tra GEMINI_QUESTION_MODEL và cấu hình đầu ra.");
+  return new ApiError(503, "service-unavailable", "Gemini đang tạm gián đoạn. Hãy thử lại sau.");
 }
 
 type OutputRepairReason = "empty" | "grounding" | "format";
@@ -116,12 +116,12 @@ function isEmptyQuestionArray(text: string): boolean {
 
 function insufficientStudyMaterialError(): ApiError {
   return new ApiError(422, "insufficient-study-material",
-    "AI không tạo đủ câu hỏi có căn cứ từ nguồn cho số lượng đã chọn. Hãy giảm số câu hỏi hoặc kiểm tra, bổ sung nội dung nguồn rồi thử lại.");
+    "AI không tìm đủ nội dung trong tài liệu để tạo số câu hỏi đã chọn. Hãy giảm số câu hoặc kiểm tra, bổ sung tài liệu rồi thử lại.");
 }
 
 function invalidQuizOutputError(): ApiError {
   return new ApiError(502, "invalid-ai-output",
-    "AI chưa tạo được bộ câu hỏi bám sát nguồn. Hãy kiểm tra bản chép hoặc chọn ít câu hơn rồi thử lại.");
+    "AI chưa tạo được bộ câu hỏi bám sát tài liệu. Hãy kiểm tra nội dung tài liệu hoặc chọn ít câu hơn rồi thử lại.");
 }
 
 function mergeGroundedQuestions(
@@ -162,7 +162,7 @@ export async function generateGeminiQuiz(input: GenerateQuizInput) {
   const assertWithinDeadline = () => {
     if (controller.signal.aborted || Date.now() >= deadline) {
       controller.abort();
-      throw new ApiError(504, "upstream-timeout", "Tạo câu hỏi quá thời gian chờ. Vui lòng thử lại.");
+      throw new ApiError(504, "upstream-timeout", "Tạo câu hỏi mất quá nhiều thời gian. Hãy thử lại.");
     }
   };
   const systemInstruction = (repairReason?: OutputRepairReason) => {
@@ -193,7 +193,7 @@ export async function generateGeminiQuiz(input: GenerateQuizInput) {
     const remainingMs = deadline - Date.now();
     const requestBudgetMs = Math.min(remainingMs, maxRequestBudgetMs);
     if (requestBudgetMs < MIN_PROVIDER_REQUEST_BUDGET_MS) {
-      throw new ApiError(504, "upstream-timeout", "Tạo câu hỏi quá thời gian chờ. Vui lòng thử lại.");
+      throw new ApiError(504, "upstream-timeout", "Tạo câu hỏi mất quá nhiều thời gian. Hãy thử lại.");
     }
     const response = await client.models.generateContent({
       model,

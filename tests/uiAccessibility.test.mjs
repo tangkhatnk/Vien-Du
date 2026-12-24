@@ -43,7 +43,7 @@ test("the library's add buttons hand focus to the chosen source once the station
 
 test("page headings step from h1 to h2 on the library, journal and history", () => {
   assert.doesNotMatch(read("RevisionMaterialsLibrary.tsx"), /<h3/u);
-  assert.match(read("StudyJournal.tsx"), /<h2>Chưa có phiên học nào<\/h2>/u);
+  assert.match(read("StudyJournal.tsx"), /<h2>Chưa có buổi học nào<\/h2>/u);
   assert.match(read("ExperimentResults.tsx"), /<h2>\{topicLabel\(run\.topic\)\}<\/h2>/u);
 });
 

@@ -21,7 +21,7 @@ test('shows a safe formatted source by default without changing the original or 
     title: source.name,
     text: source.text,
     onChange: () => {},
-    textareaLabel: 'Bản chép tài liệu',
+    textareaLabel: 'Nội dung tài liệu',
     maxLength: 20000,
   }));
 
@@ -30,7 +30,7 @@ test('shows a safe formatted source by default without changing the original or 
   assert.match(html, /<ul><li>Hòa tan chất<\/li><li>Điều hòa nhiệt độ<\/li><\/ul>/);
   assert.match(html, /&lt;img src=x onerror=alert\(1\)&gt;/);
   assert.doesNotMatch(html, /<img\b|<textarea\b/);
-  assert.match(html, /aria-pressed="true">Đọc dễ xem<\/button>/);
+  assert.match(html, /aria-pressed="true">Bản dễ đọc<\/button>/);
   assert.equal(source.text, original);
   assert.throws(
     () => quizSourceText('', [source], [{ name: source.name, sourceId: source.id }]),

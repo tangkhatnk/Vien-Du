@@ -58,7 +58,7 @@ export function StudyWorkspaceSettings({
         placeholder="Mình muốn hiểu điều gì sau buổi học này?"
       />
     </label>
-    <small id="study-workspace-goal-hint">Mục tiêu có thể hiện trong lịch sử phiên học, nên tránh ghi thông tin riêng tư.</small>
+    <small id="study-workspace-goal-hint">Người khác có thể thấy mục tiêu này trong lịch sử chung, nên đừng ghi thông tin riêng tư.</small>
     </div>
     <label htmlFor="study-workspace-topic">
       Chủ đề

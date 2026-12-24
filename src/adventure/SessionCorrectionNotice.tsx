@@ -11,10 +11,10 @@ export function SessionCorrectionNotice({
   if (!hasSessionCorrections(correctionFlags)) return null;
 
   return <aside className="info-box session-correction-notice" role="note">
-    <strong>Một số nội dung hoặc số liệu phiên này đã được hiệu chỉnh.</strong>
+    <strong>Một số nội dung hoặc số liệu buổi học này đã được chỉnh sửa.</strong>
     <p>Lịch sử hiển thị giá trị sau khi chỉnh.</p>
     {correctionFlags?.elapsedSeconds && <p>
-      Thời điểm kết thúc vẫn giữ theo lúc đo: {recordedEnd}; riêng thời lượng đã được chỉnh.
+      Giờ kết thúc vẫn là {recordedEnd}; chỉ thời lượng được chỉnh sửa.
     </p>}
   </aside>;
 }

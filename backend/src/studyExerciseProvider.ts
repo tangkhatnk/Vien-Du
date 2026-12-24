@@ -155,24 +155,24 @@ class ProviderAttemptTimeoutError extends Error {}
 
 function providerError(error: unknown, timedOut: boolean) {
   if (timedOut)
-    return new ApiError(504, "upstream-timeout", "Tạo bài tập quá thời gian chờ. Vui lòng thử lại.");
+    return new ApiError(504, "upstream-timeout", "Tạo bài tập mất quá nhiều thời gian. Hãy thử lại.");
   const { status, codes } = providerErrorDetails(error);
   const hasCode = (...expected: string[]) => expected.some(code => codes.includes(code));
   if (status === 408 || status === 504 || hasCode("DEADLINE_EXCEEDED"))
-    return new ApiError(504, "upstream-timeout", "Tạo bài tập quá thời gian chờ. Vui lòng thử lại.");
+    return new ApiError(504, "upstream-timeout", "Tạo bài tập mất quá nhiều thời gian. Hãy thử lại.");
   if (status === 401 || status === 403 || hasCode("API_KEY_INVALID", "PERMISSION_DENIED"))
-    return new ApiError(502, "provider-authentication-failed", "Gemini chưa được cấp quyền cho yêu cầu này.");
+    return new ApiError(502, "provider-authentication-failed", "Máy chủ chưa có quyền dùng Gemini. Hãy báo người quản trị.");
   if (status === 402 || hasCode("FAILED_PRECONDITION", "PAYMENT_REQUIRED"))
-    return new ApiError(402, "provider-billing-required", "Gemini cần được cấp thêm tín dụng hoặc bật thanh toán.");
+    return new ApiError(402, "provider-billing-required", "Gemini đã hết tín dụng hoặc chưa bật thanh toán. Hãy báo người quản trị.");
   if (status === 429 && (hasCode("RATE_LIMIT_EXCEEDED", "TOO_MANY_REQUESTS")))
-    return new ApiError(503, "service-unavailable", "Gemini đang giới hạn yêu cầu. Hãy thử lại sau.");
+    return new ApiError(503, "service-unavailable", "Gemini đang nhận quá nhiều yêu cầu. Hãy thử lại sau.");
   if (status === 429 || hasCode("RESOURCE_EXHAUSTED", "QUOTA_EXCEEDED"))
-    return new ApiError(429, "provider-quota-exceeded", "Gemini đã vượt hạn mức. Hãy thử lại sau.");
+    return new ApiError(429, "provider-quota-exceeded", "Gemini đã hết hạn mức sử dụng. Hãy thử lại sau.");
   if (status === 404 || hasCode("NOT_FOUND", "MODEL_NOT_FOUND"))
-    return new ApiError(502, "provider-model-unavailable", "Model Gemini đã chọn không khả dụng.");
+    return new ApiError(502, "provider-model-unavailable", "Mô hình AI tạo bài tập hiện không dùng được. Hãy báo người quản trị.");
   if (status === 400 || hasCode("INVALID_ARGUMENT"))
-    return new ApiError(502, "provider-configuration-error", "Gemini từ chối cấu hình yêu cầu.");
-  return new ApiError(503, "service-unavailable", "Gemini hiện không khả dụng. Vui lòng thử lại sau.");
+    return new ApiError(502, "provider-configuration-error", "Gemini từ chối yêu cầu vì cấu hình chưa đúng. Hãy báo người quản trị.");
+  return new ApiError(503, "service-unavailable", "Gemini đang tạm gián đoạn. Hãy thử lại sau.");
 }
 
 function isTransientProviderFailure(error: unknown) {
@@ -265,7 +265,7 @@ type QuestionOutputValidationCategory =
 
 class InvalidQuestionOutputError extends ApiError {
   constructor(readonly category: QuestionOutputValidationCategory) {
-    super(502, "invalid-ai-output", "Gemini trả bài tập chưa bám sát nội dung đã xác nhận.");
+    super(502, "invalid-ai-output", "Bài tập AI tạo chưa bám sát nội dung đã xác nhận. Hãy thử lại.");
   }
 }
 
@@ -333,7 +333,7 @@ async function requestProviderText(
     if (timedOut) throw new ProviderAttemptTimeoutError();
     const text = response.text ?? "";
     if (Buffer.byteLength(text, "utf8") > MAX_PROVIDER_OUTPUT_BYTES)
-      throw new ApiError(502, "invalid-ai-output", "Gemini trả dữ liệu quá lớn hoặc không hợp lệ.");
+      throw new ApiError(502, "invalid-ai-output", "Kết quả từ AI quá dài hoặc sai định dạng. Hãy thử lại.");
     return text;
   } catch (error) {
     if (operation.callerSignal?.aborted) throw cancelledError();
@@ -513,7 +513,7 @@ export async function generateStudyExerciseQuestions(
   callerSignal?: AbortSignal,
 ): Promise<StudyExerciseProviderQuestion[]> {
   if (!config.GEMINI_API_KEY)
-    throw new ApiError(503, "service-unavailable", "Gemini chưa được cấu hình trên máy chủ.");
+    throw new ApiError(503, "service-unavailable", "Máy chủ chưa bật Gemini. Hãy báo người quản trị.");
   if (callerSignal?.aborted) throw cancelledError();
 
   const batches = typeof requested === "number"
@@ -638,16 +638,16 @@ function normalizeSolutionBatch(value: unknown, expected: readonly StudyExercise
       }
     }
   } catch {
-    throw new ApiError(502, "invalid-ai-output", "Gemini trả lời giải không hợp lệ.");
+    throw new ApiError(502, "invalid-ai-output", "Lời giải AI tạo sai định dạng. Hãy thử lại.");
   }
   const response = studyExerciseSolutionProviderResponseSchema.safeParse(value);
   if (!response.success)
-    throw new ApiError(502, "invalid-ai-output", "Gemini trả lời giải không hợp lệ.");
+    throw new ApiError(502, "invalid-ai-output", "Lời giải AI tạo sai định dạng. Hãy thử lại.");
   const expectedIds = expected.map((exercise) => exercise.id).sort();
   const actualIds = response.data.exercises.map((exercise) => exercise.id).sort();
   if (new Set(actualIds).size !== actualIds.length || expectedIds.length !== actualIds.length ||
       expectedIds.some((id, index) => actualIds[index] !== id))
-    throw new ApiError(502, "invalid-ai-output", "Gemini chưa trả lời đúng các bài tập đã chọn.");
+    throw new ApiError(502, "invalid-ai-output", "AI chưa giải đúng các bài tập đã chọn. Hãy thử lại.");
   return response.data.exercises;
 }
 
@@ -657,7 +657,7 @@ export async function generateStudyExerciseSolutions(
   callerSignal?: AbortSignal,
 ): Promise<StudyExerciseSolution[]> {
   if (!config.GEMINI_API_KEY)
-    throw new ApiError(503, "service-unavailable", "Gemini chưa được cấu hình trên máy chủ.");
+    throw new ApiError(503, "service-unavailable", "Máy chủ chưa bật Gemini. Hãy báo người quản trị.");
   if (callerSignal?.aborted) throw cancelledError();
   if (exercises.length < 1 || exercises.length > 20)
     throw new ApiError(400, "invalid-request", "Số bài tập yêu cầu lời giải không hợp lệ.");
@@ -684,7 +684,7 @@ export async function generateStudyExerciseSolutions(
         fallbackState,
         config.GEMINI_EVALUATION_MODEL.trim(),
       );
-      const parsed = parseProviderJson(text, "Gemini trả lời giải không hợp lệ.");
+      const parsed = parseProviderJson(text, "Lời giải AI tạo sai định dạng. Hãy thử lại.");
       output.push(...normalizeSolutionBatch(parsed, batch));
     }
     return output;

@@ -121,12 +121,12 @@ test("typed quiz results keep source labels, valid scores, and correction state"
     source("empty", 1),
   ]);
 
-  assert.deepEqual(guest.quizResult, { origin: "guest-ai", label: "Quiz AI", correct: 2, total: 3 });
-  assert.deepEqual(curated.quizResult, { origin: "curated", label: "Quiz lộ trình", correct: 4, total: 4 });
-  assert.deepEqual(legacy.quizResult, { origin: "legacy-session", label: "Quiz", correct: 1, total: 2 });
+  assert.deepEqual(guest.quizResult, { origin: "guest-ai", label: "Câu hỏi ôn tập AI", correct: 2, total: 3 });
+  assert.deepEqual(curated.quizResult, { origin: "curated", label: "Tự kiểm tra bài học", correct: 4, total: 4 });
+  assert.deepEqual(legacy.quizResult, { origin: "legacy-session", label: "Câu hỏi ôn tập", correct: 1, total: 2 });
   assert.equal(guest.corrected, true);
-  assert.deepEqual(invalid.quizResult, { origin: "none", label: "Chưa có quiz" });
-  assert.deepEqual(empty.quizResult, { origin: "none", label: "Chưa có quiz" });
+  assert.deepEqual(invalid.quizResult, { origin: "none", label: "Chưa ôn tập" });
+  assert.deepEqual(empty.quizResult, { origin: "none", label: "Chưa ôn tập" });
 });
 
 test("single pages and desktop spreads clamp navigation for one, odd, and even counts", () => {
@@ -185,7 +185,7 @@ test("StudyJournal exports its session-detail callback surface", () => {
 test("empty journal has a clear start state without fake pages", () => {
   const markup = renderJournal([]);
   assert.match(markup, /Nhật ký học tập/u);
-  assert.match(markup, /Phiên học sẽ hiện ở đây sau khi kết thúc/u);
+  assert.match(markup, /Buổi học sẽ hiện ở đây sau khi kết thúc/u);
   assert.doesNotMatch(markup, /Trang trước|Trang sau/u);
 });
 
@@ -218,8 +218,8 @@ test("journal pages show duration, assessment labels, correction state, and boun
   const markup = renderJournal(entries);
 
   assert.match(markup, /42 giây/u);
-  assert.match(markup, /Quiz<span> · 1\/2<\/span>/u);
-  assert.match(markup, /Đã hiệu chỉnh/u);
+  assert.match(markup, /Câu hỏi ôn tập<span> · 1\/2<\/span>/u);
+  assert.match(markup, /Đã chỉnh sửa/u);
   assert.ok(markup.includes(entries[0].summary));
   assert.ok(!markup.includes(goal));
 });
@@ -234,7 +234,7 @@ test("journal controls are keyboard-operable buttons with correct first and last
 
 test("session detail buttons expose only a callback action and styles honor reduced motion", async () => {
   const markup = renderJournal(journalModule.buildStudyJournalEntries([source("session-42", 1)]));
-  assert.match(markup, /aria-label="Mở chi tiết phiên học"/u);
+  assert.match(markup, /aria-label="Mở chi tiết buổi học"/u);
   assert.match(markup, /<button[^>]*class="study-journal-page__open"/u);
   const css = await readFile(resolve(projectRoot, "src/adventure/studyJournal.css"), "utf8");
   const reduced = css.match(/@media \(prefers-reduced-motion: reduce\) \{([\s\S]*?)\n\}/u)?.[1] ?? "";

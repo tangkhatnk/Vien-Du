@@ -78,23 +78,23 @@ export function analyzeSession(session: LearningSession): SessionAnalysis {
     ? Math.min(100, (focusedSeconds / studyElapsedSeconds) * 100)
     : null;
   const distractions = metrics?.distractions ?? distractionCount(session);
-  const focusContext = `Trong ${elapsedContext(studyElapsedSeconds)} (tính cả lúc rời phiên), bạn rời phiên ${distractions} lần.`;
+  const focusContext = `Trong ${elapsedContext(studyElapsedSeconds)} (tính cả lúc rời màn hình), bạn rời màn hình học ${distractions} lần.`;
   const interruptionReminder = distractions > 0
-    ? " Thử tắt thông báo trước chuyến sau."
+    ? " Thử tắt thông báo trước buổi học sau."
     : "";
 
   let focusLabel = "Chưa đủ dữ liệu";
-  let focusExplanation = `${focusContext} Chuyến chưa ghi nhận thời lượng thực tế nên chưa đánh giá được mức tập trung.${interruptionReminder}`;
+  let focusExplanation = `${focusContext} Buổi học chưa có số liệu thời gian nên chưa đánh giá được mức tập trung.${interruptionReminder}`;
   if (focusPercent !== null) {
     if (focusPercent >= 80) {
       focusLabel = "Tập trung tốt";
-      focusExplanation = `${focusContext} Ít nhất 80% thời gian thực tế được tính là tập trung.${interruptionReminder}`;
+      focusExplanation = `${focusContext} Bạn tập trung ít nhất 80% thời gian đó.${interruptionReminder}`;
     } else if (focusPercent >= 50) {
       focusLabel = "Có gián đoạn";
-      focusExplanation = `${focusContext} Từ 50% đến dưới 80% thời gian thực tế được tính là tập trung.${interruptionReminder}`;
+      focusExplanation = `${focusContext} Bạn tập trung từ 50% đến dưới 80% thời gian đó.${interruptionReminder}`;
     } else {
       focusLabel = "Cần cải thiện";
-      focusExplanation = `${focusContext} Dưới 50% thời gian thực tế được tính là tập trung.${interruptionReminder}`;
+      focusExplanation = `${focusContext} Bạn tập trung dưới 50% thời gian đó.${interruptionReminder}`;
     }
   }
 
@@ -106,15 +106,15 @@ export function analyzeSession(session: LearningSession): SessionAnalysis {
     : null;
   let knowledgeLabel: string;
   if (!quiz) {
-    knowledgeLabel = "Chưa có dữ liệu quiz";
+    knowledgeLabel = "Chưa làm câu hỏi ôn tập";
   } else if (!Array.isArray(quiz.feedback) || !quiz.feedback.length) {
-    knowledgeLabel = "Có điểm quiz nhưng thiếu dữ liệu theo từng câu";
+    knowledgeLabel = "Có điểm nhưng thiếu chi tiết từng câu";
   } else if (quiz.feedback.some((item) => !item.correct)) {
     knowledgeLabel = knowledgeGaps(quiz).length
       ? "Có nội dung cần ôn lại"
       : "Có câu sai nhưng chưa xác định được nội dung cần ôn";
   } else {
-    knowledgeLabel = "Không ghi nhận câu sai trong quiz này";
+    knowledgeLabel = "Không có câu sai trong lượt này";
   }
 
   return {

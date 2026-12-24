@@ -246,7 +246,7 @@ export default function AdventureApp() {
   if (!ready) return <div className="adventure empty">Đang mở hành trình…</div>;
   return <><GuestHistorySync accountId={user?.id} /><AdventureWorkspace key={user?.id ?? "guest"} /></>;
 }
-/** Opens the hub's "Tùy chỉnh chuyến đi" disclosure when a focus target sits inside it. */
+/** Opens the hub's "Tùy chỉnh buổi học" disclosure when a focus target sits inside it. */
 function revealTripCustomize(element: Element) {
   const host = element.closest<HTMLDetailsElement>("details.trip-customize");
   if (host) host.open = true;
@@ -430,8 +430,8 @@ function AdventureWorkspace() {
     if (tripCustomizeNeedsAttention && tripCustomizeRef.current) tripCustomizeRef.current.open = true;
   }, [tripCustomizeNeedsAttention]);
   const tripCustomizeSummary = [
-    sources.length ? `${sources.length} nguồn nội dung` : documentText.trim() ? "Có ghi chú" : "Chưa có nội dung",
-    skipQuizReview ? "Không làm quiz"
+    sources.length ? `${sources.length} tài liệu` : documentText.trim() ? "Có ghi chú" : "Chưa có nội dung",
+    skipQuizReview ? "Không làm câu hỏi ôn tập"
       : canStartSessionWithQuizReview(quizCount, skipQuizReview) ? `${quizCount} câu hỏi sau buổi học`
         : "Số câu hỏi chưa hợp lệ",
   ].join(" · ");
@@ -516,7 +516,7 @@ function AdventureWorkspace() {
       return true;
     } catch {
       setError(
-        "Không lưu được trên thiết bị, có thể bộ nhớ đã đầy. Hãy xuất dữ liệu; phiên hiện tại chưa bị xóa.",
+        "Không lưu được, có thể bộ nhớ thiết bị đã đầy. Buổi học hiện tại chưa bị xóa; hãy xuất dữ liệu để giữ lại.",
       );
       return false;
     }
@@ -551,7 +551,7 @@ function AdventureWorkspace() {
     if (!navigator.locks) {
       queueMicrotask(() =>
         setError(
-          "Trình duyệt cần hỗ trợ Web Locks và kết nối HTTPS hoặc localhost.",
+          "Trình duyệt này chưa lưu được dữ liệu an toàn. Hãy cập nhật trình duyệt và mở Viễn Du bằng địa chỉ HTTPS (hoặc localhost).",
         ),
       );
       return;
@@ -797,7 +797,7 @@ function AdventureWorkspace() {
   }
   const syncing = useRef<Promise<void> | null>(null);
   function sync(): Promise<void> {
-    if (needsLogin) return Promise.reject(new Error("Đăng nhập lại để đồng bộ. Phiên và dữ liệu cục bộ vẫn được giữ."));
+    if (needsLogin) return Promise.reject(new Error("Đăng nhập lại để đồng bộ. Buổi học và dữ liệu trên thiết bị vẫn được giữ."));
     if (syncing.current) return syncing.current;
     const id = ownerRef.current;
     syncing.current = (async () => {
@@ -845,7 +845,7 @@ function AdventureWorkspace() {
         handleSendError: (session, cause) => {
           if (!hasHttpStatus(cause, 410)) return;
           if (!commit(suppressRemovedSessions(current.current, [session.id]))) return "stop";
-          setNotice("Phiên đã được máy chủ gỡ khỏi lịch sử và sẽ không được gửi lại.");
+          setNotice("Buổi học này đã bị gỡ khỏi lịch sử chung và sẽ không được gửi lại.");
           return "continue";
         },
         fetchSnapshot: () => request<Snapshot>("/adventure"),
@@ -861,7 +861,7 @@ function AdventureWorkspace() {
     let disposed = false;
     if (owner === "guest") {
       const retry = () => { void sync().catch(e => {
-          if (!disposed) setError(e instanceof Error ? e.message : "Chưa gửi được chuyến vào lịch sử.");
+          if (!disposed) setError(e instanceof Error ? e.message : "Chưa gửi được buổi học vào lịch sử chung.");
         }); };
       retry();
       const interval = setInterval(retry, 60000);
@@ -900,7 +900,7 @@ function AdventureWorkspace() {
     let disposed = false;
     const refresh = () => void sync().catch((cause) => {
       if (!disposed && workspaceLive.current)
-        setError(cause instanceof Error ? cause.message : "Chưa cập nhật được trạng thái chuyến.");
+        setError(cause instanceof Error ? cause.message : "Chưa cập nhật được trạng thái buổi học.");
     });
     const interval = setInterval(refresh, 5000);
     return () => { disposed = true; clearInterval(interval); };
@@ -981,9 +981,9 @@ function AdventureWorkspace() {
     ? studyPlanStepForRecovery(studyPlanStorage, selectedStudyPlan.id)
     : null;
   const studyPlanStartBlockReason = goal.trim().length < 3
-    ? "Nhập mục tiêu học ít nhất 3 ký tự để bật nút bắt đầu."
+    ? "Viết mục tiêu từ 3 ký tự trở lên để bắt đầu."
     : mode !== "group" && selectedStudyPlan && !studyPlanStepStartAllowed
-      ? "Bước này chưa mở hoặc bản nháp đã cũ. Hãy chọn bước đang mở trong lộ trình."
+      ? "Bước này chưa mở hoặc đã thay đổi. Hãy chọn bước đang mở trong lộ trình."
       : "";
   const sourceForStudyPlan = useMemo(() => {
     try {
@@ -995,17 +995,17 @@ function AdventureWorkspace() {
   }, [documentText, sources, materials]);
   const hasStudyPlanSource = Boolean(documentText.trim() || sources.length || materials.length);
   const studyPlanAccessReason = !isValidStudyMinutes(minutes)
-    ? "Thời lượng cần là số nguyên từ 1 đến 240 phút trước khi lập kế hoạch."
+    ? "Trước khi lập kế hoạch, hãy nhập thời lượng là số nguyên từ 1 đến 240 phút."
     : !online || authOffline
     ? "Cần kết nối mạng để nhờ AI chia mục tiêu. Bạn vẫn có thể học ngay với nội dung của mình."
     : owner !== "guest" && (!user || needsLogin)
       ? "Phiên đăng nhập đã hết hạn. Đăng nhập lại để nhờ AI chia mục tiêu."
       : !exclusive
-        ? "Đang chờ quyền mở dữ liệu riêng trên thiết bị này."
+        ? "Đang mở dữ liệu của bạn trên thiết bị này."
         : saved.active
-          ? "Hãy kết thúc phiên đang chạy trước khi tạo kế hoạch mới."
+          ? "Hãy kết thúc buổi học đang chạy trước khi tạo kế hoạch mới."
           : mode === "group"
-            ? "Kế hoạch AI dùng trong buổi học cá nhân."
+            ? "Kế hoạch AI chỉ dùng được khi học một mình."
             : "";
   const ticketTopicName = availableTopics.find((item) => item.id === topic)?.name ??
     (selectedGroupTrip && "topic" in selectedGroupTrip ? selectedGroupTrip.topic : undefined) ?? "Tự học";
@@ -1156,9 +1156,9 @@ function AdventureWorkspace() {
   const canManagePublicSummary = !!user && !needsLogin && owner !== "guest" && online && !authOffline &&
     loaded && exclusive && workspaceLive.current;
   const publicSummaryDisabledReason = !user || needsLogin || owner === "guest"
-    ? "Đăng nhập để quản lý bản tóm tắt chia sẻ."
+    ? "Đăng nhập để quản lý bản tóm tắt đã chia sẻ."
     : !online || authOffline
-      ? "Kết nối mạng để quản lý bản tóm tắt chia sẻ."
+      ? "Kết nối mạng để quản lý bản tóm tắt đã chia sẻ."
       : !loaded || !exclusive || !workspaceLive.current
         ? "Mở hành trình trên thiết bị này để quản lý bản tóm tắt."
         : "";
@@ -1340,8 +1340,8 @@ function AdventureWorkspace() {
   function privateMaterialSummaryUnavailableReason(targetView: MaterialSummaryScope["view"]): string {
     if (owner !== "guest" && (!user || needsLogin)) return "Đăng nhập lại để tạo tóm tắt tài liệu.";
     if (!online || authOffline) return "Kết nối mạng để tạo tóm tắt tài liệu.";
-    if (!loaded || !exclusive || !workspaceLive.current) return "Mở dữ liệu riêng trên thiết bị này để tạo tóm tắt.";
-    if (targetView !== "summary" && saved.active) return "Kết thúc phiên đang mở trước khi tạo tóm tắt.";
+    if (!loaded || !exclusive || !workspaceLive.current) return "Chưa mở được dữ liệu của bạn trên thiết bị này nên chưa tạo được tóm tắt.";
+    if (targetView !== "summary" && saved.active) return "Kết thúc buổi học đang mở trước khi tạo tóm tắt.";
     return "";
   }
   async function generateMaterialSummary(
@@ -1510,17 +1510,17 @@ function AdventureWorkspace() {
     const trip = value.active?.id === sessionId ? value.active : null;
     if (trip) {
       if (trip.owner !== ownerRef.current)
-        throw new Error("Chuyến đã đổi. Hãy mở lại chuyến cần ôn tập.");
+        throw new Error("Bạn vừa chuyển sang buổi học khác. Hãy mở lại buổi cần ôn tập.");
       return trip;
     }
     if (value.summarySessionId !== sessionId)
-      throw new Error("Chuyến đã đổi. Hãy mở lại chuyến cần ôn tập.");
+      throw new Error("Bạn vừa chuyển sang buổi học khác. Hãy mở lại buổi cần ôn tập.");
     const removed = new Set([...(value.removedSessionIds ?? []), ...(value.snapshot?.removedSessionIds ?? [])]);
     if (removed.has(sessionId))
-      throw new Error("Chuyến này đã được gỡ khỏi lịch sử và không thể tạo câu hỏi.");
+      throw new Error("Buổi học này đã bị gỡ khỏi lịch sử nên không tạo được câu hỏi.");
     const canonical = value.snapshot?.sessions.find((item) => item.id === sessionId);
     if (!canonical || canonical.userId !== ownerRef.current)
-      throw new Error("Chuyến chưa được máy chủ xác nhận. Hãy đồng bộ rồi thử lại.");
+      throw new Error("Buổi học này chưa đồng bộ. Hãy đồng bộ rồi thử lại.");
     return canonical;
   }, []);
   const readQuizGenerationSource = useCallback((session: QuizSessionSource) => {
@@ -1536,7 +1536,7 @@ function AdventureWorkspace() {
     };
   }, [resolveCurrentQuizSession]);
   const buildQuizScope = useCallback((session: QuizSessionSource, count: number) => {
-    if (!isQuizCount(count)) throw new Error("Số câu hỏi cần là số nguyên từ 1 đến 30.");
+    if (!isQuizCount(count)) throw new Error("Số câu hỏi phải là số nguyên từ 1 đến 30.");
     const canonical = resolveCurrentQuizSession(session.id);
     const payload = buildQuizGenerationPayload(readQuizGenerationSource(canonical), count);
     const scope: QuizPrefetchScope = {
@@ -1555,11 +1555,11 @@ function AdventureWorkspace() {
     signal: AbortSignal,
   ): Promise<QuizPrefetchResult> => {
     if (ownerRef.current !== requestedScope.ownerId || !workspaceLive.current || signal.aborted)
-      throw new DOMException("Chuyến học đã đổi.", "AbortError");
+      throw new DOMException("Đã chuyển sang buổi học khác.", "AbortError");
     const initialSession = resolveCurrentQuizSession(session.id);
     const initial = buildQuizScope(initialSession, count);
     if (quizPrefetchScopeKey(initial.scope) !== quizPrefetchScopeKey(requestedScope))
-      throw new DOMException("Nguồn học đã đổi.", "AbortError");
+      throw new DOMException("Tài liệu đã thay đổi.", "AbortError");
     const result = requestedScope.ownerId === "guest"
       ? await postGuestAi<{ id: string; plannedSessionId: string; questions: GuestQuizQuestion[] }>("/quizzes/generate", {
           plannedSessionId: session.id,
@@ -1571,19 +1571,19 @@ function AdventureWorkspace() {
           signal,
         });
     if (ownerRef.current !== requestedScope.ownerId || !workspaceLive.current || signal.aborted)
-      throw new DOMException("Chuyến học đã đổi.", "AbortError");
+      throw new DOMException("Đã chuyển sang buổi học khác.", "AbortError");
     const latestSession = resolveCurrentQuizSession(session.id);
     const latest = buildQuizScope(latestSession, count);
     if (quizPrefetchScopeKey(latest.scope) !== quizPrefetchScopeKey(requestedScope))
-      throw new DOMException("Nguồn học đã đổi.", "AbortError");
+      throw new DOMException("Tài liệu đã thay đổi.", "AbortError");
     if (requestedScope.ownerId === "guest") {
       if (!isValidGuestQuizDeck(result) || result.plannedSessionId !== session.id || result.questions.length !== count)
-        throw new Error("AI chưa trả về đúng số câu hỏi riêng tư. Hãy thử tạo lại.");
+        throw new Error("AI chưa tạo đúng số câu hỏi. Hãy thử tạo lại.");
       return { questions: result.questions, guestQuizId: result.id };
     }
     if (!Array.isArray(result) || result.length !== count || !result.every((question) =>
       typeof question.correctAnswerIndex === "number" && typeof question.explanation === "string"))
-      throw new Error("AI chưa trả về đúng số câu hỏi đã chọn. Hãy thử tạo lại.");
+      throw new Error("AI chưa tạo đúng số câu hỏi đã chọn. Hãy thử tạo lại.");
     return { questions: result };
   }, [buildQuizScope, resolveCurrentQuizSession]);
   const recordQuizPrefetchFailure = useCallback((scope: QuizPrefetchScope, error: unknown) => {
@@ -1799,7 +1799,7 @@ function AdventureWorkspace() {
       } catch { setError("Không xóa được dữ liệu. Hãy kiểm tra quyền lưu trữ của trình duyệt."); }
     } else
       void run(async () => {
-        if (!legacyGroupCleanupAvailable) throw new Error("Đoàn đã đổi trạng thái hoặc còn phiên liên kết; hãy cập nhật dữ liệu trước khi rời.");
+        if (!legacyGroupCleanupAvailable) throw new Error("Đoàn vừa thay đổi hoặc còn buổi học chưa xong. Hãy đồng bộ lại trước khi rời đoàn.");
         await mutation("leave", {});
         selectSoloMode();
         setConfirm(null);
@@ -1869,12 +1869,12 @@ function AdventureWorkspace() {
   function startLearningLesson(lesson: CuratedLesson, minutesValue: number) {
     const value = current.current;
     if (studyGuideNeedsConfirmation) {
-      setError("Hãy xác nhận hoặc bỏ bản ôn tập AI trước khi bắt đầu chặng học.");
+      setError("Hãy xác nhận hoặc bỏ bản ôn tập AI trước khi bắt đầu học.");
       return;
     }
     if (value.active) {
       go("focus");
-      setNotice("Hãy tiếp tục hoặc kết thúc phiên đang chạy trước khi bắt đầu bài học.");
+      setNotice("Hãy tiếp tục hoặc kết thúc buổi học đang chạy trước khi bắt đầu bài học.");
       return;
     }
     if (value.learningPath?.activeRun) {
@@ -1889,7 +1889,7 @@ function AdventureWorkspace() {
     );
     const started = beginLessonRun(value.learningPath ?? createLearningPathProgress(course.id), course, lesson.id, sessionId, replay);
     if (!started) {
-      setError("Bài học này chưa mở hoặc một chặng khác đang chờ tiếp tục.");
+      setError("Bài này chưa mở, hoặc bạn còn một buổi học đang dở.");
       return;
     }
     const pathProgress = setLessonRunPlan(
@@ -1939,7 +1939,7 @@ function AdventureWorkspace() {
     if (run.phase === "review") {
       const session = historySessions(value, ownerRef.current).find((item) => item.id === run.sessionId);
       if (!session) {
-        setError("Không tìm thấy phiên đã lưu của bài tự kiểm tra này. Hãy xem nhật ký học tập.");
+        setError("Không tìm thấy buổi học đã lưu của bài tự kiểm tra này. Hãy xem nhật ký học tập.");
         return;
       }
       commit({ ...value, summarySessionId: session.id });
@@ -1950,7 +1950,7 @@ function AdventureWorkspace() {
     const course = CURATED_COURSES.find((item) => item.id === run.courseId);
     const lesson = course?.lessons.find((item) => item.id === run.lessonId && item.version === run.lessonVersion);
     if (!course || !lesson) {
-      setError("Phiên bản bài học đã thay đổi. Tiến độ cũ vẫn được giữ trong nhật ký.");
+      setError("Bài học này đã được cập nhật. Tiến độ cũ vẫn được giữ trong nhật ký.");
       return;
     }
     const target = run.target ?? lesson.minutes * 60;
@@ -2029,11 +2029,11 @@ function AdventureWorkspace() {
       savedSessionIds: saved.snapshot?.sessions.map((session) => session.id) ?? [],
     });
     if (!recoveredId) {
-      setError("Phiên đã liên kết nhưng thiết bị chưa có bản để tiếp tục. Hãy kết thúc và đồng bộ phiên đang chạy trước.");
+      setError("Buổi học của chuyến này không có trên thiết bị. Hãy kết thúc và đồng bộ buổi học đang chạy trước.");
       return;
     }
     if (!restoreSynchronizedDraft(recoveredId, trip, group.id)) {
-      setError("Thiết bị này không có kế hoạch riêng đã chuẩn bị. Hãy mở chuyến trên thiết bị bạn đã dùng để chuẩn bị.");
+      setError("Phần chuẩn bị của bạn không nằm trên thiết bị này. Hãy mở chuyến trên thiết bị bạn đã dùng để chuẩn bị.");
       return;
     }
     const sessionId = groupDraftSessionId(draftSessionIdsRef.current, group.id, recoveredId);
@@ -2047,40 +2047,40 @@ function AdventureWorkspace() {
     const ownTripStatus = group?.members.find((member) => member.id === user?.id)?.tripStatus;
     const synchronized = Boolean(synchronizedTrip);
     if (mode === "group" && !sharedTrip) {
-      setError("Đoàn cũ chỉ còn lịch sử và các phiên đã liên kết. Hãy lập chuyến mới để học chung.");
+      setError("Đoàn cũ chỉ còn lịch sử và các buổi học đã gắn với đoàn. Hãy lập chuyến mới để học chung.");
       return;
     }
     if (sharedTrip?.status === "closed") {
-      setError("Chuyến này đã đóng. Hãy lập một chuyến mới để bắt đầu phiên khác.");
+      setError("Chuyến này đã đóng. Hãy lập chuyến mới để học tiếp.");
       return;
     }
     if (synchronized && !synchronizedClockSupported) {
       setError(clockSkewUnsupported
         ? "Đồng hồ thiết bị lệch hơn 24 giờ so với máy chủ. Hãy bật giờ tự động rồi cập nhật tiến độ."
-        : "Đang chờ đồng bộ đồng hồ máy chủ. Hãy cập nhật tiến độ rồi thử lại.");
+        : "Chưa khớp được giờ với máy chủ. Hãy cập nhật tiến độ rồi thử lại.");
       return;
     }
     if (synchronizedTrip && synchronizedTrip.ownSessionId && group &&
         (synchronizedTrip.status === "departed" || ownTripStatus === "ready") &&
         !synchronizedTripDraftForSession(current.current.readyTripDrafts, synchronizedTrip.ownSessionId, group.id)) {
-      setError("Thiết bị này không có kế hoạch riêng đã chuẩn bị. Hãy mở chuyến trên thiết bị bạn đã dùng để chuẩn bị.");
+      setError("Phần chuẩn bị của bạn không nằm trên thiết bị này. Hãy mở chuyến trên thiết bị bạn đã dùng để chuẩn bị.");
       return;
     }
     if (synchronizedTrip && synchronizedTrip.status === "waiting" && ownTripStatus !== "ready") {
-      setError("Hãy chuẩn bị mục tiêu riêng rồi sẵn sàng trước khi khởi hành.");
+      setError("Hãy đặt mục tiêu của bạn rồi báo sẵn sàng trước khi khởi hành.");
       return;
     }
     if (synchronizedTrip && synchronizedTrip.status === "waiting" && group?.owner !== user?.id) {
-      setError("Chờ chủ chuyến khởi hành trước khi bắt đầu phiên.");
+      setError("Hãy chờ chủ chuyến khởi hành rồi mới bắt đầu học.");
       return;
     }
     if (synchronizedTrip && synchronizedTrip.status === "departed" && ownTripStatus !== "bound") {
-      setError("Không tìm thấy phiên đã liên kết cho thành viên này. Hãy cập nhật tiến độ.");
+      setError("Không tìm thấy buổi học của bạn trong chuyến này. Hãy cập nhật tiến độ.");
       return;
     }
     const currentStudyStorage = current.current.studyPlanStorage;
     if (mode !== "group" && currentStudyStorage && !canStartSelectedStudyPlanStep(currentStudyStorage, draftTripId)) {
-      setError("Bước này chưa khớp với bản nháp hoặc còn khóa. Hãy chọn bước đang mở.");
+      setError("Bước này đã thay đổi hoặc còn khóa. Hãy chọn bước đang mở.");
       return;
     }
     const startGoal = synchronizedTrip ? goal.trim() : isSynchronizedTrip(sharedTrip) ? goal.trim() : sharedTrip?.goal ?? goal.trim();
@@ -2094,7 +2094,7 @@ function AdventureWorkspace() {
     const startBreakPlan = synchronizedTrip?.breakPlan ?? (synchronized ? undefined : breakCount > 0 ? plannedBreaks : undefined);
     const startBreaksValid = !startBreakPlan || isValidBreakPlan(startBreakPlan, startTarget);
     if (synchronizedTrip && (!synchronizedTrip.ownSessionId || draftTripId !== synchronizedTrip.ownSessionId)) {
-      setError("Mã phiên riêng chưa sẵn sàng trên thiết bị. Hãy mở lại vé và cập nhật tiến độ.");
+      setError("Thiết bị chưa có mã buổi học của bạn. Hãy mở lại vé rồi cập nhật tiến độ.");
       return;
     }
     if (
@@ -2195,7 +2195,7 @@ function AdventureWorkspace() {
             startStorage = clearStudyPlanActiveBinding(startStorage, startStorage.activePlanBinding.sessionId);
           }
           if (!canStartSelectedStudyPlanStep(startStorage, trip.id)) {
-            setError("Bản nháp đã đổi trước khi bắt đầu. Hãy mở lại bước hoặc buổi học tự do rồi thử lại.");
+            setError("Nội dung vừa thay đổi nên chưa bắt đầu được. Hãy mở lại bước hoặc buổi học tự do rồi thử lại.");
             return false;
           }
           const selectedPlan = startStorage.plans.find((plan) => plan.id === startStorage.draft.selectedPlanId);
@@ -2208,7 +2208,7 @@ function AdventureWorkspace() {
             }
             const boundStorage = bindStudyPlanStepSession(startStorage, binding);
             if (!boundStorage) {
-              setError("Không thể liên kết phiên với bước đang chọn. Hãy mở lại bước rồi thử lại.");
+              setError("Không gắn được buổi học với bước đang chọn. Hãy mở lại bước rồi thử lại.");
               return false;
             }
             startStorage = boundStorage;
@@ -2283,7 +2283,7 @@ function AdventureWorkspace() {
               const exerciseId = studyExercisePreparation?.plannedSessionId === sessionId
                 ? studyExercisePreparation.id
                 : undefined;
-              if (!exerciseId) throw new Error("Bộ bài tập không còn sẵn sàng. Hãy chuẩn bị lại trước khi bắt đầu.");
+              if (!exerciseId) throw new Error("Bộ bài tập không còn dùng được. Hãy chuẩn bị lại trước khi bắt đầu.");
               await bindStudyExercises(sessionId, undefined, true, exerciseId);
               if (!isCurrent()) return;
               const started = await startGuestAiSession({
@@ -2297,7 +2297,7 @@ function AdventureWorkspace() {
                   started.startedAt <= 0 || !Number.isSafeInteger(started.serverNow) || started.serverNow < started.startedAt ||
                   started.target !== startTarget ||
                   JSON.stringify(started.breakPlan) !== JSON.stringify(startBreakPlan))
-                throw new Error("Máy chủ chưa xác nhận đúng thời lượng cho phiên AI riêng tư.");
+                throw new Error("Thời lượng trên máy chủ không khớp với buổi học này. Hãy thử lại.");
               const serverAnchorOffsetMs = estimateServerClockOffset(started.serverNow, clientReceivedAt);
               if (serverAnchorOffsetMs === null)
                 throw new Error("Đồng hồ thiết bị lệch quá 24 giờ. Hãy đặt ngày và giờ tự động rồi thử lại.");
@@ -2321,7 +2321,7 @@ function AdventureWorkspace() {
         }
         if (sharedTrip && group) {
           if (!user || needsLogin) {
-            setError("Đăng nhập lại để bắt đầu phiên của chuyến.");
+            setError("Đăng nhập lại để bắt đầu buổi học của chuyến.");
             return;
           }
           if (sharedTrip.status === "waiting" && group.owner !== user.id) {
@@ -2329,7 +2329,7 @@ function AdventureWorkspace() {
             return;
           }
           if (synchronizedTrip && sharedTrip.status === "waiting" && !synchronizedControls.canLaunch) {
-            setError("Chưa thể khởi hành. Cần 2 đến 6 thành viên, tất cả đã sẵn sàng và đồng hồ đã đồng bộ.");
+            setError("Chưa khởi hành được. Chuyến cần 2 đến 6 thành viên, tất cả đã sẵn sàng và giờ đã khớp với máy chủ.");
             return;
           }
           if (tripStartInFlight.current) return;
@@ -2347,17 +2347,17 @@ function AdventureWorkspace() {
                     { groupId: group.id, sessionId: requestedId },
                   );
                   if (binding.tripStart.sessionId !== requestedId)
-                    throw new Error("Máy chủ không xác nhận đúng mã phiên đã chuẩn bị.");
+                    throw new Error("Mã buổi học trên máy chủ không khớp với buổi bạn đã chuẩn bị. Hãy thử lại.");
                   const boundGroup = binding.group;
                   const canonicalPlan = boundGroup?.trip;
                   const boundMember = boundGroup?.members.find((member) => member.id === ownerId);
                   if (!boundGroup || boundGroup.id !== group.id || canonicalPlan?.status !== "departed" ||
                       boundMember?.tripStatus !== "bound")
-                    throw new Error("Chuyến chưa sẵn sàng để bắt đầu phiên. Hãy cập nhật tiến độ rồi thử lại.");
+                    throw new Error("Chuyến chưa sẵn sàng để bắt đầu buổi học. Hãy cập nhật tiến độ rồi thử lại.");
                   if (synchronizedTrip &&
                       (!isSynchronizedTrip(canonicalPlan) || !Number.isSafeInteger(binding.tripStart.startedAt) ||
                         !Number.isSafeInteger(binding.tripStart.endsAt)))
-                    throw new Error("Máy chủ chưa xác nhận giờ khởi hành chung. Hãy cập nhật tiến độ rồi thử lại.");
+                    throw new Error("Máy chủ chưa chốt giờ khởi hành chung. Hãy cập nhật tiến độ rồi thử lại.");
                   return binding;
                 },
                 isCurrent: () => {
@@ -2392,7 +2392,7 @@ function AdventureWorkspace() {
                     const commonEndsAt = binding.tripStart.endsAt!;
                     const convertedNow = serverTimeFromClientTime(startedAt, serverOffset);
                     if (!Number.isSafeInteger(convertedNow)) {
-                      setError("Không thể xác nhận giờ thiết bị với máy chủ. Hãy bật đặt giờ tự động rồi cập nhật tiến độ.");
+                      setError("Chưa khớp được giờ thiết bị với máy chủ. Hãy bật đặt giờ tự động rồi cập nhật tiến độ.");
                       return;
                     }
                     beginFocus({
@@ -2424,7 +2424,7 @@ function AdventureWorkspace() {
               });
               if (!started && ownerRef.current === ownerId && workspaceLive.current) {
                 setError(current.current.active
-                  ? "Một phiên học khác đã bắt đầu. Hãy tiếp tục phiên đang chạy trước."
+                  ? "Một buổi học khác đã bắt đầu. Hãy tiếp tục buổi học đang chạy trước."
                   : "Trạng thái chuyến đã thay đổi trước khi bắt đầu. Hãy cập nhật tiến độ rồi thử lại.");
               }
             } finally {
@@ -2530,7 +2530,7 @@ function AdventureWorkspace() {
         : null;
       value.studyPlanStorage = completedStorage ?? clearStudyPlanActiveBinding(value.studyPlanStorage, s.id);
       if (qualifies && !completedStorage)
-        setError("Không cập nhật được bước đã hoàn thành. Phiên vẫn được lưu; bạn có thể học tự do tiếp.");
+        setError("Buổi học đã lưu, nhưng chưa đánh dấu hoàn thành bước này được. Bạn vẫn có thể học tự do.");
     }
     const personalStorage = trip.groupId
       ? value.studyPlanStorage ?? createStudyPlanStorage({ legacyActivity: true })
@@ -2542,7 +2542,7 @@ function AdventureWorkspace() {
         value.snapshot = snapshot(value.local, owner, at);
         s.contribution = result.contribution;
       } catch (e) {
-        setError(e instanceof Error ? e.message : "Không lưu được phiên.");
+        setError(e instanceof Error ? e.message : "Không lưu được buổi học.");
         return;
       }
     } else value.pending.push(s);
@@ -2613,7 +2613,7 @@ function AdventureWorkspace() {
   async function importMaterials(files: File[]) {
     if (!files.length || busy || studyGuideNeedsConfirmation || materialRequest.current || !workspaceLive.current || !isStudyWorkspaceView(view)) return;
     if (files.length > 10 || materials.length + files.length > 10) {
-      setError("Mỗi chuyến tối đa 10 tài liệu. Hãy gộp nội dung hoặc bắt đầu chuyến mới.");
+      setError("Mỗi buổi học có tối đa 10 tài liệu. Hãy gộp nội dung hoặc bắt đầu buổi học mới.");
       return;
     }
     const id = owner;
@@ -2636,7 +2636,7 @@ function AdventureWorkspace() {
         setMaterialProgress({ file: file.name, phase: "loading", progress: 0 });
         const remaining = Math.max(0, 50000 - used - file.name.length - 12);
         const result = preferAiReading && file.size <= 32 * 1024 * 1024 && /\.(pdf|png|jpe?g|webp)$/i.test(file.name)
-          ? {name:file.name,size:file.size,type:file.type,text:"",status:"empty",message:"Tài liệu đang chờ đọc. Bấm Đọc bằng AI rồi kiểm tra nội dung.",source:"local-ocr",quality:"needs-review"}
+          ? {name:file.name,size:file.size,type:file.type,text:"",status:"empty",message:"Tài liệu chưa được đọc. Bấm “Đọc bằng AI” rồi kiểm tra nội dung.",source:"local-ocr",quality:"needs-review"}
           : await extractMaterialFile(file, {
           maxTextChars: remaining,
           signal: controller.signal,
@@ -2656,7 +2656,7 @@ function AdventureWorkspace() {
       for (const [sourceId, file] of originals) originalFiles.current.set(sourceId, file);
       setSources(nextSources);
       setMaterials(nextMaterials);
-      setNotice("Đã thêm tài liệu, tách riêng với ghi chú. Hãy kiểm tra kết quả đọc trước khi tạo câu hỏi.");
+      setNotice("Đã thêm tài liệu; ghi chú của bạn vẫn để riêng. Hãy kiểm tra nội dung đọc được trước khi tạo câu hỏi.");
     } catch (e) {
       if (isCurrent()) setError(e instanceof Error ? e.message : "Không đọc được tài liệu.");
     } finally {
@@ -2707,12 +2707,12 @@ function AdventureWorkspace() {
         : await request<{text:string;message?:string}>("/materials/read", {method:"POST",body:JSON.stringify(requestBody),signal:controller.signal});
       if (!isCurrent()) return;
       const nextSources = sources.map((source) => source.id === sourceId ? {...source,text:result.text,source:"ai-vision",requiresReview:true,reviewed:false} : source);
-      const nextMaterials = materials.map((item) => item.sourceId === sourceId ? {...item,status:result.text ? "extracted" : "empty",message:result.message ?? "AI đã đọc. Hãy kiểm tra từ vựng, nghĩa và các chỗ [không rõ]."} : item);
+      const nextMaterials = materials.map((item) => item.sourceId === sourceId ? {...item,status:result.text ? "extracted" : "empty",message:result.message ?? "AI đã đọc xong. Hãy kiểm tra từ ngữ, nghĩa và các chỗ ghi [không rõ]."} : item);
       if (!persistStudyWorkspaceDraft({ sources: nextSources, materials: nextMaterials })) return;
       noteStudyExerciseSourceChange(draftTripId, sourceId);
       setSources(nextSources);
       setMaterials(nextMaterials);
-      setNotice("AI đã đọc tệp và đoán lại chỗ mờ khi đủ ngữ cảnh. Hãy kiểm tra các chỗ [suy luận] và [không rõ] trước khi xác nhận.");
+      setNotice("AI đã đọc tệp và đoán những chỗ mờ có đủ căn cứ. Hãy kiểm tra các chỗ ghi [suy luận] và [không rõ] trước khi xác nhận.");
     } catch(e) { if (isCurrent()) setError(e instanceof Error ? e.message : "Không đọc được tài liệu."); }
     finally { if (materialRequest.current === controller) { materialRequest.current = null; if(workspaceLive.current && ownerRef.current === id) {setBusy(false);setMaterialProgress(null);} } }
   }
@@ -2794,7 +2794,7 @@ function AdventureWorkspace() {
     try {
       downloadData(localStorage.getItem(`train-adventure:v1:${owner}`) ?? "null", "vien-du-recovery.json");
     } catch {
-      setError("Trình duyệt đang chặn truy cập bộ nhớ. Hãy bật lưu trữ cho ứng dụng rồi tải lại.");
+      setError("Trình duyệt đang chặn Viễn Du lưu dữ liệu. Hãy cho phép lưu trữ rồi tải lại trang.");
     }
   }
   function downloadData(text: string, filename: string, type = "application/json") {
@@ -2816,17 +2816,17 @@ function AdventureWorkspace() {
   > {
     const id = ownerRef.current;
     if (current.current.summarySessionId !== session.id)
-      throw new Error("Chuyến đã đổi. Hãy mở lại chuyến cần ôn tập.");
+      throw new Error("Bạn vừa chuyển sang buổi học khác. Hãy mở lại buổi cần ôn tập.");
     if (id === "guest") {
       const isCurrent = () => ownerRef.current === "guest" && workspaceLive.current &&
         viewRef.current === "summary" && current.current.summarySessionId === session.id;
       const buildPayload = () => {
-        if (!isCurrent()) throw new DOMException("Phiên học đã đổi.", "AbortError");
+        if (!isCurrent()) throw new DOMException("Đã chuyển sang buổi học khác.", "AbortError");
         const value = current.current;
         const removed = new Set([...(value.removedSessionIds ?? []), ...(value.snapshot?.removedSessionIds ?? [])]);
         const canonical = historySessions(value, "guest").find((item) => item.id === session.id && item.userId === "guest");
         if (removed.has(session.id) || !canonical)
-          throw new Error("Phiên khách này không còn trên thiết bị. Hãy mở lại lịch sử rồi thử lại.");
+          throw new Error("Buổi học này không còn trên thiết bị. Hãy mở lại lịch sử rồi thử lại.");
         const source = {
           topic: canonical.topic,
           goal: canonical.goal,
@@ -2850,26 +2850,26 @@ function AdventureWorkspace() {
           ...initial,
         }, controller.signal);
         if (controller.signal.aborted || guestQuizRequest.current !== controller || !isCurrent())
-          throw new DOMException("Phiên học đã đổi.", "AbortError");
+          throw new DOMException("Đã chuyển sang buổi học khác.", "AbortError");
         const latest = buildPayload();
         if (quizGenerationSourceKey(latest) !== quizGenerationSourceKey(initial))
-          throw new DOMException("Nguồn học đã đổi.", "AbortError");
+          throw new DOMException("Tài liệu đã thay đổi.", "AbortError");
         if (!isValidGuestQuizDeck(response) || response.plannedSessionId !== session.id ||
             response.questions.length !== count)
-          throw new Error("AI chưa trả về đúng số câu hỏi riêng tư. Hãy thử tạo lại.");
+          throw new Error("AI chưa tạo đúng số câu hỏi. Hãy thử tạo lại.");
         return { guestQuizId: response.id, questions: response.questions };
       } finally {
         if (guestQuizRequest.current === controller) guestQuizRequest.current = null;
       }
     }
-    if (!user || needsLogin) throw new Error("Đăng nhập lại để tạo quiz AI.");
+    if (!user || needsLogin) throw new Error("Đăng nhập lại để tạo câu hỏi bằng AI.");
     await sync();
     if (ownerRef.current !== id || !workspaceLive.current ||
         current.current.summarySessionId !== session.id)
-      throw new Error("Chuyến đã đổi trước khi quiz được tạo.");
+      throw new Error("Bạn đã chuyển sang buổi học khác trước khi câu hỏi được tạo.");
     const canonical = resolveCurrentQuizSession(session.id);
     if (canonical.quiz)
-      throw new Error("Phiên này đã có điểm. Hãy mở phiên ôn tập mới để làm thêm câu hỏi.");
+      throw new Error("Buổi học này đã có điểm. Hãy mở buổi ôn tập mới để làm thêm câu hỏi.");
     const initial = buildQuizScope(canonical, count);
     const requestIdentity = {
       ownerId: id,
@@ -2888,12 +2888,12 @@ function AdventureWorkspace() {
         requestQuizQuestions(canonical, count, initial.scope, signal));
       if (ownerRef.current !== id || !workspaceLive.current ||
           current.current.summarySessionId !== session.id)
-        throw new Error("Chuyến đã đổi trước khi quiz được lưu.");
+        throw new Error("Bạn đã chuyển sang buổi học khác trước khi câu hỏi được lưu.");
       const latest = resolveCurrentQuizSession(session.id);
       if (latest.quiz)
-        throw new Error("Phiên này đã có điểm. Hãy mở phiên ôn tập mới để làm thêm câu hỏi.");
+        throw new Error("Buổi học này đã có điểm. Hãy mở buổi ôn tập mới để làm thêm câu hỏi.");
       if (quizPrefetchScopeKey(buildQuizScope(latest, count).scope) !== quizPrefetchScopeKey(initial.scope))
-        throw new Error("Thông tin chuyến đã thay đổi. Hãy tạo lại câu hỏi theo dữ liệu mới.");
+        throw new Error("Thông tin buổi học đã thay đổi. Hãy tạo lại câu hỏi.");
       setQuizPrefetchUi((previous) => isSameRequest(previous)
         ? { ...pendingState, status: "ready" }
         : previous);
@@ -2967,11 +2967,11 @@ function AdventureWorkspace() {
   > {
     const id = ownerRef.current;
     if (!workspaceLive.current || current.current.summarySessionId !== sessionId)
-      throw new Error("Chuyến đã đổi. Hãy mở lại chuyến cần chấm.");
+      throw new Error("Bạn vừa chuyển sang buổi học khác. Hãy mở lại buổi cần chấm.");
     if (id === "guest") {
       const draft = current.current.quizDrafts?.[sessionId];
       if (!draft?.guestQuizId || draft.guestGrade || !draft.questions.length)
-        throw new Error("Không tìm thấy bộ câu hỏi riêng tư. Hãy tạo lại câu hỏi rồi thử chấm.");
+        throw new Error("Không tìm thấy bộ câu hỏi. Hãy tạo lại câu hỏi rồi nộp bài.");
       const deck = draft.questions as GuestQuizQuestion[];
       guestQuizRequest.current?.abort();
       const controller = new AbortController();
@@ -2986,14 +2986,14 @@ function AdventureWorkspace() {
         if (controller.signal.aborted || guestQuizRequest.current !== controller ||
             ownerRef.current !== id || !workspaceLive.current || viewRef.current !== "summary" ||
             current.current.summarySessionId !== sessionId)
-          throw new DOMException("Phiên học đã đổi.", "AbortError");
+          throw new DOMException("Đã chuyển sang buổi học khác.", "AbortError");
         if (!isValidGuestQuizGrade(result, deck) || result.quizId !== draft.guestQuizId ||
             answers.length !== deck.length || answers.some((answer) =>
               result.questions.find((item) => item.id === answer.id)?.selected !== answer.selected))
-          throw new Error("Máy chủ chưa trả về kết quả chấm riêng tư hợp lệ.");
+          throw new Error("Chưa nhận được kết quả chấm hợp lệ. Hãy thử nộp lại.");
         const feedback = result.questions.map((item) => {
           const question = deck.find((candidate) => candidate.id === item.id);
-          if (!question) throw new Error("Không tìm thấy câu hỏi trong bộ riêng tư.");
+          if (!question) throw new Error("Không tìm thấy câu hỏi này trong bộ đã tạo.");
           return {
             questionId: item.id,
             question: question.question,
@@ -3007,34 +3007,34 @@ function AdventureWorkspace() {
         });
         const guestGrade = { score: result.score, total: result.total, feedback };
         if (!isValidQuizAssessment(guestGrade))
-          throw new Error("Máy chủ chưa trả về kết quả chấm riêng tư hợp lệ.");
+          throw new Error("Chưa nhận được kết quả chấm hợp lệ. Hãy thử nộp lại.");
         return { guestGrade };
       } finally {
         if (guestQuizRequest.current === controller) guestQuizRequest.current = null;
       }
     }
-    if (!user || needsLogin) throw new Error("Đăng nhập lại để chấm quiz.");
+    if (!user || needsLogin) throw new Error("Đăng nhập lại để chấm bài.");
     // Prefetched questions can be answered before the finished trip finishes uploading.
     await sync();
     if (ownerRef.current !== id || !workspaceLive.current ||
         current.current.summarySessionId !== sessionId)
-      throw new Error("Chuyến đã đổi trước khi bài được chấm.");
+      throw new Error("Bạn đã chuyển sang buổi học khác trước khi bài được chấm.");
     const result = await mutation("quiz", { sessionId, answers });
     if (ownerRef.current !== id || !workspaceLive.current ||
         current.current.summarySessionId !== sessionId)
-      throw new Error("Chuyến đã đổi trước khi kết quả quiz được hiển thị.");
+      throw new Error("Bạn đã chuyển sang buổi học khác trước khi có kết quả.");
     const graded = result.sessions.find((session) => session.id === sessionId);
-    if (!graded) throw new Error("Máy chủ chưa trả lại chuyến đã chấm.");
+    if (!graded) throw new Error("Chưa nhận được kết quả chấm. Hãy thử lại.");
     return graded;
   }
   function startReviewTrip(session: Session) {
     if (studyGuideNeedsConfirmation) {
-      setError("Hãy xác nhận hoặc bỏ bản ôn tập AI trước khi đổi sang chuyến ôn tập khác.");
+      setError("Hãy xác nhận hoặc bỏ bản ôn tập AI trước khi chuyển sang buổi ôn tập khác.");
       return;
     }
     if (current.current.active) {
       go("focus");
-      setNotice("Chuyến hiện tại vẫn đang chạy. Hãy kết thúc trước khi chuẩn bị chuyến ôn tập.");
+      setNotice("Buổi học hiện tại vẫn đang chạy. Hãy kết thúc trước khi chuẩn bị buổi ôn tập.");
       return;
     }
     const plan = reviewPlan(
@@ -3167,7 +3167,7 @@ function AdventureWorkspace() {
   async function requestStudyPlanFromWorkspace() {
     if (studyPlanAccessReason) return;
     if (!isValidStudyMinutes(minutes)) {
-      setStudyPlanError("Thời lượng cần là số nguyên từ 1 đến 240 phút.");
+      setStudyPlanError("Thời lượng phải là số nguyên từ 1 đến 240 phút.");
       setStudyPlanStatus("error");
       return;
     }
@@ -3177,7 +3177,7 @@ function AdventureWorkspace() {
       return;
     }
     if (includeStudyPlanSource && !sourceForStudyPlan?.reviewed) {
-      setStudyPlanError("Hãy kiểm tra nội dung nguồn trước khi chọn gửi cho AI.");
+      setStudyPlanError("Hãy kiểm tra tài liệu trước khi chọn gửi cho AI.");
       setStudyPlanStatus("error");
       return;
     }
@@ -3269,7 +3269,7 @@ function AdventureWorkspace() {
         studyPlanStorage: nextStorage,
       })) {
         studyPlanResetSuppression.current = false;
-        throw new Error("Không lưu được bản nháp lộ trình trên thiết bị này.");
+        throw new Error("Không lưu được lộ trình trên thiết bị này.");
       }
       studyPlanWorkspaceTransition.current += 1;
       updateQuickTripDraft(quickTripDraft, {
@@ -3298,7 +3298,7 @@ function AdventureWorkspace() {
     const value = current.current;
     const storage = value.studyPlanStorage;
     if (!storage || value.active || mode !== "solo") {
-      setError("Không thể lưu bước học trong phiên đang chạy hoặc chuyến nhóm.");
+      setError("Không lưu được bước học khi đang học hoặc đang đi chuyến nhóm.");
       return false;
     }
     const selectedPlanId = storage.draft.selectedPlanId;
@@ -3329,18 +3329,18 @@ function AdventureWorkspace() {
     if (!loaded || !exclusive || value.active || mode !== "solo" ||
         (!isStudyWorkspaceView(view) && view !== "library")) {
       setError(value.active
-        ? "Phiên đang chạy; không thể thay đổi nội dung nguồn hoặc sự đồng ý gửi quiz."
+        ? "Đang trong buổi học nên bạn chưa đổi được tài liệu hay quyền gửi nội dung cho AI."
         : !loaded || !exclusive
-          ? "Dữ liệu riêng trên thiết bị chưa sẵn sàng. Nội dung chưa được thay đổi."
+          ? "Dữ liệu trên thiết bị chưa sẵn sàng nên nội dung chưa được thay đổi."
           : mode !== "solo"
-            ? "Chỉ có thể sửa nguồn trong bản nháp cá nhân."
+            ? "Bạn chỉ sửa được tài liệu trong buổi học cá nhân."
             : "Mở lại lộ trình cá nhân để sửa nội dung.");
       return false;
     }
     let storage = value.studyPlanStorage ?? createStudyPlanStorage();
     const selectedIdentity = selectedStudyWorkspaceIdentity(storage);
     if (selectedIdentity.planId && selectedIdentity.sessionId !== draftTripIdRef.current) {
-      setError("Bản nháp không còn khớp với bước đang chọn. Hãy mở lại bước rồi sửa.");
+      setError("Nội dung không còn khớp với bước đang chọn. Hãy mở lại bước rồi sửa.");
       return false;
     }
     const identity = selectedIdentity.planId
@@ -3385,16 +3385,16 @@ function AdventureWorkspace() {
     const value = current.current;
     const storage = value.studyPlanStorage;
     if (value.active || tripStartInFlight.current) {
-      setError("Hãy kết thúc phiên đang chạy trước khi đổi sang học tự do.");
+      setError("Hãy kết thúc buổi học đang chạy trước khi đổi sang học tự do.");
       return false;
     }
     if (!storage || !storage.draft.selectedPlanId || !storage.draft.selectedStepId ||
         mode !== "solo" || !loaded || !exclusive || !workspaceLive.current || ownerRef.current !== owner) {
-      setError("Chỉ có thể mở buổi học tự do từ một bước cá nhân đang sẵn sàng.");
+      setError("Chỉ mở được buổi học tự do từ một bước đang mở trong lộ trình cá nhân.");
       return false;
     }
     if (busy || materialRequest.current || studyGuideNeedsConfirmation) {
-      setError("Hãy hoàn tất hoặc hủy thao tác nội dung đang mở trước khi chuyển sang học tự do.");
+      setError("Hãy hoàn tất hoặc hủy phần nội dung đang làm dở trước khi chuyển sang học tự do.");
       return false;
     }
 
@@ -3410,11 +3410,11 @@ function AdventureWorkspace() {
         updatedAt: Date.now(),
       });
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Không lưu được bản nháp trước khi mở học tự do.");
+      setError(cause instanceof Error ? cause.message : "Chưa lưu được nội dung hiện tại nên chưa chuyển sang học tự do.");
       return false;
     }
     if (!commit({ ...value, studyPlanStorage: nextStorage })) {
-      setError("Không lưu được bản nháp trước khi mở học tự do.");
+      setError("Chưa lưu được nội dung hiện tại nên chưa chuyển sang học tự do.");
       return false;
     }
     cancelPendingStudyExerciseForStart(draftTripIdRef.current);
@@ -3445,16 +3445,16 @@ function AdventureWorkspace() {
     const value = current.current;
     const storage = value.studyPlanStorage;
     if (value.active || tripStartInFlight.current) {
-      setError("Hãy kết thúc phiên đang chạy trước khi quay lại lộ trình.");
+      setError("Hãy kết thúc buổi học đang chạy trước khi quay lại lộ trình.");
       return false;
     }
     if (!storage?.freeStudyReturn || mode !== "solo" || !loaded || !exclusive ||
         !workspaceLive.current || ownerRef.current !== owner) {
-      setError("Bản lộ trình đã lưu để quay lại không còn sẵn trong bản nháp này.");
+      setError("Không còn lộ trình đã lưu để quay lại.");
       return false;
     }
     if (busy || materialRequest.current || studyGuideNeedsConfirmation) {
-      setError("Hãy hoàn tất hoặc hủy thao tác nội dung đang mở trước khi quay lại lộ trình.");
+      setError("Hãy hoàn tất hoặc hủy phần nội dung đang làm dở trước khi quay lại lộ trình.");
       return false;
     }
 
@@ -3475,7 +3475,7 @@ function AdventureWorkspace() {
         updatedAt: Date.now(),
       });
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Không lưu được bản nháp học tự do trước khi quay lại.");
+      setError(cause instanceof Error ? cause.message : "Chưa lưu được nội dung học tự do nên chưa quay lại lộ trình.");
       return false;
     }
     if (!nextStorage) {
@@ -3485,7 +3485,7 @@ function AdventureWorkspace() {
     const identity = selectedStudyWorkspaceIdentity(nextStorage);
     const workspaceDraft = findStudyWorkspaceDraft(nextStorage, identity);
     if (!commit({ ...value, studyPlanStorage: nextStorage })) {
-      setError("Không lưu được thay đổi trước khi quay lại lộ trình.");
+      setError("Chưa lưu được thay đổi nên chưa quay lại lộ trình.");
       return false;
     }
     cancelPendingStudyExerciseForStart(draftTripIdRef.current);
@@ -3547,7 +3547,7 @@ function AdventureWorkspace() {
       draftTripIdRef.current === selectedStep.plannedSessionId;
     if (samePlan && plan.selectedStepId === stepId && committedSelectionMatches && !candidateUsed) return true;
     if (busy || materialRequest.current || studyGuideNeedsConfirmation) {
-      setError("Hãy kết thúc thao tác nội dung đang mở trước khi đổi bước học.");
+      setError("Hãy hoàn tất phần nội dung đang làm dở trước khi đổi bước học.");
       return false;
     }
     const currentIdentity = selectedStudyWorkspaceIdentity(storage);
@@ -3670,7 +3670,7 @@ function AdventureWorkspace() {
     if (!record || removedSessionIds.includes(record.sessionId ?? "") ||
         !record.source.reviewed || record.source.text.trim().length < 10) return;
     if (saved.active || mode !== "solo" || busy || !loaded || !exclusive) {
-      setError("Hãy mở một buổi học cá nhân đang được lưu để dùng tài liệu.");
+      setError("Hãy mở một buổi học cá nhân đã lưu để dùng tài liệu này.");
       return;
     }
     const existing = sources.find((item) => item.id === record.source.id && draftTripId === record.sessionId);
@@ -3698,7 +3698,7 @@ function AdventureWorkspace() {
       size: record.material?.size ?? new TextEncoder().encode(copiedSource.text).length,
       type: record.material?.type ?? "text/plain",
       status: record.material?.status ?? "extracted",
-      message: record.material?.message ?? "Nguồn đã được kiểm tra trong thư viện.",
+      message: record.material?.message ?? "Tài liệu đã được kiểm tra trong thư viện.",
     };
     const nextSources = [...sources, copiedSource];
     const nextMaterials = [...materials, copiedMaterial];
@@ -3815,8 +3815,7 @@ function AdventureWorkspace() {
           {saved.pending.length > 0 && (
             <div className="sync-banner">
               <span>
-                {saved.pending.length} phiên đã lưu trên thiết bị · chờ máy chủ
-                xác nhận
+                {saved.pending.length} buổi học đã lưu trên thiết bị · chờ đồng bộ
               </span>
               <button
                 disabled={busy || !user || !online || needsLogin}
@@ -3832,7 +3831,7 @@ function AdventureWorkspace() {
               <p>{storageError ? "Hãy tải dữ liệu gốc về máy trước khi tạo hành trình mới trên thiết bị này." : "Dữ liệu hành trình sẽ xuất hiện tại đây."}</p>
               {storageError && <div className="choice-row">
                 <button className="primary" onClick={exportRawData}>Tải dữ liệu gốc</button>
-                <button onClick={() => setConfirm("reset")}>Tạo lại hành trình cục bộ</button>
+                <button onClick={() => setConfirm("reset")}>Tạo lại hành trình trên thiết bị này</button>
               </div>}
               {error && <button onClick={() => window.location.reload()}>Thử mở lại</button>}
             </div>
@@ -3975,21 +3974,21 @@ function AdventureWorkspace() {
                         pendingStudyExercise.plannedSessionId === draftTripId && <div className="info-box study-exercise-start-prompt" role="group" aria-label="Bài tập đang được tạo">
                           <p>AI vẫn đang tạo đề. Bạn có thể chờ thêm, hoặc bỏ qua bài tập và học ngay.</p>
                           <div className="choice-row">
-                            <button type="button" onClick={() => setStudyExerciseStartPrompt(false)}>Hủy và chờ đề</button>
-                            <button type="button" className="primary" onClick={() => start(true)}>Bỏ qua bài tập và bắt đầu phiên học</button>
+                            <button type="button" onClick={() => setStudyExerciseStartPrompt(false)}>Chờ tạo xong đề</button>
+                            <button type="button" className="primary" onClick={() => start(true)}>Bỏ qua bài tập, học ngay</button>
                           </div>
                         </div>}
-                      {studyGuideNeedsConfirmation && <p className="material-hint" role="status">Hãy xác nhận hoặc bỏ bản ôn tập AI trước khi bắt đầu chuyến.</p>}
+                      {studyGuideNeedsConfirmation && <p className="material-hint" role="status">Hãy xác nhận hoặc bỏ bản ôn tập AI trước khi bắt đầu học.</p>}
                       {active && (
                         <button onClick={() => go("focus")}>
-                          Tiếp tục phiên đang mở
+                          Tiếp tục buổi học đang mở
                         </button>
                       )}
                       </div>
                     </section>
                     <details className="trip-customize" ref={attachTripCustomize}>
                       <summary>
-                        <span className="trip-customize__title">Tùy chỉnh chuyến đi</span>
+                        <span className="trip-customize__title">Tùy chỉnh buổi học</span>
                         <span className="trip-customize__state">{tripCustomizeSummary}</span>
                         <span className="trip-customize__chevron"><ExpandIcon /></span>
                       </summary>
@@ -4005,7 +4004,7 @@ function AdventureWorkspace() {
                           <div className="departure-source-panel" hidden={studyInput !== "ai"}>
                             <StudyGuideComposer
                               disabled={busy || !!active || privateTripDraftLocked} canGenerate={owner === "guest" ? online && !authOffline : Boolean(user && !needsLogin && online)}
-                              unavailableReason={!online || authOffline ? "Kết nối mạng để tạo bản ôn tập bằng AI." : owner === "guest" ? "Nội dung gửi AI được giữ riêng trong phiên khách." : "Đăng nhập để tạo bản ôn tập bằng API Google AI Studio."}
+                              unavailableReason={!online || authOffline ? "Kết nối mạng để tạo bản ôn tập bằng AI." : owner === "guest" ? "Bạn không cần tài khoản. Nội dung gửi cho AI được giữ riêng." : "Đăng nhập để tạo bản ôn tập bằng AI (Google Gemini)."}
                               review={studyGuideReview} onReviewAction={dispatchStudyGuideReview}
                               onGenerate={generateStudyGuide} onCancel={() => materialRequest.current?.abort()} onUse={acceptStudyGuide}
                               onDiscard={discardStudyGuideDraft} onDownload={downloadStudyGuide}
@@ -4024,7 +4023,7 @@ function AdventureWorkspace() {
                               <input type="checkbox" checked={preferAiReading} disabled={busy || !!active || studyGuideNeedsConfirmation || privateTripDraftLocked} onChange={(e) => setPreferAiReading(e.target.checked)} aria-describedby="material-ai-help" />
                             <span>Ưu tiên dùng AI để đọc PDF/ảnh</span>
                           </label>
-                          <p id="material-ai-help" className="material-hint">Ứng dụng thường đọc chữ ngay trên thiết bị. Ảnh/PDF khó đọc có thể nhờ AI (Google Gemini) đọc. Tệp chỉ được gửi khi bạn bấm “Đọc bằng AI”; tệp trên 3 MiB được lưu tạm trên máy chủ và xóa ngay sau khi đọc. Phiên khách không cần tài khoản.</p>
+                          <p id="material-ai-help" className="material-hint">Viễn Du thường đọc chữ ngay trên thiết bị. Nếu ảnh hoặc PDF khó đọc, bạn có thể nhờ AI (Google Gemini), không cần tài khoản. Tệp chỉ được gửi khi bạn bấm “Đọc bằng AI”; tệp trên 3 MiB được lưu tạm trên máy chủ và xóa ngay sau khi đọc.</p>
                           <label className="file-label">
                             Chọn tệp tài liệu
                             <input
@@ -4038,16 +4037,16 @@ function AdventureWorkspace() {
                               }}
                             />
                           </label>
-                          <details className="material-formats"><summary>Định dạng và giới hạn tệp</summary><p className="material-hint">Word (.docx), PowerPoint (.pptx), Excel (.xlsx/.xls), PDF, OpenDocument và văn bản. OCR đọc tiếng Việt và tiếng Anh trong PDF quét và ảnh PNG/JPG/WebP/BMP ngay trên thiết bị. Tối đa 32 MiB/tệp, 10 tệp/chuyến, 50.000 ký tự; ảnh tối đa 20 megapixel, PDF tối đa 20 trang được đọc và 20 trang dùng OCR. Tệp chưa đọc được vẫn hiện tên và trạng thái.</p></details>
+                          <details className="material-formats"><summary>Định dạng và giới hạn tệp</summary><p className="material-hint">Đọc được Word (.docx), PowerPoint (.pptx), Excel (.xlsx/.xls), PDF, OpenDocument và tệp văn bản. Chữ tiếng Việt và tiếng Anh trong PDF quét và ảnh PNG/JPG/WebP/BMP được nhận diện (OCR) ngay trên thiết bị. Mỗi tệp tối đa 32 MiB, mỗi buổi học tối đa 10 tệp và 50.000 ký tự. Ảnh tối đa 20 megapixel. PDF đọc tối đa 20 trang, trong đó tối đa 20 trang dùng OCR. Tệp chưa đọc được vẫn hiện tên và trạng thái.</p></details>
                           {materialProgress && <div className="material-progress">
                             <p role="status"><strong>{materialProgress.file}</strong><br/>
-                              {{ loading: "Đang nạp bộ đọc", recognizing: "Đang nhận diện chữ (OCR)", rendering: "Đang dựng trang", extracting: "Đang đọc văn bản" }[materialProgress.phase]}
+                              {{ loading: "Đang chuẩn bị đọc", recognizing: "Đang nhận diện chữ (OCR)", rendering: "Đang mở trang", extracting: "Đang đọc văn bản" }[materialProgress.phase]}
                               {materialProgress.page != null && ` · Trang ${materialProgress.page}${materialProgress.totalPages ? `/${materialProgress.totalPages}` : ""}`}
                             </p>
                             <progress aria-label="Tiến độ đọc tài liệu" max={1} value={materialProgress.progress} />
                             <button onClick={() => materialRequest.current?.abort()}>Hủy đọc tài liệu</button>
                           </div>}
-                          <p className="material-hint">AI đọc cả chữ in và chữ viết tay, và đoán lại phần mờ dựa trên ngữ cảnh. Chỗ đoán được đánh dấu [suy luận: …]; chỗ không đủ căn cứ ghi [không rõ]. Hãy kiểm tra trước khi dùng làm tài liệu.</p>
+                          <p className="material-hint">AI đọc được cả chữ in và chữ viết tay. Chỗ mờ mà AI đoán được ghi là [suy luận: …], chỗ không đủ căn cứ ghi là [không rõ]. Hãy kiểm tra trước khi dùng làm tài liệu.</p>
                           </div>
                           {sources.map((source) => {
                             const targetView = view as "station" | "ticket";
@@ -4071,7 +4070,7 @@ function AdventureWorkspace() {
                             const canGenerateSummary = canGeneratePrivateMaterialSummary(targetView, source);
                             return <details className="material-source" key={source.id} data-revision-source-id={JSON.stringify([draftTripId, source.id])} open={!source.reviewed}>
                             <summary>{source.name} · {source.reviewed ? "Đã kiểm tra" : "Cần kiểm tra nội dung"}</summary>
-                            <MaterialSourceReader title={source.name} text={source.text} aiGenerated={source.source === "ai-generated"} illustrations={source.illustrations} disabled={busy || !!active || privateTripDraftLocked} maxLength={source.source === "ai-generated" ? 20000 : 50000} textareaLabel={`Nội dung nguồn · ${source.name}`} placeholder="Nhập hoặc sửa bản chép đúng của tài liệu. Không tự dịch nội dung." onChange={(text) => {
+                            <MaterialSourceReader title={source.name} text={source.text} aiGenerated={source.source === "ai-generated"} illustrations={source.illustrations} disabled={busy || !!active || privateTripDraftLocked} maxLength={source.source === "ai-generated" ? 20000 : 50000} textareaLabel={`Nội dung tài liệu · ${source.name}`} placeholder="Nhập hoặc sửa cho đúng với tài liệu gốc. Đừng dịch nội dung." onChange={(text) => {
                               const nextSources = sources.map((item) => item.id === source.id ? editMaterialSourceText(item, text) : item);
                               if (!persistStudyWorkspaceDraft({ sources: nextSources })) return;
                               noteStudyExerciseSourceChange(draftTripId, source.id);
@@ -4145,8 +4144,8 @@ function AdventureWorkspace() {
                               />
                         </section>
                           <details className="info-box trip-rules">
-                            <summary>Quy tắc chuyến đi & dữ liệu lịch sử</summary>
-                            <p>Phiên đã lưu tự động hiện trong lịch sử chung, kèm mục tiêu rút gọn tối đa 200 ký tự. Tránh ghi thông tin riêng tư vào mục tiêu. Lịch sử không có trường riêng cho email, mã tài khoản, tài liệu hay câu trả lời chi tiết.</p>
+                            <summary>Cách tính giờ học và dữ liệu trong lịch sử</summary>
+                            <p>Buổi học đã lưu sẽ tự hiện trong lịch sử chung, kèm mục tiêu rút gọn còn tối đa 200 ký tự. Đừng ghi thông tin riêng tư vào mục tiêu: ngoài những gì bạn tự viết hoặc chia sẻ, lịch sử không hiện email, mã tài khoản, tài liệu hay câu trả lời chi tiết.</p>
                             <p>
                               Khi bạn rời cửa sổ, đồng hồ vẫn chạy nhưng khoảng đó tính là xao nhãng và
                               không cộng vào thời gian học. Quay lại là học tiếp ngay. Bạn có thể kết thúc
@@ -4155,9 +4154,9 @@ function AdventureWorkspace() {
                             <p>
                               Bản web và desktop chỉ nhắc bạn tập trung, không chặn ứng dụng khác.
                             </p>
-                            <p>Đồng bộ phiên trong 30 ngày từ lúc bắt đầu. Khi offline, hãy giữ dữ liệu trình duyệt hoặc xuất bản sao.</p>
+                            <p>Mỗi buổi học cần được đồng bộ trong 30 ngày từ lúc bắt đầu. Khi không có mạng, đừng xóa dữ liệu trình duyệt, hoặc hãy xuất một bản sao.</p>
                             <p>
-                              Quiz là tùy chọn. Điểm thấp không trừ tiến độ của bạn hay của đoàn.
+                              Bạn có thể bỏ qua câu hỏi ôn tập. Điểm thấp không làm giảm tiến độ của bạn hay của đoàn.
                             </p>
                           </details>
                       </div>
@@ -4194,8 +4193,8 @@ function AdventureWorkspace() {
                   />
                 ) : (
                   <Empty
-                    title="Chưa có chuyến đang chạy"
-                    text="Đặt mục tiêu, chọn nội dung và thời lượng để tiếp tục."
+                    title="Chưa có buổi học đang chạy"
+                    text="Đặt mục tiêu, chọn nội dung và thời lượng để bắt đầu."
                     action="Chuẩn bị buổi học"
                     onClick={() => { selectSoloMode(); go("station"); }}
                   />
@@ -4261,7 +4260,7 @@ function AdventureWorkspace() {
                       commitRef.current({ ...current.current, summarySessionId: session.id });
                       go("summary");
                     }}
-                    actions={<button type="button" onClick={exportData}>Xuất bản sao dữ liệu riêng</button>}
+                    actions={<button type="button" onClick={exportData}>Xuất dữ liệu của bạn</button>}
                   />
                 </>
               )}
@@ -4284,7 +4283,7 @@ function AdventureWorkspace() {
                 (summarySession ? (
                   <>
                     <Heading
-                      title="Phiên học đã được lưu."
+                      title="Buổi học đã được lưu."
                       text={summarySession.goal}
                     />
                     <div className="summary-arrival journey-surface">
@@ -4327,14 +4326,14 @@ function AdventureWorkspace() {
                       />
                     ) : null}
                     <section className="panel summary-review">
-                      <h2>Ôn tập phiên học</h2>
-                      <p className="summary-review-intro">Xem lại tài liệu và làm câu hỏi của phiên này.</p>
-                      {!!saved.materials?.[summarySession.id]?.length && <details className="material-history"><summary>Tài liệu của phiên · {saved.materials[summarySession.id].length} tệp</summary><ul className="material-list">{saved.materials[summarySession.id].map((file, i) => <li key={`${i}:${file.name}`}><strong>{file.name}</strong><span>{file.message}</span></li>)}</ul></details>}
+                      <h2>Ôn tập buổi học</h2>
+                      <p className="summary-review-intro">Xem lại tài liệu và làm câu hỏi của buổi học này.</p>
+                      {!!saved.materials?.[summarySession.id]?.length && <details className="material-history"><summary>Tài liệu của buổi học · {saved.materials[summarySession.id].length} tệp</summary><ul className="material-list">{saved.materials[summarySession.id].map((file, i) => <li key={`${i}:${file.name}`}><strong>{file.name}</strong><span>{file.message}</span></li>)}</ul></details>}
                       {!!saved.notes[summarySession.id]?.trim() && <details className="material-source" data-revision-source-id={JSON.stringify([summarySession.id, "notes"])}>
                         <summary>Ghi chú buổi học</summary>
                         <div className="material-source__notes">{saved.notes[summarySession.id]}</div>
                       </details>}
-                      {!!saved.materials?.[summarySession.id]?.length && !saved.sources?.[summarySession.id]?.length && <div className="info-box"><p>Tài liệu này lưu từ phiên bản cũ. Hãy khôi phục bản chép hoặc dán lại nội dung, rồi xác nhận để dùng làm nguồn câu hỏi.</p><button onClick={() => {const value = current.current;if(value.summarySessionId !== summarySession.id) return;invalidateQuizForSourceEdit(owner, summarySession.id);commitRef.current({...value,sources:{...value.sources,[summarySession.id]:[recoveredMaterialSource(value.notes[summarySession.id] ?? "",value.materials?.[summarySession.id] ?? [])]},quizDrafts:emptyQuizDraftForSourceEdit(value,summarySession.id)});}}>Khôi phục / nhập bản chép tài liệu cũ</button></div>}
+                      {!!saved.materials?.[summarySession.id]?.length && !saved.sources?.[summarySession.id]?.length && <div className="info-box"><p>Tài liệu này được lưu từ phiên bản cũ của ứng dụng. Hãy khôi phục hoặc dán lại nội dung, rồi xác nhận để dùng cho câu hỏi ôn tập.</p><button onClick={() => {const value = current.current;if(value.summarySessionId !== summarySession.id) return;invalidateQuizForSourceEdit(owner, summarySession.id);commitRef.current({...value,sources:{...value.sources,[summarySession.id]:[recoveredMaterialSource(value.notes[summarySession.id] ?? "",value.materials?.[summarySession.id] ?? [])]},quizDrafts:emptyQuizDraftForSourceEdit(value,summarySession.id)});}}>Khôi phục nội dung tài liệu cũ</button></div>}
                       {(saved.sources?.[summarySession.id] ?? []).map((source) => {
                         const fingerprintKey = JSON.stringify([summarySession.id, source.id]);
                         const fingerprintState = materialSummaryFingerprints[fingerprintKey];
@@ -4357,8 +4356,8 @@ function AdventureWorkspace() {
                           ? privateMaterialSummaryUnavailableReason("summary")
                           : owner === "guest" ? "Tóm tắt được lưu riêng trên thiết bị này." : "";
                         return <details className="material-source" key={source.id} data-revision-source-id={JSON.stringify([summarySession.id, source.id])} open={!source.reviewed}>
-                          <summary>Nguồn câu hỏi · {source.name} · {source.reviewed ? "Đã kiểm tra" : "Cần kiểm tra"}</summary>
-                          <MaterialSourceReader title={source.name} text={source.text} aiGenerated={source.source === "ai-generated"} illustrations={source.illustrations} textareaLabel="Bản chép tài liệu" onChange={(text) => {
+                          <summary>Tài liệu cho câu hỏi · {source.name} · {source.reviewed ? "Đã kiểm tra" : "Cần kiểm tra"}</summary>
+                          <MaterialSourceReader title={source.name} text={source.text} aiGenerated={source.source === "ai-generated"} illustrations={source.illustrations} textareaLabel="Nội dung tài liệu" onChange={(text) => {
                             const value = current.current;
                             if(value.summarySessionId !== summarySession.id) return;
                             cancelMaterialSummaryRequest(summarySession.id, source.id);
@@ -4377,7 +4376,7 @@ function AdventureWorkspace() {
                             const withoutSummary = removeMaterialSummaryCacheEntry(value, summarySession.id, source.id);
                             commitRef.current({...withoutSummary,sources:{...withoutSummary.sources,[summarySession.id]:(withoutSummary.sources?.[summarySession.id] ?? []).map(item => item.id === source.id ? reviewed : item)},quizDrafts:emptyQuizDraftForSourceEdit(value,summarySession.id)});
                             setError("");
-                          } catch(e) {setError(e instanceof Error ? e.message : "Không xác nhận được nguồn.");}}} />
+                          } catch(e) {setError(e instanceof Error ? e.message : "Không xác nhận được tài liệu.");}}} />
                           <MaterialSummaryControl
                             source={source}
                             summary={summaryText}
@@ -4429,33 +4428,33 @@ function AdventureWorkspace() {
                       </div>}
                     </section>
                     {owner === "guest" && <section className="panel">
-                      <h2>Lịch sử phiên học</h2>
-                      <p>Phiên đã lưu sẽ tự hiện trong lịch sử chung sau khi đồng bộ.</p>
+                      <h2>Lịch sử chung</h2>
+                      <p>Buổi học đã lưu sẽ tự hiện trong lịch sử chung sau khi đồng bộ.</p>
                       <p role={guestPublication[summarySession.id]?.status === "suppression-failed" ? "alert" : "status"}>{guestPublication[summarySession.id]?.status === "suppression-failed"
-                        ? guestPublication[summarySession.id].message ?? "Máy chủ đã gỡ phiên này nhưng thiết bị chưa lưu trạng thái. Hãy thử lại."
+                        ? guestPublication[summarySession.id].message ?? "Buổi học này đã bị gỡ khỏi lịch sử chung nhưng thiết bị chưa ghi nhận. Hãy thử lại."
                         : saved.guestPublished?.includes(summarySession.id)
-                          ? "Máy chủ đã lưu phiên khách; phiên sẽ tự hiện trong lịch sử."
+                          ? "Buổi học này đã đồng bộ."
                         : guestPublication[summarySession.id]?.status === "save-failed"
-                          ? "Máy chủ đã nhận phiên khách nhưng thiết bị chưa ghi nhận. Hãy đồng bộ lại."
+                          ? "Buổi học đã gửi lên máy chủ nhưng thiết bị chưa ghi nhận. Hãy đồng bộ lại."
                           : guestPublication[summarySession.id]?.status === "sending"
-                            ? "Đang đồng bộ phiên đã lưu với máy chủ."
+                            ? "Đang đồng bộ buổi học đã lưu."
                             : guestPublication[summarySession.id]?.status === "failed"
-                              ? `Phiên vẫn lưu trên thiết bị nhưng chưa đồng bộ được. ${guestPublication[summarySession.id].message ?? ""}`
-                              : "Phiên khách đã lưu trên thiết bị; lịch sử chung cập nhật sau khi đồng bộ."}</p>
+                              ? `Buổi học vẫn lưu trên thiết bị nhưng chưa đồng bộ được. ${guestPublication[summarySession.id].message ?? ""}`
+                              : "Buổi học này đã lưu trên thiết bị và chưa đồng bộ."}</p>
                     </section>}
                     <div className="choice-row summary-actions">
                       <button className="primary" onClick={() => go("station")}>
                         Về lộ trình
                       </button>
-                      <button onClick={() => go("experiments")}>Xem lịch sử phiên học</button>
+                      <button onClick={() => go("experiments")}>Xem lịch sử chung</button>
                       {owner !== "guest" && saved.pending.some(session => session.id === summarySession.id) &&
                         <button disabled={busy || !online || needsLogin} onClick={() => void run(sync)}>Thử đồng bộ lại</button>}
                     </div>
                   </>
                 ) : (
                   <Empty
-                    title="Thành quả đang chờ bạn"
-                    text="Xem một phiên trong nhật ký để mở lại tổng kết."
+                    title="Chưa chọn buổi học nào"
+                    text="Mở một buổi học trong nhật ký để xem lại kết quả."
                     action="Mở nhật ký"
                     onClick={() => go("journal")}
                   />
@@ -4467,8 +4466,8 @@ function AdventureWorkspace() {
                   connectionLabel={!user ? "Lưu trên thiết bị này" : needsLogin
                     ? "Cần đăng nhập lại để đồng bộ" : !online || authOffline
                       ? "Đang dùng dữ liệu trên thiết bị" : saved.pending.length
-                        ? `Còn ${saved.pending.length} phiên chờ đồng bộ` : data
-                          ? "Đã có bản đồng bộ của tài khoản" : "Chưa có bản đồng bộ từ máy chủ"}
+                        ? `Còn ${saved.pending.length} buổi học chờ đồng bộ` : data
+                          ? "Đã có dữ liệu đồng bộ của tài khoản" : "Chưa có dữ liệu đồng bộ từ máy chủ"}
                   journey={personalJourney ? {
                     carriageName: carriage?.name ?? "Toa Mây",
                     stationLabel: stations[Math.min(stations.length - 1, personalJourney.station)],
@@ -4505,17 +4504,18 @@ function AdventureWorkspace() {
                     <div className="info-box">
                       <h3>Dữ liệu và quyền riêng tư</h3>
                       <p>
-                        Tài liệu được giữ trên thiết bị. Khi tạo câu hỏi, nguồn đã kiểm tra được gửi cho AI;
-                        “Đọc bằng AI” chỉ gửi tệp gốc bạn chọn tới Google Gemini để nhận diện chữ.
-                        Dữ liệu học của tài khoản lưu trên máy chủ; đoàn chỉ thấy toa và tiến độ chung.
+                        Tài liệu được giữ trên thiết bị. Khi bạn tạo câu hỏi, tài liệu đã kiểm tra
+                        được gửi cho AI. Khi bạn bấm “Đọc bằng AI”, chỉ tệp bạn chọn được gửi tới
+                        Google Gemini để nhận diện chữ. Nếu có tài khoản, dữ liệu học được lưu trên
+                        máy chủ; đoàn chỉ thấy toa và tiến độ chung.
                       </p>
-                      <p>Phiên đã lưu tự động hiện trong lịch sử chung, kèm mục tiêu rút gọn tối đa 200 ký tự. Tránh ghi thông tin riêng tư vào mục tiêu. Lịch sử không có trường riêng cho email, mã tài khoản, tài liệu hay câu trả lời chi tiết.</p>
+                      <p>Buổi học đã lưu sẽ tự hiện trong lịch sử chung, kèm mục tiêu rút gọn còn tối đa 200 ký tự. Đừng ghi thông tin riêng tư vào mục tiêu: ngoài những gì bạn tự viết hoặc chia sẻ, lịch sử không hiện email, mã tài khoản, tài liệu hay câu trả lời chi tiết.</p>
                       <p>
-                        Ở chế độ khách, tiến độ và tài liệu nằm trong trình duyệt này;
-                        phiên khách hiện trong lịch sử chung sau khi đồng bộ.
-                        Hãy xuất bản sao trước khi xóa dữ liệu trình duyệt.
+                        Nếu bạn chưa đăng nhập, tiến độ và tài liệu nằm trong trình duyệt này; buổi
+                        học vẫn hiện trong lịch sử chung sau khi đồng bộ. Hãy xuất dữ liệu trước khi
+                        xóa dữ liệu trình duyệt.
                       </p>
-                      <p>Thiết bị nhớ tên tài khoản gần nhất để mở lại khi offline. Đăng xuất sẽ xóa thông tin này; mật khẩu và token không được lưu lâu dài.</p>
+                      <p>Thiết bị nhớ tên tài khoản gần nhất để mở lại khi không có mạng, và xóa thông tin này khi bạn đăng xuất. Mật khẩu và mã đăng nhập không được lưu lâu dài.</p>
                     </div>
                   }
                 />
@@ -4523,7 +4523,7 @@ function AdventureWorkspace() {
                   <h2 id="legacy-group-cleanup-title">Đoàn cũ</h2>
                   <p>{ownsWaitingLegacyTrip
                     ? "Đoàn còn một chuyến đang chờ. Hủy chuyến sẽ gỡ mọi thành viên khỏi chuyến."
-                    : "Đoàn cũ không còn phiên đang chạy. Bạn có thể rời đoàn mà vẫn giữ lịch sử học."}</p>
+                    : "Đoàn cũ không còn buổi học đang chạy. Bạn có thể rời đoàn mà vẫn giữ lịch sử học."}</p>
                   <button type="button" disabled={busy} onClick={() => setConfirm("leave")}>
                     {ownsWaitingLegacyTrip ? "Hủy chuyến chờ cũ" : "Rời đoàn cũ"}
                   </button>
@@ -4534,14 +4534,14 @@ function AdventureWorkspace() {
           )}
           <footer className="page-footer">
             <span>Viễn Du · học để đi xa</span>
-            <span>Không so sánh. Không mất thành quả. Cứ tiếp tục.</span>
+            <span>Bạn học theo nhịp của mình, phần đã học vẫn được giữ.</span>
           </footer>
         </main>
         </ViewTransition>
       </div>
       {active && view !== "focus" && (
         <button className="active-trip" onClick={() => go("focus")}>
-          <TrainIcon /> {rest ? `Giải lao ${rest.index}/${rest.count}` : `Chặng học ${(studyStage?.index ?? 0) + 1}/${studyStage?.count ?? 1}`} · {clock(rest ? rest.remainingSeconds : studyStage?.remainingSeconds ?? active.target - elapsedSeconds(active, displayAt))}
+          <TrainIcon /> {rest ? `Giải lao ${rest.index}/${rest.count}` : `Lượt học ${(studyStage?.index ?? 0) + 1}/${studyStage?.count ?? 1}`} · {clock(rest ? rest.remainingSeconds : studyStage?.remainingSeconds ?? active.target - elapsedSeconds(active, displayAt))}
         </button>
       )}
       {boardingTicketOpen && !active && isStudyWorkspaceView(view) && (

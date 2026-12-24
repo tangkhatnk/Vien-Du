@@ -21,8 +21,8 @@ export function createMaterialSource(id: string, result: {
     requiresReview, reviewed: !requiresReview };
 }
 export function reviewMaterialSource(source: MaterialSource, text: string): MaterialSource {
-  if (text.trim().length < 10) throw new Error('Cần ít nhất 10 ký tự nội dung đã kiểm tra.');
-  if (text.length > 50000) throw new Error('Nguồn tài liệu vượt 50.000 ký tự. Hãy chọn phần cần học.');
+  if (text.trim().length < 10) throw new Error('Nội dung đã kiểm tra cần ít nhất 10 ký tự.');
+  if (text.length > 50000) throw new Error('Tài liệu dài hơn 50.000 ký tự. Hãy chọn phần cần học.');
   return {...source, text, reviewed: true};
 }
 export function editMaterialSourceText(source: MaterialSource, text: string): MaterialSource {
@@ -44,7 +44,7 @@ export function quizSourceText(notes: string, sources: MaterialSource[] = [], ma
   const text = sources.length
     ? sources.map(source => `--- ${source.name} ---\n${source.text.trim()}`).join('\n\n')
     : notes.trim();
-  if (text.length > 50000) throw new Error('Nguồn vượt 50.000 ký tự. Hãy chọn phần tài liệu cần học.');
+  if (text.length > 50000) throw new Error('Tài liệu dài hơn 50.000 ký tự. Hãy chọn phần cần học.');
   if (text && text.length < 10) throw new Error('Nội dung cần ít nhất 10 ký tự để tạo câu hỏi.');
   return text || undefined;
 }
@@ -63,12 +63,12 @@ export function validateStudyGuideAppend(
   candidate: MaterialSource,
 ): { ok: true } | { ok: false; message: string } {
   if (sources.length >= 10 || materials.length >= 10)
-    return { ok: false, message: "Mỗi buổi học có tối đa 10 nguồn. Hãy gỡ hoặc thay một nguồn trước khi thêm." };
+    return { ok: false, message: "Mỗi buổi học có tối đa 10 tài liệu. Hãy gỡ hoặc thay một tài liệu trước khi thêm." };
   const combined = [...sources, candidate]
     .map((source) => `--- ${source.name} ---\n${source.text.trim()}`)
     .join("\n\n");
   if (combined.length > 50_000)
-    return { ok: false, message: "Tổng nội dung vượt 50.000 ký tự. Hãy chọn phần ngắn hơn." };
+    return { ok: false, message: "Tổng nội dung dài hơn 50.000 ký tự. Hãy chọn phần ngắn hơn." };
   return { ok: true };
 }
 

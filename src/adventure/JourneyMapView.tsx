@@ -45,7 +45,7 @@ export function JourneyMapView({
         targetSeconds={mapActive?.target}
         mapArtId={art}
       />
-      {mode === "solo" && pendingSoloSeconds > 0 && <p className="overhead-hint">Vùng đã mở được lưu trên thiết bị. Phiên chưa đồng bộ sẽ được máy chủ xác nhận khi có mạng.</p>}
+      {mode === "solo" && pendingSoloSeconds > 0 && <p className="overhead-hint">Tiến độ đã lưu trên thiết bị và sẽ đồng bộ khi có mạng.</p>}
       <ol className="stop-cards" aria-label="Năm ga trên tuyến">
         {stations.map((name, i) => {
           const reached = i <= mapProgress.station;
@@ -85,7 +85,7 @@ export function JourneyMapView({
       )}
       <p className="muted">
         Tuyến hiện tại:{" "}
-        {journey?.branch === "coast" ? "Ven biển" : "Qua núi"} · 1 phút học hợp lệ = 1 đơn vị tiến độ. Phần dư ở đích vẫn được giữ.
+        {journey?.branch === "coast" ? "Ven biển" : "Qua núi"} · Mỗi phút tập trung được 1 đơn vị tiến độ. Số phút học thêm sau ga cuối vẫn được giữ.
       </p>
     </>
   );

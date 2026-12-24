@@ -65,7 +65,7 @@ test("the main start button opens the ticket and only boarding starts the sessio
 
 test("resume, skip-exercise, review and lesson starts do not wait for the ticket", () => {
   assert.match(adventureApp, /autoResumeAttempt\.current = key;\s*start\(\);/u);
-  assert.match(adventureApp, /onClick=\{\(\) => start\(true\)\}>Bỏ qua bài tập và bắt đầu phiên học/u);
+  assert.match(adventureApp, /onClick=\{\(\) => start\(true\)\}>Bỏ qua bài tập, học ngay/u);
   assert.match(adventureApp, /onStartReview=\{\(\) => startReviewTrip\(summarySession\)\}/u);
   assert.match(adventureApp, /onStart=\{\(minutesValue\) => startLearningLesson\(selectedPathLesson, minutesValue\)\}/u);
 });

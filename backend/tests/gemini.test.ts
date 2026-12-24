@@ -434,7 +434,7 @@ describe("Gemini adapter", () => {
       topic: "biology", documentAttached: true, documentText: substantialStudyGuide, count: 3,
     }).catch(error => error);
     expect(failure).toMatchObject({ status: 422, kind: "insufficient-study-material" });
-    expect(failure.message).toMatch(/không tạo đủ câu hỏi có căn cứ.*số lượng đã chọn/i);
+    expect(failure.message).toMatch(/không tìm đủ nội dung.*số câu hỏi đã chọn/i);
     expect(generateContent).toHaveBeenCalledTimes(2);
     expect(generateContent.mock.calls.every(([request]) => JSON.parse(request.contents).studyData.count === 3)).toBe(true);
   });
@@ -470,13 +470,13 @@ describe("Gemini adapter", () => {
     expect(generateContent).toHaveBeenCalledTimes(2);
   });
   it.each([
-    [{ status: 400, message: JSON.stringify({ error: { details: [{ reason: "API_KEY_INVALID" }] } }) }, 502, "provider-authentication-failed", "Khóa Gemini không hợp lệ hoặc chưa được cấp quyền. Hãy kiểm tra GEMINI_API_KEY ở backend."],
-    [{ status: 403, message: "provider details must stay private" }, 502, "provider-authentication-failed", "Khóa Gemini không hợp lệ hoặc chưa được cấp quyền. Hãy kiểm tra GEMINI_API_KEY ở backend."],
-    [{ status: 402, message: "provider details must stay private" }, 402, "provider-billing-required", "Gemini cần được cấp thêm tín dụng hoặc bật thanh toán trong Google AI Studio."],
-    [{ status: 429, message: "provider details must stay private" }, 429, "provider-quota-exceeded", "Gemini đã vượt hạn mức. Hãy kiểm tra hạn mức trong Google AI Studio rồi thử lại."],
-    [{ status: 503, message: "provider details must stay private" }, 503, "service-unavailable", "Gemini hiện không khả dụng. Vui lòng thử lại sau."],
-    [{ status: 404, message: "provider details must stay private" }, 502, "provider-model-unavailable", "Model Gemini tạo câu hỏi không khả dụng. Hãy kiểm tra GEMINI_QUESTION_MODEL."],
-    [{ status: "NOT_FOUND", message: "provider details must stay private" }, 502, "provider-model-unavailable", "Model Gemini tạo câu hỏi không khả dụng. Hãy kiểm tra GEMINI_QUESTION_MODEL."],
+    [{ status: 400, message: JSON.stringify({ error: { details: [{ reason: "API_KEY_INVALID" }] } }) }, 502, "provider-authentication-failed", "Khóa Gemini trên máy chủ không hợp lệ hoặc thiếu quyền. Hãy báo người quản trị kiểm tra GEMINI_API_KEY."],
+    [{ status: 403, message: "provider details must stay private" }, 502, "provider-authentication-failed", "Khóa Gemini trên máy chủ không hợp lệ hoặc thiếu quyền. Hãy báo người quản trị kiểm tra GEMINI_API_KEY."],
+    [{ status: 402, message: "provider details must stay private" }, 402, "provider-billing-required", "Gemini đã hết tín dụng hoặc chưa bật thanh toán. Hãy báo người quản trị kiểm tra Google AI Studio."],
+    [{ status: 429, message: "provider details must stay private" }, 429, "provider-quota-exceeded", "Gemini đã hết hạn mức sử dụng. Hãy thử lại sau hoặc báo người quản trị kiểm tra Google AI Studio."],
+    [{ status: 503, message: "provider details must stay private" }, 503, "service-unavailable", "Gemini đang tạm gián đoạn. Hãy thử lại sau."],
+    [{ status: 404, message: "provider details must stay private" }, 502, "provider-model-unavailable", "Mô hình AI tạo câu hỏi hiện không dùng được. Hãy báo người quản trị kiểm tra GEMINI_QUESTION_MODEL."],
+    [{ status: "NOT_FOUND", message: "provider details must stay private" }, 502, "provider-model-unavailable", "Mô hình AI tạo câu hỏi hiện không dùng được. Hãy báo người quản trị kiểm tra GEMINI_QUESTION_MODEL."],
   ])("classifies provider failures without exposing provider details", async (error, status, kind, message) => {
     config.GEMINI_API_KEY = "test-only-key";
     generateContent.mockRejectedValue(error);

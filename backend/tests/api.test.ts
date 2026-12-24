@@ -910,7 +910,7 @@ it("projects an audited correction consistently while preserving raw settlement,
   expect(stale.statusCode).toBe(409);
   expect(stale.json()).toMatchObject({ title: "Dữ liệu đã thay đổi.",
     type: "https://api.pomodoro-focus.com/errors/conflict",
-    detail: "Dữ liệu đã thay đổi hoặc tồn tại. Hãy tải lại rồi thử lại." });
+    detail: "Dữ liệu đã thay đổi hoặc đã có sẵn. Hãy tải lại rồi thử lại." });
   expect((await app.inject({ method: "PATCH", url: `/api/v1/admin/sessions/${id}`, headers,
     payload: { expectedVersion: 2, reason: "Not an admin", changes: { distractions: 3 } } })).statusCode).toBe(403);
 });
@@ -970,9 +970,9 @@ it("rejects incoherent partial corrections, audits atomically, and tombstones su
   expect(history.json()).toMatchObject({ sessions: [], removedSessionIds: [id] });
   const resync = await app.inject({ method: "POST", url: "/api/v1/adventure/sessions", headers, payload });
   expect(resync.statusCode).toBe(410);
-  expect(resync.json()).toMatchObject({ title: "Phiên học đã bị gỡ.",
+  expect(resync.json()).toMatchObject({ title: "Buổi học đã bị gỡ.",
     type: "https://api.pomodoro-focus.com/errors/session-removed",
-    detail: "Phiên học này đã được quản trị viên gỡ khỏi lịch sử." });
+    detail: "Buổi học này đã được quản trị viên gỡ khỏi lịch sử." });
   expect((await app.inject({ method: "POST", url: "/api/v1/adventure/sessions", headers: stranger, payload })).statusCode).toBe(409);
   expect((await app.inject({ method: "POST", url: "/api/v1/adventure/guest-sessions", payload })).statusCode).toBe(409);
   const grade = await app.inject({ method: "POST", url: "/api/v1/adventure/quiz", headers,

@@ -199,7 +199,7 @@ test("session detail, correction, removal and audit use the accepted admin sessi
 
   await api.fetchAdminSession(sessionId, controller.signal);
   await api.updateAdminSession(sessionId, { expectedVersion: 4, reason: "Sửa theo dữ liệu đã rà soát.", changes });
-  await api.removeAdminSession(sessionId, { expectedVersion: 5, reason: "Phiên được yêu cầu gỡ." });
+  await api.removeAdminSession(sessionId, { expectedVersion: 5, reason: "Buổi học được yêu cầu gỡ." });
   await api.fetchAdminSessionAudit(sessionId, 25, 50, controller.signal);
 
   assert.equal(requests[0].url, `/admin/sessions/${sessionId}`);
@@ -214,7 +214,7 @@ test("session detail, correction, removal and audit use the accepted admin sessi
   assert.equal(requests[2].url, `/admin/sessions/${sessionId}`);
   assert.equal(requests[2].init.method, "DELETE");
   assert.deepEqual(JSON.parse(requests[2].init.body), {
-    expectedVersion: 5, reason: "Phiên được yêu cầu gỡ.",
+    expectedVersion: 5, reason: "Buổi học được yêu cầu gỡ.",
   });
   assert.equal(requests[3].init.signal, controller.signal);
   const audit = new URL(requests[3].url, "https://api.example.invalid");

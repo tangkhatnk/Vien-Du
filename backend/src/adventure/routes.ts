@@ -64,7 +64,7 @@ function skipTripMember(world: World, group: Group, userId: string, now: number)
     throw new ApiError(
       409,
       "conflict",
-      "Hãy kết thúc phiên và đồng bộ trước khi rời chuyến.",
+      "Hãy kết thúc buổi học và đồng bộ trước khi rời chuyến.",
       true,
     );
   }
@@ -127,7 +127,7 @@ export function adventureRoutes(
           throw new ApiError(
             503,
             "service-unavailable",
-            "Chưa chạy migration hành trình.",
+            "Máy chủ chưa cập nhật cơ sở dữ liệu hành trình. Hãy báo người quản trị chạy migration.",
           );
         const world = rows[0].state;
         closeExpiredSynchronizedTrips(world, Date.now());
@@ -229,17 +229,17 @@ export function adventureRoutes(
       if (participant.status !== "bound" && participant.status !== "completed")
         retiredGroupMutation();
       if (participant.sessionId !== sessionId)
-        throw new ApiError(409, "conflict", "Chuyến đã được liên kết với phiên khác.");
+        throw new ApiError(409, "conflict", "Chuyến này đã gắn với buổi học khác.");
       if (isSessionRemoved(world, sessionId))
-        throw new ApiError(410, "session-removed", "Phiên học này đã được quản trị viên gỡ khỏi lịch sử.");
+        throw new ApiError(410, "session-removed", "Buổi học này đã được quản trị viên gỡ khỏi lịch sử.");
 
       const saved = world.sessions[sessionId];
       if (saved && (saved.id !== sessionId || saved.userId !== req.userId || saved.groupId !== groupId))
-        throw new ApiError(409, "conflict", "Phiên đã được lưu với chủ sở hữu hoặc chuyến khác.");
+        throw new ApiError(409, "conflict", "Buổi học này đã được lưu cho người khác hoặc chuyến khác.");
       if (participant.status === "completed" && !saved)
-        throw new ApiError(409, "conflict", "Không tìm thấy phiên đã hoàn tất.");
+        throw new ApiError(409, "conflict", "Không tìm thấy buổi học đã hoàn tất.");
       if (participant.status === "bound" && saved)
-        throw new ApiError(409, "conflict", "Phiên đã lưu nhưng chuyến chưa được cập nhật.");
+        throw new ApiError(409, "conflict", "Buổi học đã lưu nhưng chuyến chưa được cập nhật.");
 
       if (trip.mode === "synchronized") {
         if ((trip.status !== "departed" && trip.status !== "closed") ||
@@ -248,7 +248,7 @@ export function adventureRoutes(
           throw new ApiError(409, "conflict", "Chuyến chưa có thời gian bắt đầu hợp lệ.");
         if (saved && (saved.started !== trip.startedAt || saved.ended > trip.endsAt! || saved.target !== trip.target ||
           JSON.stringify(saved.breakPlan ?? null) !== JSON.stringify(trip.breakPlan ?? null)))
-          throw new ApiError(409, "conflict", "Phiên đã lưu không khớp với thời gian chung của chuyến.");
+          throw new ApiError(409, "conflict", "Buổi học đã lưu không khớp với giờ chung của chuyến.");
         return {
           ...snapshot(world, req.userId, Date.now()),
           tripStart: { sessionId, startedAt: trip.startedAt, endsAt: trip.endsAt },
@@ -256,10 +256,10 @@ export function adventureRoutes(
       }
 
       if (saved && (saved.goal !== trip.goal || saved.topic !== trip.topic || saved.target !== trip.target))
-        throw new ApiError(409, "conflict", "Phiên đã lưu không khớp với chuyến legacy.");
+        throw new ApiError(409, "conflict", "Buổi học đã lưu không khớp với chuyến cũ này.");
       if (participant.status === "bound" &&
         (trip.status !== "departed" || group.archived || world.people[req.userId]?.groupId !== groupId))
-        throw new ApiError(409, "conflict", "Chuyến không còn mở cho phiên đang liên kết.");
+        throw new ApiError(409, "conflict", "Chuyến này không còn nhận buổi học mới.");
       return { ...snapshot(world, req.userId, Date.now()), tripStart: { sessionId } };
     });
   });
@@ -299,16 +299,16 @@ export function adventureRoutes(
     return atomic(async (w, tx) => {
       const prior = w.sessions[input.id];
       if (prior && prior.userId !== req.userId)
-        throw new ApiError(409, "conflict", "Mã phiên đã được sử dụng.");
+        throw new ApiError(409, "conflict", "Mã buổi học đã được sử dụng.");
       if (isSessionRemoved(w, input.id))
-        throw new ApiError(410, "session-removed", "Phiên học này đã được quản trị viên gỡ khỏi lịch sử.");
+        throw new ApiError(410, "session-removed", "Buổi học này đã được quản trị viên gỡ khỏi lịch sử.");
       try {
         settle(w, { ...input, userId: req.userId }, Date.now());
       } catch (error) {
         throw new ApiError(
           400,
           "validation-error",
-          error instanceof Error ? error.message : "Không lưu được phiên.",
+          error instanceof Error ? error.message : "Không lưu được buổi học.",
         );
       }
       await tx.studyExerciseSet.updateMany({
@@ -333,14 +333,14 @@ export function adventureRoutes(
     return atomic(world => {
       const prior = world.sessions[input.id];
       if (prior && prior.userId !== owner)
-        throw new ApiError(409, "conflict", "Mã phiên đã được sử dụng.");
+        throw new ApiError(409, "conflict", "Mã buổi học đã được sử dụng.");
       if (isSessionRemoved(world, input.id))
-        throw new ApiError(410, "session-removed", "Phiên học này đã được quản trị viên gỡ khỏi lịch sử.");
+        throw new ApiError(410, "session-removed", "Buổi học này đã được quản trị viên gỡ khỏi lịch sử.");
       try {
         const session = settle(world, { ...input, userId: owner, groupId: null }, Date.now());
         return { tripCode: tripIdentity(session.userId, session.id, config.JWT_SECRET).tripCode };
       } catch (error) {
-        throw new ApiError(400, "validation-error", error instanceof Error ? error.message : "Không lưu được phiên.");
+        throw new ApiError(400, "validation-error", error instanceof Error ? error.message : "Không lưu được buổi học.");
       }
     });
   });
@@ -360,7 +360,7 @@ export function adventureRoutes(
       })
       .parse(req.body);
     if (new Set(value.answers.map((a) => a.id)).size !== value.answers.length)
-      throw new ApiError(400, "validation-error", "Câu hỏi trùng.");
+      throw new ApiError(400, "validation-error", "Có câu hỏi bị trùng.");
     const questions = await db.quizQuestion.findMany({
       where: {
         id: { in: value.answers.map((a) => a.id) },
@@ -369,19 +369,19 @@ export function adventureRoutes(
       },
     });
     if (questions.length !== value.answers.length)
-      throw new ApiError(403, "forbidden", "Không có quyền đọc câu hỏi.");
+      throw new ApiError(403, "forbidden", "Bạn không có quyền xem các câu hỏi này.");
     return atomic((w) => {
       const s = w.sessions[value.sessionId];
       if (!s || s.userId !== req.userId)
-        throw new ApiError(404, "not-found", "Không tìm thấy phiên.");
+        throw new ApiError(404, "not-found", "Không tìm thấy buổi học.");
       if (isSessionRemoved(w, value.sessionId))
-        throw new ApiError(410, "session-removed", "Phiên học này đã được quản trị viên gỡ khỏi lịch sử.");
+        throw new ApiError(410, "session-removed", "Buổi học này đã được quản trị viên gỡ khỏi lịch sử.");
       if (s.quiz) return snapshot(w, req.userId, Date.now());
       const effectiveTopic = projectSessionMetrics(s, w.sessionOverrides?.[value.sessionId]).topic;
       if (questions.some((q) => q.topic_id !== effectiveTopic)) {
         if (effectiveTopic !== s.topic)
-          throw new ApiError(409, "conflict", "Chủ đề phiên học đã thay đổi. Hãy tải lại trước khi chấm bài.");
-        throw new ApiError(400, "validation-error", "Quiz không thuộc chủ đề phiên.");
+          throw new ApiError(409, "conflict", "Chủ đề buổi học đã thay đổi. Hãy tải lại trước khi chấm bài.");
+        throw new ApiError(400, "validation-error", "Câu hỏi không thuộc chủ đề của buổi học.");
       }
       s.quiz ??= {
         score: value.answers.filter(

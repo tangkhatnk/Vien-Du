@@ -21,28 +21,28 @@ export function AdventureConfirmDialog({
       >
         <h2 id="confirm-title">
           {confirm === "finish"
-            ? "Dừng ở ga này nhé?"
+            ? "Kết thúc buổi học?"
               : confirm === "reset" ? "Tạo lại hành trình trên thiết bị?"
                 : ownsWaitingLegacyTrip ? "Hủy chuyến chờ cho mọi người?" : "Rời đoàn cũ?"}
         </h2>
         <p>
           {confirm === "finish"
-            ? "Thời gian học hợp lệ sẽ được lưu, XP đã nhận vẫn giữ nguyên."
+            ? "Thời gian bạn đã tập trung sẽ được lưu, XP đã nhận vẫn giữ nguyên."
             : confirm === "reset" ? "Dữ liệu của tài khoản này trên thiết bị sẽ bị xóa; dữ liệu đã đồng bộ lên máy chủ vẫn còn. Hãy tải dữ liệu gốc trước."
               : ownsWaitingLegacyTrip
-                ? "Chuyến đang chờ sẽ bị hủy cho tất cả thành viên. Lịch sử và phiên học đã lưu vẫn được giữ."
-                : "Bạn chỉ rời khỏi đoàn cũ. Phiên học và lịch sử vẫn giữ nguyên."}
+                ? "Chuyến đang chờ sẽ bị hủy cho tất cả thành viên. Lịch sử và buổi học đã lưu vẫn được giữ."
+                : "Bạn chỉ rời khỏi đoàn cũ. Buổi học và lịch sử vẫn giữ nguyên."}
         </p>
         <div className="choice-row">
           <button autoFocus onClick={onCancel}>
-            Tiếp tục hành trình
+            {confirm === "finish" ? "Học tiếp" : "Quay lại"}
           </button>
           <button
             className="primary"
             disabled={busy}
             onClick={onConfirm}
           >
-            {confirm === "leave" ? ownsWaitingLegacyTrip ? "Hủy chuyến chờ" : "Rời đoàn cũ" : "Xác nhận"}
+            {confirm === "leave" ? ownsWaitingLegacyTrip ? "Hủy chuyến chờ" : "Rời đoàn cũ" : confirm === "finish" ? "Kết thúc và lưu" : "Tạo lại hành trình"}
           </button>
         </div>
       </section>

@@ -73,7 +73,7 @@ export function bindStudyExercises(
 ) {
   const path = `/study-exercises/session/${encodeURIComponent(plannedSessionId)}/bind`;
   if (guest && !exerciseId)
-    throw new Error("Chưa có bộ bài tập riêng tư để liên kết với phiên học.");
+    throw new Error("Chưa có bộ bài tập để gắn với buổi học.");
   const init = { method: "POST", body: JSON.stringify(guest ? { exerciseId } : {}), signal };
   return guest
     ? requestGuestAi<{ ok: true; exerciseId: string }>(path, init)

@@ -45,19 +45,19 @@ export function StudyPreparationSummary({
           </div>
           <div>
             <dt>Tập trung</dt>
-            <dd>{validStudyDuration ? `${minutes} phút` : "Cần kiểm tra"}</dd>
+            <dd>{validStudyDuration ? `${minutes} phút` : "Chưa hợp lệ"}</dd>
           </div>
           <div>
             <dt>Giải lao</dt>
             <dd>{!validBreakPlan
-              ? "Cần kiểm tra"
+              ? "Chưa hợp lệ"
               : breakCount === 0
                 ? "Không nghỉ"
                 : `${breakCount} lần × ${breakMinutes} phút`}</dd>
           </div>
           <div>
             <dt>Tổng thời lượng</dt>
-            <dd>{totalMinutes === null ? "Cần kiểm tra" : `${totalMinutes} phút`}</dd>
+            <dd>{totalMinutes === null ? "Chưa hợp lệ" : `${totalMinutes} phút`}</dd>
           </div>
         </dl>
       </div>
@@ -89,17 +89,17 @@ export function FocusStudyCompanion({
   const status = resting
     ? "Giải lao"
     : state === "away"
-      ? "Bạn đang rời phiên"
+      ? "Bạn đang rời màn hình học"
       : state === "reconnecting"
         ? "Đang kết nối lại"
         : state === "paused"
-          ? "Phiên đang tạm dừng"
+          ? "Buổi học đang tạm dừng"
           : state === "pending"
-            ? "Đang chờ phiên học"
+            ? "Đang chờ buổi học"
         : "Đang tập trung";
 
   return (
-    <section className="study-companion study-companion--focus" aria-label="Tiến độ phiên học">
+    <section className="study-companion study-companion--focus" aria-label="Tiến độ buổi học">
       <div className="study-companion__buddy"><LearningBuddy compact /></div>
       <div className="study-companion__content">
         <p className="study-companion__status">{status}</p>
@@ -108,7 +108,7 @@ export function FocusStudyCompanion({
           <strong>{Math.min(100, Math.round((focused / target) * 100))}%</strong>
         </div>
         <progress className="study-companion__progress" value={Math.min(focused, target)} max={target} aria-label="Thời gian tập trung" />
-        <p className="study-companion__detail">{distractions} lần rời phiên · không tính vào thời gian học</p>
+        <p className="study-companion__detail">{distractions} lần rời màn hình · không tính vào thời gian học</p>
       </div>
     </section>
   );
@@ -131,38 +131,38 @@ export function SessionResultBoard({
 }) {
   const minutes = Math.floor(Math.max(0, focusedSeconds) / 60);
   return (
-    <section className="summary-board" aria-label="Kết quả phiên học">
+    <section className="summary-board" aria-label="Kết quả buổi học">
       <div className="summary-board__verdict">
         <div className="study-companion__buddy"><LearningBuddy compact /></div>
         <div>
           <p className="summary-board__status" data-completed={completed}>{completed ? "Đã hoàn thành" : "Đã dừng sớm"}</p>
-          <p className="summary-board__detail">Bạn đã tập trung {focusDuration(focusedSeconds)}. Phần học được lưu trong lịch sử riêng.</p>
+          <p className="summary-board__detail">Bạn đã tập trung {focusDuration(focusedSeconds)}. Buổi học được lưu trong nhật ký của bạn.</p>
         </div>
       </div>
       <dl className="summary-stats">
         <div>
           <dt>Thời gian tập trung</dt>
           <dd>{clock(focusedSeconds)}</dd>
-          <dd className="summary-stats__note">Đã loại khoảng xao nhãng</dd>
+          <dd className="summary-stats__note">Đã trừ lúc xao nhãng</dd>
         </div>
         <div>
-          <dt>Nỗ lực học</dt>
+          <dt>Điểm kinh nghiệm</dt>
           <dd>{minutes} XP</dd>
           <dd className="summary-stats__note">
             {minutes === 0
-              ? "Mỗi phút tập trung trọn vẹn được 1 XP, nên phiên dưới 1 phút chưa có XP. XP không đo mức độ thành thạo"
+              ? "Mỗi phút tập trung được 1 XP, dưới 1 phút thì chưa có. XP không đo mức độ thành thạo"
               : "Ghi nhận thời gian tập trung, không đo mức độ thành thạo"}
           </dd>
         </div>
         <div>
           <dt>Số lần xao nhãng</dt>
           <dd>{distractions}</dd>
-          <dd className="summary-stats__note">Mỗi lần rời phiên được ghi một lần</dd>
+          <dd className="summary-stats__note">Mỗi lần rời màn hình học tính một lần</dd>
         </div>
         <div>
           <dt>Trạng thái</dt>
           <dd>{pending ? "Đang chờ" : "Đã lưu"}</dd>
-          <dd className="summary-stats__note">Quiz không chặn lưu thành quả</dd>
+          <dd className="summary-stats__note">Không cần làm câu hỏi ôn tập để lưu</dd>
         </div>
       </dl>
     </section>

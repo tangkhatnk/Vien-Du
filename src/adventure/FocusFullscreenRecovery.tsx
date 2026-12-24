@@ -32,7 +32,7 @@ export function FocusFullscreenRecovery({
   return (
     <section className="focus-fullscreen-recovery" aria-labelledby="focus-fullscreen-recovery-title">
       <div>
-        <h2 id="focus-fullscreen-recovery-title">Phiên học đang mở lại</h2>
+        <h2 id="focus-fullscreen-recovery-title">Buổi học đã mở lại</h2>
         <p>Bạn có thể bật lại toàn màn hình để tiếp tục tập trung.</p>
         {message && (
           <p className="focus-fullscreen-recovery__status" role="status">
@@ -47,10 +47,10 @@ export function FocusFullscreenRecovery({
           onClick={onRequest}
           disabled={pending}
         >
-          {pending ? "Đang bật toàn màn hình…" : "Tiếp tục toàn màn hình"}
+          {pending ? "Đang bật toàn màn hình…" : "Bật lại toàn màn hình"}
         </button>
         <button type="button" onClick={onDismiss}>
-          Tiếp tục ở cửa sổ
+          Học trong cửa sổ
         </button>
       </div>
     </section>
@@ -95,7 +95,7 @@ function InitialFullscreenFailureDialog({
   >
     <div className="focus-fullscreen-dialog__content">
       <h2 id="focus-fullscreen-initial-title">Bật toàn màn hình?</h2>
-      <p id="focus-fullscreen-initial-description">Phiên học vẫn đang chạy. Bạn có thể tiếp tục trong cửa sổ hiện tại.</p>
+      <p id="focus-fullscreen-initial-description">Buổi học vẫn đang chạy. Bạn có thể tiếp tục trong cửa sổ hiện tại.</p>
       {message && <p className="focus-fullscreen-dialog__status" role="status">{message}</p>}
     </div>
     <div className="focus-fullscreen-dialog__actions">
@@ -105,9 +105,9 @@ function InitialFullscreenFailureDialog({
         onClick={onRequest}
         disabled={pending || unsupported}
       >
-        {pending ? "Đang bật toàn màn hình…" : unsupported ? "Toàn màn hình không khả dụng" : "Bật toàn màn hình"}
+        {pending ? "Đang bật toàn màn hình…" : unsupported ? "Không hỗ trợ toàn màn hình" : "Bật toàn màn hình"}
       </button>
-      <button ref={continueRef} type="button" onClick={onDismiss}>Tiếp tục trong cửa sổ</button>
+      <button ref={continueRef} type="button" onClick={onDismiss}>Học trong cửa sổ</button>
     </div>
   </dialog>;
 }

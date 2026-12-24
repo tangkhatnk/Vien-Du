@@ -8,9 +8,9 @@ export type GuestPublicationStatus = {
 /** Keep removed and failed-suppression explanations available outside the trip summary. */
 export function guestPublicationNotice(status: GuestPublicationStatus): string | null {
   if (status.status === "removed")
-    return status.message ?? "Đã gỡ phiên này khỏi lịch sử máy chủ và ngừng gửi lại.";
+    return status.message ?? "Buổi học này đã bị gỡ khỏi lịch sử chung và sẽ không được gửi lại.";
   if (status.status === "suppression-failed")
-    return status.message ?? "Máy chủ đã gỡ chuyến này nhưng thiết bị chưa lưu trạng thái. Hãy thử lại.";
+    return status.message ?? "Buổi học này đã bị gỡ khỏi lịch sử chung nhưng thiết bị chưa ghi nhận. Hãy thử lại.";
   return null;
 }
 
@@ -67,7 +67,7 @@ export async function publishGuestSessions<
           onStatus({
             sessionId: session.id,
             status: "suppression-failed",
-            message: "Máy chủ đã gỡ chuyến này nhưng thiết bị chưa lưu trạng thái. Hãy thử lại.",
+            message: "Buổi học này đã bị gỡ khỏi lịch sử chung nhưng thiết bị chưa ghi nhận. Hãy thử lại.",
           });
           return;
         }
@@ -75,7 +75,7 @@ export async function publishGuestSessions<
         onStatus({
           sessionId: session.id,
           status: "removed",
-          message: "Đã gỡ phiên này khỏi lịch sử máy chủ và ngừng gửi lại.",
+          message: "Buổi học này đã bị gỡ khỏi lịch sử chung và sẽ không được gửi lại.",
         });
         continue;
       }
@@ -86,7 +86,7 @@ export async function publishGuestSessions<
           message:
             error instanceof Error
               ? error.message
-              : "Chưa gửi được chuyến đi.",
+              : "Chưa gửi được buổi học.",
         });
       }
       if (isCurrent() && continueAfterFailure(error)) continue;

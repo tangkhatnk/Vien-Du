@@ -179,7 +179,7 @@ export function problemMessage(status: number, detail: unknown): string {
   if (typeof detail === "string" && (status < 500 || VIETNAMESE_LETTER.test(detail))) return detail;
   if (status === 503) return "Dịch vụ này đang tạm ngưng. Hãy thử lại sau ít phút.";
   if (status >= 500) return `Máy chủ tạm thời không phản hồi (HTTP ${status}). Hãy thử lại sau.`;
-  return "Yêu cầu thất bại.";
+  return "Không thực hiện được yêu cầu. Hãy thử lại.";
 }
 export async function restoreTokens() {
   if (!refreshing || refreshing.generation !== generation) {
