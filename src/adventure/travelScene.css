@@ -2,24 +2,6 @@
    is a sunny afternoon in light and a lamplit evening in dark. */
 .travel-world { background: var(--art-land); }
 
-.travel-scene .train-bogie,
-.travel-scene .train-frame { fill: var(--art-ink); stroke: var(--art-ink); }
-.travel-scene .train-wheel { fill: var(--art-ink); stroke: var(--art-rail); stroke-width: 2; }
-.travel-scene .train-spoke { fill: none; stroke: var(--art-rail); stroke-width: 1.5; }
-.travel-scene .train-engine-body { fill: var(--art-train); }
-.travel-scene .train-engine-shade { fill: var(--art-train-deep); }
-.travel-scene .train-engine-stripe { fill: var(--art-cream); }
-.travel-scene .train-engine-vents { fill: none; stroke: var(--art-train-deep); stroke-width: 3; stroke-linecap: round; }
-.travel-scene .train-glass { fill: var(--art-glass); }
-.travel-scene .train-headlamp { fill: var(--art-lamp); }
-.travel-scene .train-beam-stop { stop-color: var(--art-lamp); }
-.travel-scene .train-headlamp-beam { opacity: var(--art-beam); pointer-events: none; }
-.travel-scene .train-car-roof { fill: var(--art-ink); opacity: .28; }
-.travel-scene .train-car-stripe { fill: none; stroke: var(--art-cream); stroke-width: 4; }
-.travel-scene .train-car-badge { fill: var(--art-cream); }
-.travel-scene .train-car-number { fill: #123d44; font: 700 12px var(--font-sans); }
-.travel-scene .train-pennant { fill: var(--art-train); stroke: var(--art-ink); stroke-width: 2; stroke-linejoin: round; }
-
 .travel-scene .travel-world {
   position: relative;
   isolation: isolate;

@@ -21,7 +21,7 @@ import {
   sceneWorldSpeedForSchedule,
 } from "./sceneMotion";
 import { JourneyBackdrop, JourneyScenery, StationHalt } from "./JourneyScenery";
-import "./fog.css";
+import { CarriageArt, EngineArt, TrainPaint } from "./TrainArt";
 import "./travelScene.css";
 
 type Carriage = { id: string; name: string; color: string };
@@ -42,19 +42,6 @@ export type SceneSessionTiming = {
   targetStudySeconds: number;
   restAnchors: SceneRestAnchor[];
 };
-
-/** Bogies, drawn once and shared by the engine and every carriage. */
-function Bogie({ x }: { x: number }) {
-  return <g transform={`translate(${x} -8)`}>
-    <path className="train-bogie" d="M-20-3H20L16 3H-16Z" />
-    {[-11, 11].map((wheel) => <g key={wheel} transform={`translate(${wheel} 0)`}>
-      <g className="travel-wheel">
-        <circle className="train-wheel" r="7" />
-        <path className="train-spoke" d="M-4 0h8M0-4v8" />
-      </g>
-    </g>)}
-  </g>;
-}
 
 /** A named halt fixed in the world, for scenes whose camera is moved from outside. */
 export type SceneLandmark = { worldX: number; title: string; detail: string };
@@ -433,12 +420,7 @@ export function TrainScene({
           </svg>
         </div>
         <svg className="travel-train-overlay" viewBox={viewBox} role="group" aria-label="Đoàn tàu nhìn ngang">
-          <defs>
-            <linearGradient id={`${id}-beam`}>
-              <stop className="train-beam-stop" stopOpacity=".5" />
-              <stop className="train-beam-stop" offset="1" stopOpacity="0" />
-            </linearGradient>
-          </defs>
+          <TrainPaint id={id} />
           <g className="travel-train-motion">
             <g
               className="travel-train-position"
@@ -454,19 +436,6 @@ export function TrainScene({
                 transform={`translate(${engineX} ${SCENE_RAIL_Y}) scale(${trainScale}) translate(${-engineX} ${-SCENE_RAIL_Y})`}
                 data-train-scale={trainScale}
               >
-                <g transform={`translate(${engineX} ${SCENE_RAIL_Y})`} aria-label="Đầu tàu">
-                  <path className="train-headlamp-beam" d="M70-26L300-58V6Z" fill={`url(#${id}-beam)`} />
-                  <Bogie x={-42} />
-                  <Bogie x={40} />
-                  <rect className="train-frame" x="-70" y="-19" width="142" height="6" rx="2" />
-                  <path className="train-engine-body" d="M-70-17V-62q0-6 6-6H42q9 0 13 7l14 25q4 6 4 13v6Z" />
-                  <path className="train-engine-shade" d="M-70-26H73v9H-70Z" />
-                  <path className="train-engine-stripe" d="M-70-40H66l5 9H-70Z" />
-                  <path className="train-engine-vents" d="M-58-59v12m8-12v12m8-12v12m8-12v12m8-12v12m8-12v12" />
-                  <rect className="train-glass" x="14" y="-61" width="20" height="16" rx="3" />
-                  <path className="train-glass" d="M40-61h2q6 0 9 5l6 11H40Z" />
-                  <circle className="train-headlamp" cx="68" cy="-26" r="4" />
-                </g>
                 {carriages.map((car, i) => (
                   <g
                     key={car.id}
@@ -484,21 +453,13 @@ export function TrainScene({
                     }}
                     className="overhead-car"
                   >
-                    <path className="train-frame" d="M58-16h18" strokeWidth="4" />
-                    <Bogie x={-38} />
-                    <Bogie x={38} />
-                    <rect className="overhead-car-body" x="-64" y="-64" width="128" height="50" rx="7" fill={car.color} />
-                    <path className="train-car-roof" d="M-64-54v-3q0-9 9-9H55q9 0 9 9v3Z" />
-                    <path className="train-car-stripe" d="M-64-24H64" />
-                    <g className="train-glass">
-                      {[-34, -12, 10, 32].map((x) => <rect key={x} x={x} y="-48" width="16" height="17" rx="3" />)}
-                    </g>
-                    <circle className="train-car-badge" cx="-49" cy="-39" r="9" />
-                    <text className="train-car-number" x="-49" y="-35" textAnchor="middle">{i + 1}</text>
-                    {/* A pennant marks the carriage named in the caption. */}
-                    {chosen?.id === car.id && <path className="train-pennant" d="M-50-66V-86L-32-80L-50-74" />}
+                    <CarriageArt paint={id} color={car.color} number={i + 1} marked={chosen?.id === car.id} />
                   </g>
                 ))}
+                <g transform={`translate(${engineX} ${SCENE_RAIL_Y})`} aria-label="Đầu tàu">
+                  <path className="train-headlamp-beam" d="M71-41L320-86V4L71-36Z" fill={`url(#${id}-beam)`} />
+                  <EngineArt paint={id} />
+                </g>
               </g>
             </g>
           </g>

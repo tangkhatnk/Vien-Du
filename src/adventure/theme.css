@@ -194,25 +194,25 @@
    with .art-day or .art-night asks for either, as the landing page does at dusk. */
 :root,
 .art-day {
-  --art-sky-high: #cde7ec;
-  --art-sky-low: #f5f7ec;
+  --art-sky-high: #bfe3ee;
+  --art-sky-low: #fdf3dc;
   --art-sun: #f9cf6b;
   --art-cloud: #ffffff;
-  --art-hill-far: #b3d3d0;
-  --art-hill-mid: #8fbdb4;
-  --art-hill-near: #6da593;
-  --art-land: #cfe0b4;
-  --art-land-deep: #b4cf97;
-  --art-land-dark: #8fb77c;
-  --art-water: #b5dde0;
-  --art-water-deep: #86c3cb;
+  --art-hill-far: #a3cdd2;
+  --art-hill-mid: #74b0ac;
+  --art-hill-near: #5a9f7f;
+  --art-land: #d5e39c;
+  --art-land-deep: #a9cd74;
+  --art-land-dark: #83b85f;
+  --art-water: #c3e6e6;
+  --art-water-deep: #8fcbd3;
   --art-glint: #ffffff;
-  --art-tree: #3f8a6d;
-  --art-tree-deep: #2b6e59;
-  --art-tree-lit: #74b487;
+  --art-tree: #46975f;
+  --art-tree-deep: #2b7152;
+  --art-tree-lit: #93c665;
   --art-ink: #123d44;
   --art-wall: #fbf4e2;
-  --art-roof: #c4694b;
+  --art-roof: #cf6b4a;
   --art-ballast: #cbc4b0;
   --art-sleeper: #8d8574;
   --art-rail: #56686b;
@@ -221,9 +221,25 @@
   --art-train-deep: #a93119;
   --art-glass: #d9eef1;
   --art-lamp: #f9cf6b;
+  --art-pane-deep: #4f8f9e;
+  --art-curtain: #f2b56b;
+  --art-brass: #e0a83e;
+  --art-iron: #1d343a;
+  --art-steel: #9fb0b2;
   --art-beam: 0;
   --art-fog: #f4f7f5;
   --art-fog-deep: #dfe9e6;
+  --art-haze: #e9f1df;
+  --art-sun-light: #fff0c4;
+  --art-bark: #7a5a43;
+  --art-roof-deep: #a24a30;
+  --art-sand: #f3e2b8;
+  --art-hat: #f3dfa8;
+  --art-rail-lit: #e6eeee;
+  --art-plate-ink: #123d44;
+  --art-wood-lit: #b07a50;
+  --art-wood: #8a5a3a;
+  --art-city-pane: #5f98a3;
 }
 
 :root[data-theme="dark"],
@@ -234,7 +250,7 @@
   --art-cloud: #2c5760;
   --art-hill-far: #1f474f;
   --art-hill-mid: #193c43;
-  --art-hill-near: #143238;
+  --art-hill-near: #1a4243;
   --art-land: #1d4440;
   --art-land-deep: #193b39;
   --art-land-dark: #2a5a50;
@@ -255,9 +271,25 @@
   --art-train-deep: #96301c;
   --art-glass: #ffd98a;
   --art-lamp: #ffd98a;
+  --art-pane-deep: #e58f3c;
+  --art-curtain: #c9682f;
+  --art-brass: #c8973f;
+  --art-iron: #0a1a1e;
+  --art-steel: #6f8587;
   --art-beam: 1;
   --art-fog: #54767c;
   --art-fog-deep: #2f5057;
+  --art-haze: #2b5a60;
+  --art-sun-light: #7fb0ae;
+  --art-bark: #2c2a2a;
+  --art-roof-deep: #4c2c26;
+  --art-sand: #4a5a55;
+  --art-hat: #a99b74;
+  --art-rail-lit: #c8dad8;
+  --art-plate-ink: #123d44;
+  --art-wood-lit: #6b4632;
+  --art-wood: #4c3226;
+  --art-city-pane: #ffd98a;
 }
 
 /*
