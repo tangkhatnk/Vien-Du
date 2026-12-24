@@ -73,7 +73,6 @@
   padding: var(--space-5) clamp(18px, 2.4vw, 32px);
   background: var(--surface);
 }
-.departure-ticket__body > .material-hint { margin: 0; font-size: var(--text-xs); }
 /* The goal heading right above already titles the ticket; this one is for screen readers. */
 .departure-ticket__body > h2 {
   position: absolute;
@@ -109,7 +108,19 @@
 .departure-ticket__stub > .material-hint { margin: 0; color: var(--text-muted); font-size: var(--text-xs); }
 .adventure .departure-ticket__stub > button { width: 100%; min-height: 48px; }
 .adventure .departure-ticket__stub > .primary { margin-top: var(--space-2); }
-.departure-settings .study-workspace-settings { display: grid; gap: var(--space-4); }
+.departure-settings .study-workspace-settings { display: grid; gap: var(--space-5); }
+.study-workspace-settings__goal { display: grid; gap: var(--space-2); min-width: 0; }
+.study-workspace-settings__goal small { line-height: 1.5; }
+.adventure .study-workspace-settings__goal textarea { min-height: 72px; max-height: 240px; field-sizing: content; }
+/* Safari ignores height and padding on a native select, so the ticket draws its own arrow. */
+.adventure .departure-settings select {
+  appearance: none;
+  padding-right: 40px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23789391' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-position: right 12px center;
+  background-size: 18px;
+  background-repeat: no-repeat;
+}
 .departure-settings .duration-picker { margin: 0; }
 .trip-customize { border-top: 1px solid var(--border); }
 .trip-customize > summary {
@@ -118,7 +129,7 @@
   flex-wrap: wrap;
   align-items: baseline;
   gap: var(--space-1) var(--space-3);
-  padding: var(--space-4) clamp(18px, 2vw, 28px);
+  padding: var(--space-4) clamp(18px, 2.4vw, 32px);
   cursor: pointer;
 }
 .trip-customize__title { color: var(--text); font-weight: 650; }
@@ -146,7 +157,7 @@
 .trip-customize__body > .panel {
   min-width: 0;
   margin: 0;
-  padding: clamp(18px, 2vw, 28px);
+  padding: clamp(18px, 2.4vw, 32px);
   border: 0;
   border-radius: 0;
   background: transparent;
@@ -154,7 +165,7 @@
 }
 .trip-customize__body > .departure-quiz { border-left: 1px solid var(--line); }
 .trip-customize__body > .panel > h2 { margin-top: 0; }
-.trip-customize__body > details.trip-rules { grid-column: 1 / -1; margin: 0; padding: var(--space-4) clamp(18px, 2vw, 28px); }
+.trip-customize__body > details.trip-rules { grid-column: 1 / -1; margin: 0; padding: var(--space-4) clamp(18px, 2.4vw, 32px); }
 .departure-intro { color: var(--text-muted); line-height: 1.65; }
 .departure-source-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 5px; border-radius: 12px; background: var(--surface-inset); }
 .departure-source-options button { padding: 11px 7px; font-size: var(--text-xs); border: 1px solid transparent; background: transparent; border-radius: 9px; }
@@ -181,6 +192,7 @@
 .adventure .departure-settings .duration-picker > .custom-duration {
   grid-column: 2;
   grid-row: 1;
+  gap: 0;
   margin: 0;
   font-size: 0;
 }
@@ -195,16 +207,44 @@
   white-space: nowrap;
 }
 .departure-settings .duration-picker > small { color: var(--text-muted); }
+.adventure .departure-settings .quick-times button { padding-inline: 6px; }
+/* WebKit draws a fieldset's top border behind its legend, so the rule sits on the line above. */
+@media (max-width: 699px) {
+  .departure-settings .duration-picker > small { padding-bottom: var(--space-4); border-bottom: 1px solid var(--line); }
+  .departure-settings .duration-picker > .duration-breaks { margin-top: var(--space-2); padding-top: 0; border-top: 0; }
+}
+/* Two rows: what to study, then for how long. */
+@media (min-width: 700px) {
+  .departure-settings .study-workspace-settings {
+    grid-template-columns: minmax(0, 1fr) minmax(180px, 240px);
+    gap: var(--space-5) var(--space-6);
+    align-items: start;
+  }
+  .departure-settings .study-workspace-settings > .duration-picker {
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, .6fr) auto minmax(0, 1fr);
+    grid-template-rows: auto auto auto 1fr;
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--line);
+  }
+  .departure-settings .duration-picker > *,
+  .departure-settings .duration-range-field > .duration-slider { grid-column: 1 / 3; }
+  .departure-settings .duration-picker > small { grid-row: 4; align-self: start; }
+  .departure-settings .duration-picker > .duration-breaks {
+    grid-column: 3;
+    grid-row: 1 / span 4;
+    align-self: stretch;
+    align-content: start;
+    margin-left: var(--space-3);
+    padding: 0 0 0 var(--space-5);
+    border-top: 0;
+    border-left: 1px solid var(--line);
+  }
+  .departure-settings .duration-picker > .duration-error { grid-column: 1 / -1; }
+}
 @media (min-width: 1000px) {
   .boarding-preparation > .departure-settings { grid-template-columns: minmax(0, 1fr) 300px; }
-  .departure-ticket__body > .study-workspace-settings {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-rows: 1fr auto;
-    column-gap: var(--space-6);
-  }
-  .departure-ticket__body > .study-workspace-settings > label { grid-column: 1; }
-  .departure-ticket__body > .study-workspace-settings > label:first-child { grid-template-rows: auto 1fr; display: grid; }
-  .departure-ticket__body > .study-workspace-settings > .duration-picker { grid-column: 2; grid-row: 1 / span 2; align-content: start; }
+  .adventure .departure-ticket__stub > .primary { margin-top: auto; }
   /* The tear line between card and stub: punched holes and a notch at each end. */
   .departure-ticket__stub { position: relative; padding-left: 36px; }
   .departure-ticket__stub::before {
