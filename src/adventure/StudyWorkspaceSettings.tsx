@@ -44,17 +44,22 @@ export function StudyWorkspaceSettings({
 }) {
   const [legacyOpen, setLegacyOpen] = useState(legacyInitiallyOpen);
   const fields = <div className="study-workspace-settings">
+    <div className="study-workspace-settings__goal">
     <label htmlFor="study-workspace-goal">
       Mục tiêu buổi học
       <textarea
         id="study-workspace-goal"
         value={goal}
         maxLength={500}
+        rows={2}
         disabled={goalDisabled}
+        aria-describedby="study-workspace-goal-hint"
         onChange={(event) => onGoalChange(event.target.value)}
         placeholder="Mình muốn hiểu điều gì sau buổi học này?"
       />
     </label>
+    <small id="study-workspace-goal-hint">Mục tiêu có thể hiện trong lịch sử phiên học, nên tránh ghi thông tin riêng tư.</small>
+    </div>
     <label htmlFor="study-workspace-topic">
       Chủ đề
       <select id="study-workspace-topic" value={topic} disabled={topicDisabled}

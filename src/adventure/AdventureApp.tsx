@@ -3937,7 +3937,6 @@ function AdventureWorkspace() {
                           updateLearningPathPlan(minutes * 60, breakCount, value);
                         }}
                       />
-                      <p className="material-hint">Mục tiêu có thể hiện trong lịch sử phiên học, nên tránh ghi thông tin riêng tư.</p>
                       </div>
                       <div className="departure-ticket__stub ticket-stub-surface">
                       <p className="departure-ticket__from"><span>Khởi hành từ</span> {stations[journey?.station ?? 0]}</p>
