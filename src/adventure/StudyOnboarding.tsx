@@ -84,8 +84,8 @@ export function StudyOnboarding({ progress, topics, scene, locked = false, revie
   const hint = canContinue ? "" : [
     "",
     "Viết mục tiêu từ 3 ký tự trở lên để tiếp tục.",
-    "Nhập số phút nguyên từ 1 đến 240 để tiếp tục.",
-    "Chọn một ý ở trên để tiếp tục.",
+    "Nhập số nguyên từ 1 đến 240 để tiếp tục.",
+    "Chọn một mục ở trên để tiếp tục.",
     "Quay lại để điền nốt phần còn thiếu.",
   ][step];
 
@@ -179,7 +179,7 @@ export function StudyOnboarding({ progress, topics, scene, locked = false, revie
       </dl>
       <p className="study-onboarding__note">
         Đồng hồ chỉ chạy khi bạn bấm “Bắt đầu buổi học”.
-        {reviewCount > 0 && ` Học xong, bạn có thể làm ${reviewCount} câu hỏi ôn lại. Đổi số câu hoặc tắt trong “Tùy chỉnh buổi học”.`}
+        {reviewCount > 0 && ` Học xong, bạn có thể làm ${reviewCount} câu hỏi ôn tập. Đổi số câu hoặc tắt trong “Tùy chỉnh buổi học”.`}
       </p>
     </>}
 

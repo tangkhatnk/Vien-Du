@@ -216,7 +216,7 @@ export function QuizPanel({
                   {gaps.length ? <ul>
                     {gaps.map((gap) => (
                       <li key={gap.knowledgePoint.toLocaleLowerCase()}>
-                        <strong><StudyGuideInlineText text={gap.knowledgePoint} /></strong>: {gap.wrong}/{gap.total} câu sai
+                        <strong><StudyGuideInlineText text={gap.knowledgePoint} /></strong>: sai {gap.wrong}/{gap.total} câu
                         {gap.feedback.map((item) => item.explanation && (
                           <p key={item.questionId}><StudyGuideInlineText text={item.explanation} /></p>
                         ))}

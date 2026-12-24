@@ -4037,7 +4037,7 @@ function AdventureWorkspace() {
                               }}
                             />
                           </label>
-                          <details className="material-formats"><summary>Định dạng và giới hạn tệp</summary><p className="material-hint">Đọc được Word (.docx), PowerPoint (.pptx), Excel (.xlsx/.xls), PDF, OpenDocument và tệp văn bản. Chữ tiếng Việt và tiếng Anh trong PDF quét và ảnh PNG/JPG/WebP/BMP được nhận diện (OCR) ngay trên thiết bị. Mỗi tệp tối đa 32 MiB, mỗi buổi học tối đa 10 tệp và 50.000 ký tự. Ảnh tối đa 20 megapixel. PDF đọc tối đa 20 trang, trong đó tối đa 20 trang dùng OCR. Tệp chưa đọc được vẫn hiện tên và trạng thái.</p></details>
+                          <details className="material-formats"><summary>Định dạng và giới hạn tệp</summary><p className="material-hint">Đọc được Word (.docx), PowerPoint (.pptx), Excel (.xlsx/.xls), PDF, OpenDocument và tệp văn bản. Chữ tiếng Việt và tiếng Anh trong PDF quét và ảnh PNG/JPG/WebP/BMP được nhận diện (OCR) ngay trên thiết bị. Mỗi tệp tối đa 32 MiB, mỗi buổi học tối đa 10 tệp và 50.000 ký tự. Ảnh tối đa 20 megapixel. PDF đọc tối đa 20 trang, kể cả trang dùng OCR. Tệp chưa đọc được vẫn hiện tên và trạng thái.</p></details>
                           {materialProgress && <div className="material-progress">
                             <p role="status"><strong>{materialProgress.file}</strong><br/>
                               {{ loading: "Đang chuẩn bị đọc", recognizing: "Đang nhận diện chữ (OCR)", rendering: "Đang mở trang", extracting: "Đang đọc văn bản" }[materialProgress.phase]}

@@ -359,7 +359,7 @@ test("a missing guest exercise set on a saved session explains how to prepare fo
   await new Promise(resolveState => setImmediate(resolveState));
   const result = runtime.render(() => flow.useStudyExerciseFlow(options));
 
-  assert.match(result.summaryAvailabilityMessage, /mở vé.*chuẩn bị lại.*buổi sau/iu);
+  assert.match(result.summaryAvailabilityMessage, /không còn.*mở buổi học mới.*chuẩn bị bộ khác/iu);
   runtime.unmount();
 });
 
@@ -392,7 +392,7 @@ test("an expired GuestAI credential gives a next-session recovery path without r
   await new Promise(resolveState => setImmediate(resolveState));
   const result = runtime.render(() => flow.useStudyExerciseFlow(options));
 
-  assert.match(result.summaryAvailabilityMessage, /Bộ bài tập AI đã hết hạn.*kết quả đã lưu.*mở vé/iu);
+  assert.match(result.summaryAvailabilityMessage, /Bộ bài tập AI đã hết hạn.*kết quả đã lưu.*mở buổi học mới/iu);
   assert.deepEqual(calls, [{
     path: "/api/v1/ai/guest/study-exercises/session/session-a",
     authorization: "GuestAI expired-guest-token",

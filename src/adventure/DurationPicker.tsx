@@ -158,7 +158,7 @@ export function DurationTotal({ value, breakCount, breakMinutes }: {
     <section className="duration-total">
       {totalSeconds === null ? (
         <p className="duration-total-invalid" aria-live="polite">
-          Hãy sửa thời gian học và lịch nghỉ để xem tổng thời lượng.
+          Hãy sửa thời gian học hoặc lịch nghỉ để xem tổng thời lượng.
         </p>
       ) : (
         <>
@@ -296,7 +296,7 @@ export function DurationPicker({
 
       {!durationValid && (
         <p id={durationErrorId} role="alert" className="duration-error">
-          Nhập số phút nguyên từ 1 đến 240.
+          Nhập số nguyên từ 1 đến 240.
         </p>
       )}
 

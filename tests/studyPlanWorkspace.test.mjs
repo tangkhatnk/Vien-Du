@@ -283,7 +283,7 @@ test("step editor retains raw drafts until Save or Cancel and exposes accessible
   const buttons = nodes.filter((node) => node.type === "button");
 
   assert.equal(textareas.length, 3);
-  assert.match(renderToStaticMarkup(editor), /aria-label="Hành động cho bước Tự kiểm tra"/u);
+  assert.match(renderToStaticMarkup(editor), /aria-label="Việc cần làm cho bước Tự kiểm tra"/u);
   assert.match(renderToStaticMarkup(editor), /aria-label="Kết quả mong đợi cho bước Tự kiểm tra"/u);
   assert.match(renderToStaticMarkup(editor), /aria-label="Câu tự kiểm tra cho bước Tự kiểm tra"/u);
   assert.equal(textareas[0].props.value, draft.action);

@@ -110,7 +110,7 @@ export function StudyPlanStepNavigation({
   const availableStepId = steps.find((step) => getStudyPlanStepState(step.id, resolvedStepStates) === "available")?.id;
   const hasLockedSteps = steps.some((step) => getStudyPlanStepState(step.id, resolvedStepStates) === "locked");
   return <div className="study-plan-workspace__route-frame">
-    {hasLockedSteps && <p className="study-plan-workspace__route-note">Các bước màu xám hiện chưa thể chọn.</p>}
+    {hasLockedSteps && <p className="study-plan-workspace__route-note">Học xong bước trước để mở các bước màu xám.</p>}
     <ol className="study-plan-workspace__steps study-plan-workspace__step-route study-plan-workspace__step-nav" aria-label="Các bước trong lộ trình cá nhân">
       {steps.map((step, index) => {
         const state = getStudyPlanStepState(step.id, resolvedStepStates);
@@ -159,7 +159,7 @@ export function StudyPlanStepEditor({
   onCancel: () => void;
 }) {
   const fields: Array<{ key: keyof StudyPlanStepDraft; label: string }> = [
-    { key: "action", label: "Hành động" },
+    { key: "action", label: "Việc cần làm" },
     { key: "outcome", label: "Kết quả mong đợi" },
     { key: "check", label: "Câu tự kiểm tra" },
   ];
@@ -321,7 +321,7 @@ export function StudyPlanWorkspace({
             onSave={saveStepDraft}
             onCancel={clearStepDraft}
           /> : <dl className="study-plan-workspace__selected-content">
-            <div><dt>Hành động</dt><dd>{selectedStep.action}</dd></div>
+            <div><dt>Việc cần làm</dt><dd>{selectedStep.action}</dd></div>
             <div><dt>Kết quả mong đợi</dt><dd>{selectedStep.outcome}</dd></div>
             <div><dt>Tự kiểm tra</dt><dd>{selectedStep.check}</dd></div>
           </dl>}

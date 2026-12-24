@@ -239,12 +239,12 @@ export function useStudyExerciseFlow(options: StudyExerciseFlowOptions) {
           sessionId: input.sessionId,
           message: input.ownerId === "guest" && hasHttpStatus(reason, 404)
             ? input.targetView === "summary"
-              ? "Bộ bài tập AI không còn dùng được. Hãy mở vé để chuẩn bị lại cho buổi sau."
-              : "Bộ bài tập AI không còn dùng được. Học xong buổi này, hãy mở vé để chuẩn bị lại."
+              ? "Bộ bài tập AI không còn dùng được. Hãy mở buổi học mới để chuẩn bị bộ khác."
+              : "Bộ bài tập AI không còn dùng được. Học xong buổi này, hãy mở buổi học mới để chuẩn bị lại."
             : input.ownerId === "guest" && hasHttpStatus(reason, 401)
               ? input.targetView === "summary"
-                ? "Bộ bài tập AI đã hết hạn. Kết quả đã lưu vẫn còn; hãy mở vé mới để tạo bộ bài khác."
-                : "Bộ bài tập AI đã hết hạn. Bạn vẫn học tiếp được; học xong, hãy mở vé để chuẩn bị bộ mới."
+                ? "Bộ bài tập AI đã hết hạn. Kết quả đã lưu vẫn còn; hãy mở buổi học mới để chuẩn bị bộ khác."
+                : "Bộ bài tập AI đã hết hạn. Bạn vẫn học tiếp được; học xong, hãy mở buổi học mới để chuẩn bị bộ khác."
             : "Chưa tải được bộ bài tập. Hãy kiểm tra mạng rồi mở lại buổi học.",
         });
     }
