@@ -43,10 +43,7 @@ const stepStates = [
 function render(overrides = {}) {
   return renderToStaticMarkup(React.createElement(StudyPlanWorkspace, {
     goal: "Giải thích sự chuyển hóa năng lượng trong tế bào",
-    subject: "Sinh học",
     preferredMinutes: 45,
-    breakCount: 0,
-    breakMinutes: 5,
     plan: { id: "plan-a", title: "Ôn tập chuyển hóa", origin: "manual", selectedStepId: "step-now", steps },
     stepStates,
     selectedStepId: "step-done",

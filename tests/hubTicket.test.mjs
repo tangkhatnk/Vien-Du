@@ -28,3 +28,12 @@ test("anything that blocks the start, or a focus hand-off into the extras, opens
     assert.match(body, /revealTripCustomize\(/u, `${helper} opens the disclosure before focusing`);
   }
 });
+
+test("the ticket stub carries the departure station, the total and the start button together", () => {
+  const stub = station.slice(station.indexOf('className="departure-ticket__stub ticket-stub-surface"'), station.indexOf('<details className="trip-customize"'));
+  for (const piece of ["departure-ticket__from", "<DurationTotal", "ref={boardingStartRef}", 'id="study-plan-start-block-reason"']) {
+    assert.ok(stub.includes(piece), `${piece} sits on the stub`);
+  }
+  const settings = readFileSync(new URL("../src/adventure/StudyWorkspaceSettings.tsx", import.meta.url), "utf8");
+  assert.match(settings, /showTotal=\{false\}/u, "the picker does not show the same total a second time");
+});

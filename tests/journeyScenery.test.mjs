@@ -75,11 +75,11 @@ test("land strips meet at the tile seam at the same height", () => {
   }
 });
 
-test("a halt names itself above the carriage roofs", () => {
+test("a halt names itself in front of the line, where neither the train nor the clock covers it", () => {
   const markup = render(StationHalt, { kind: "rest", title: "TRẠM NGHỈ", detail: "1/4" });
   assert.match(markup, /class="station-halt station-halt--rest"/u);
   const titleY = Number(markup.match(/class="station-halt__title" y="(\d+)"/u)?.[1]);
-  assert.ok(titleY > 0 && titleY < 300 - 86, "the sign clears the tallest part of the train");
+  assert.ok(titleY > 300 + 12 && titleY < 380, "the sign sits below the rail and above the edge of the frame");
   assert.match(markup, />TRẠM NGHỈ<.*>1\/4</u);
 });
 
