@@ -1,7 +1,33 @@
 import type { LucideIcon } from "lucide-react";
 import {
-  ArrowRight, BookOpen, Check, ChevronDown, ChevronLeft, ChevronRight, Circle, Clock, Compass, Eye, EyeOff, Flag, LocateFixed, Maximize2, Minimize2, Mountain, Route, Sparkles,
-  Sprout, Star, TrainFront, Undo2, WavesHorizontal, X,
+  ArrowRight,
+  BookOpen,
+  Check,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Circle,
+  Clock,
+  Compass,
+  Download,
+  Eye,
+  EyeOff,
+  FileText,
+  Flag,
+  LocateFixed,
+  Maximize2,
+  Minimize2,
+  Mountain,
+  NotebookPen,
+  Route,
+  Sparkles,
+  Sprout,
+  Star,
+  TrainFront,
+  Undo2,
+  Upload,
+  WavesHorizontal,
+  X,
 } from "lucide-react";
 
 /** One stroke weight for every UI icon. Decorative: callers give the control its own accessible name. */
@@ -32,3 +58,7 @@ export const HideIcon = icon(EyeOff);
 export const ExpandIcon = icon(ChevronDown);
 export const FullscreenIcon = icon(Maximize2);
 export const ExitFullscreenIcon = icon(Minimize2);
+export const NoteIcon = icon(NotebookPen);
+export const UploadIcon = icon(Upload);
+export const FileIcon = icon(FileText);
+export const DownloadIcon = icon(Download);
