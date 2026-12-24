@@ -56,10 +56,10 @@ export default function LandingPage({ onEnter }: { onEnter: () => void }) {
   return <div className="adventure landing" ref={root}>
     <a className="landing-skip" href="#landing-main">Bỏ qua tới nội dung</a>
     <header className="topbar journey-surface">
-      <span className="brand">
+      <a className="brand" href="/">
         <span className="brand-icon" aria-hidden="true"><TrainIcon /></span>
         <span className="brand-name">Viễn Du</span>
-      </span>
+      </a>
       <nav aria-label="Giới thiệu" onClick={follow}>
         <a href="#ve">Tấm vé</a>
         <a href="#tap-trung">Màn tập trung</a>

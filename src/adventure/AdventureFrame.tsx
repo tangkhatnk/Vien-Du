@@ -1,6 +1,7 @@
 import { ChartColumn, Library, NotebookPen, RotateCcwClock, TrainTrack } from "lucide-react";
 import { ViewTransition } from "react";
 import type { User } from "@/services/contracts";
+import { shouldShowLanding } from "../landing/entry";
 import { TrainIcon } from "./icons";
 import { ThemeToggle } from "./theme";
 
@@ -32,15 +33,21 @@ const pageNames: Record<string, string> = {
   admin: "Quản trị",
 };
 
+/** The logo opens the landing page, except where there is none or a trip would be cut off. */
+export function logoLeavesApp(location: Pick<Location, "protocol">, tripRunning: boolean): boolean {
+  return !tripRunning && shouldShowLanding({ protocol: location.protocol, pathname: "/", search: "" });
+}
+
 /**
  * The night bar across the top of every page: brand, the five sections and the
  * account controls. On phones the sections drop to a tab bar at the bottom edge.
  */
-export function AdventureTopbar({ view, station, firstUseNeedsWorkspace, user, online, authOffline, needsLogin, go }: {
+export function AdventureTopbar({ view, station, firstUseNeedsWorkspace, tripRunning, user, online, authOffline, needsLogin, go }: {
   view: string;
   /** The current station's name; left out while the first-use guide runs. */
   station?: string;
   firstUseNeedsWorkspace: boolean;
+  tripRunning: boolean;
   user: User | null;
   online: boolean;
   authOffline: boolean;
@@ -52,11 +59,9 @@ export function AdventureTopbar({ view, station, firstUseNeedsWorkspace, user, o
       <a
         className="brand"
         href="/"
-        aria-disabled={firstUseNeedsWorkspace}
-        tabIndex={firstUseNeedsWorkspace ? -1 : undefined}
         onClick={(e) => {
+          if (logoLeavesApp(window.location, tripRunning)) return;
           e.preventDefault();
-          if (firstUseNeedsWorkspace) return;
           go("station");
         }}
       >
