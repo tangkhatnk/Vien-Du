@@ -681,24 +681,24 @@ async function performAdminMutation(
     const control = await tx.$queryRaw<{ id: number }[]>`
       SELECT id FROM admin_control WHERE id = 1 FOR UPDATE`;
     if (control.length !== 1)
-      throw new ApiError(503, "service-unavailable", "Admin controls are unavailable");
+      throw new ApiError(503, "service-unavailable", "Chưa dùng được chức năng quản trị. Hãy thử lại sau.");
 
     const actor = await findAdminAccount(tx, actorId);
     if (!actor || !isActiveAdmin(actor, admins))
-      throw new ApiError(403, "authorization-error", "Admin access required");
+      throw new ApiError(403, "authorization-error", "Tài khoản này không có quyền quản trị.");
 
     if (actorId.toLowerCase() === targetId.toLowerCase())
-      throw new ApiError(409, "conflict", "Admins cannot change their own account");
+      throw new ApiError(409, "conflict", "Bạn không thể thay đổi tài khoản của chính mình.");
 
     const targetLocks = await tx.$queryRaw<{ id: string }[]>`
       SELECT id FROM users WHERE id = ${targetId}::uuid FOR UPDATE`;
     if (targetLocks.length !== 1)
-      throw new ApiError(404, "not-found", "Account not found");
+      throw new ApiError(404, "not-found", "Không tìm thấy tài khoản.");
     const target = await findAdminAccount(tx, targetId);
-    if (!target) throw new ApiError(404, "not-found", "Account not found");
+    if (!target) throw new ApiError(404, "not-found", "Không tìm thấy tài khoản.");
 
     if (admins.has(target.id.toLowerCase()))
-      throw new ApiError(409, "conflict", "Bootstrap administrators cannot be changed here");
+      throw new ApiError(409, "conflict", "Tài khoản quản trị đặt trong cấu hình máy chủ không thể thay đổi ở đây.");
 
     const before = accountAdminState(target, admins);
     if (before.adminStateVersion !== expectedVersion)
@@ -707,7 +707,7 @@ async function performAdminMutation(
       throw new ApiError(409, "conflict", "Account name changed; reload and try again");
 
     if (before.deleted && !(mutation.action === "deletion" && !mutation.deleted))
-      throw new ApiError(409, "conflict", "Deleted accounts must be restored before other changes");
+      throw new ApiError(409, "conflict", "Hãy khôi phục tài khoản đã xóa trước khi thay đổi mục khác.");
 
     const nextIsAdmin = mutation.action === "role" ? mutation.value : before.isAdmin;
     const nextSuspended = mutation.action === "suspension" ? mutation.value : before.suspended;
@@ -715,12 +715,12 @@ async function performAdminMutation(
     const nextName = mutation.action === "profile" ? mutation.name : target.name;
     if (nextIsAdmin === before.isAdmin && nextSuspended === before.suspended &&
       nextDeleted === before.deleted && nextName === target.name)
-      throw new ApiError(409, "conflict", "Account already has that state");
+      throw new ApiError(409, "conflict", "Tài khoản đã ở trạng thái này.");
 
     const wasActiveAdmin = before.isAdmin && !before.suspended && !before.deleted;
     const willBeActiveAdmin = nextIsAdmin && !nextSuspended && !nextDeleted;
     if (wasActiveAdmin && !willBeActiveAdmin && await countActiveAdmins(tx, admins) <= 1)
-      throw new ApiError(409, "conflict", "At least one active administrator must remain");
+      throw new ApiError(409, "conflict", "Phải còn ít nhất một quản trị viên đang hoạt động.");
 
     if (mutation.action === "role") {
       if (mutation.value) {
@@ -863,7 +863,7 @@ function validateEffectiveCorrection(session: StoredSession, override: SessionOv
   if (metrics.focusedSeconds < 0 || metrics.focusedSeconds > metrics.actualStudySeconds)
     throw new ApiError(422, "validation-error", "Thời gian tập trung không thể lớn hơn thời gian học.");
   if (metrics.actualBreakSeconds < 0 || metrics.elapsedSeconds < metrics.actualStudySeconds + metrics.actualBreakSeconds)
-    throw new ApiError(422, "validation-error", "Thời lượng đã trôi qua phải bao gồm thời gian học và thời gian nghỉ.");
+    throw new ApiError(422, "validation-error", "Tổng thời lượng phải bao gồm thời gian học và thời gian nghỉ.");
   if (metrics.distractions < 0)
     throw new ApiError(422, "validation-error", "Số lần rời màn hình học không thể nhỏ hơn 0.");
   if ((metrics.quizScore === null) !== (metrics.quizTotal === null) ||
@@ -886,11 +886,11 @@ async function mutateAdminSession(
     const control = await tx.$queryRaw<{ id: number }[]>`
       SELECT id FROM admin_control WHERE id = 1 FOR UPDATE`;
     if (control.length !== 1)
-      throw new ApiError(503, "service-unavailable", "Admin controls are unavailable");
+      throw new ApiError(503, "service-unavailable", "Chưa dùng được chức năng quản trị. Hãy thử lại sau.");
 
     const actor = await findAdminAccount(tx, actorId);
     if (!actor || !isActiveAdmin(actor, admins))
-      throw new ApiError(403, "authorization-error", "Admin access required");
+      throw new ApiError(403, "authorization-error", "Tài khoản này không có quyền quản trị.");
 
     const stateRows = await tx.$queryRaw<{ state: World }[]>`
       SELECT state FROM adventure_state WHERE id = 1 FOR UPDATE`;
@@ -999,7 +999,7 @@ export function adminRoutes(
       await authenticate(request);
       const actor = await findAdminAccount(db, request.userId);
       if (!actor || !isActiveAdmin(actor, admins))
-        throw new ApiError(403, "authorization-error", "Admin access required");
+        throw new ApiError(403, "authorization-error", "Tài khoản này không có quyền quản trị.");
     },
   };
 

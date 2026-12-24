@@ -429,7 +429,7 @@ test("session correction editor shows effective and measured values, immutable s
     onReload() {}, onSave() {}, onDelete() {}, onAuditOffsetChange() {}, onAuditRetry() {},
   }));
   assert.match(html, /Đang áp dụng/u);
-  assert.match(html, /Theo ghi nhận ban đầu/u);
+  assert.match(html, /Ban đầu:/u);
   assert.match(html, /Đã chỉnh sửa/u);
   assert.match(html, /Giờ bắt đầu và kết thúc được ghi khi buổi học kết thúc và không sửa được/u);
   assert.match(html, /step="any"/u);
