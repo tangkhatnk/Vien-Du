@@ -1,0 +1,84 @@
+/* The route poster and the postcards of its stops. */
+.journey-poster {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.journey-poster__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-5);
+  padding: var(--space-4) var(--space-5);
+}
+
+.adventure .journey-poster__bar h2 { font-size: var(--text-xl); line-height: 1.2; }
+.journey-poster__bar p { font-size: var(--text-sm); }
+
+.adventure .journey-poster > progress { height: 4px; border-radius: 0; }
+.adventure .journey-poster > progress::-webkit-progress-value { background: var(--signal); }
+.adventure .journey-poster > progress::-moz-progress-bar { background: var(--signal); }
+
+.journey-poster__viewport {
+  max-height: min(78vh, 760px);
+  overflow: auto;
+  background: var(--surface-raised);
+  scrollbar-color: var(--line-strong) transparent;
+  scrollbar-width: thin;
+}
+
+.journey-poster__viewport:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+.journey-poster__drawing { display: block; height: auto; }
+
+.journey-poster__paper { fill: var(--surface-raised); }
+.journey-poster__pencil { opacity: .34; }
+.journey-poster__travelled { stroke: var(--signal); stroke-width: 3; }
+.journey-poster .travel-wheel { animation: none; }
+.journey-poster__here path { fill: var(--signal); stroke: var(--art-cream); stroke-width: 2.5; }
+.journey-poster__here circle { fill: var(--art-cream); }
+
+.journey-poster__stop-ahead { fill: var(--surface); stroke: var(--line-strong); stroke-width: 3; }
+.journey-poster__halt { fill: var(--art-cream); stroke: var(--signal); stroke-width: 3.5; }
+.journey-poster__stop rect { fill: var(--ticket-stub); stroke: var(--art-cream); stroke-width: 2; }
+.journey-poster__stop g > circle { fill: var(--art-cream); }
+.journey-poster__number { fill: var(--art-plate-ink); font-size: 13px; font-weight: 750; }
+.journey-poster__name { fill: var(--ticket-stub-ink); font-size: 16px; font-weight: 700; }
+
+.journey-poster .overhead-carriages { padding: var(--space-3) var(--space-5) 0; }
+.journey-poster__note { padding: var(--space-3) var(--space-5) var(--space-4); font-size: var(--text-xs); }
+
+/* Five postcards: coloured once you have been there. */
+.stop-cards {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin: var(--space-5) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stop-card {
+  display: grid;
+  align-content: start;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.stop-card__text { display: grid; gap: 2px; padding: var(--space-3) var(--space-4) var(--space-4); }
+.stop-card small { color: var(--text-subtle); }
+.adventure .stop-card h3 { font-size: var(--text-md); line-height: 1.3; }
+.stop-card p { font-size: var(--text-xs); line-height: 1.5; }
+.stop-card--here { border-color: var(--signal); box-shadow: 0 0 0 1px var(--signal); }
+.stop-card--here small { color: var(--text); font-weight: 650; }
+.stop-card--ahead h3 { color: var(--text-muted); }
+
+@media (max-width: 1000px) {
+  .stop-cards { grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+  .stop-card { grid-template-columns: 132px minmax(0, 1fr); align-items: center; }
+  .stop-card .stop-postcard { height: 100%; min-height: 96px; object-fit: cover; }
+}

@@ -32,7 +32,7 @@
   font-size: clamp(64px, 10vw, 124px);
 }
 
-.adventure:fullscreen .overhead-viewport {
+.adventure:fullscreen .journey-poster__viewport {
   max-height: min(58vh, 680px);
   overflow: auto;
 }

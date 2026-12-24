@@ -1,0 +1,60 @@
+/* The route map. Land, trees and houses share their paint with the side-on scene
+   (journeyScenery.css); here is only what the map adds. */
+.map-forest-far { stop-color: color-mix(in srgb, var(--art-tree-lit) 58%, var(--art-land-deep)); }
+.map-forest-near { stop-color: var(--art-land-dark); }
+.map-crag-top { stop-color: color-mix(in srgb, var(--art-hill-mid) 70%, var(--art-tree-lit)); }
+.map-crag-foot { stop-color: var(--art-tree); }
+.map-crag-lit { fill: var(--art-sun-light); opacity: .16; }
+.map-crag-gully { fill: none; stroke: var(--art-tree-deep); stroke-width: 3; stroke-linecap: round; opacity: .3; }
+
+.map-portal { fill: #081518; }
+.map-portal-stone { fill: var(--art-ballast); stroke: var(--art-sleeper); stroke-width: 1.5; }
+.map-portal-joints { fill: none; stroke: var(--art-sleeper); stroke-width: 1.5; }
+
+.map-track-shadow { stroke: var(--art-tree-deep); stroke-width: 18; opacity: .22; }
+.map-track-bed { stroke: var(--art-ballast); stroke-width: 17; }
+.map-track-sleepers { stroke: var(--art-sleeper); stroke-width: 12; stroke-dasharray: 3 5; }
+.map-track-rail { stroke: var(--art-rail); stroke-width: 1.7; }
+.map-bridge { fill: none; stroke: var(--art-train-deep); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.map-bridge-pier { fill: var(--art-ballast); stroke: var(--art-sleeper); stroke-width: 1; }
+.map-lamp-post { fill: none; stroke: var(--art-iron); stroke-width: 1.6; }
+.map-lamp { fill: var(--art-lamp); }
+
+.map-terrace-edge { fill: var(--art-tree); }
+.map-river-bank { fill: var(--art-sand); }
+.map-path { fill: none; stroke: var(--art-sand); stroke-width: 5; stroke-linecap: round; opacity: .8; }
+.map-flecks { fill: none; stroke: var(--art-tree); stroke-width: 1.1; stroke-linecap: round; opacity: .5; }
+.map-flower { fill: var(--art-sun); }
+.map-flower--1 { fill: var(--art-train); }
+.map-flower--2 { fill: var(--art-cloud); }
+.map-mist { stop-color: var(--art-fog); }
+.map-stems { fill: none; stroke: var(--art-tree); stroke-width: 1.2; opacity: .7; }
+.map-stars { fill: none; stroke: var(--art-lamp); stroke-width: 1.8; stroke-linecap: round; opacity: calc(var(--art-beam) * .8); }
+
+.map-turbine { fill: var(--art-cream); }
+.map-turbine-shade { fill: var(--art-ink); opacity: .16; }
+.map-turbine-hub { fill: var(--art-steel); }
+.map-kite { fill: var(--art-train); }
+.map-kite-lit { fill: var(--art-lamp); }
+.map-kite-line { fill: none; stroke: var(--art-ink); stroke-width: .8; opacity: .5; }
+
+.map-skyline { fill: color-mix(in srgb, var(--art-hill-far) 72%, var(--art-haze)); }
+.map-tower--0 { fill: var(--art-hill-mid); }
+.map-tower--1 { fill: var(--art-wall); }
+.map-tower--2 { fill: color-mix(in srgb, var(--art-roof) 46%, var(--art-wall)); }
+.map-tower .scenery-pane { fill: var(--art-city-pane); }
+.map-tower-side { fill: var(--art-ink); opacity: .16; }
+.map-tower-cap { fill: var(--art-ink); opacity: .28; }
+.map-mast { fill: none; stroke: var(--art-ink); stroke-width: 1.6; opacity: .7; }
+
+.map-dome { fill: var(--art-steel); }
+.map-dome-lit { fill: var(--art-cloud); opacity: .5; }
+.map-dome-slit { fill: var(--art-iron); }
+.map-telescope { fill: none; stroke: var(--art-brass); stroke-width: 5; stroke-linecap: round; }
+.map-lighthouse { fill: var(--art-cream); }
+.map-lighthouse-band { fill: var(--art-train); }
+.map-lighthouse-rail { fill: none; stroke: var(--art-iron); stroke-width: 3; }
+
+.stop-postcard { display: block; width: 100%; height: auto; }
+/* Uncoloured: the same drawing as pale pencil on the page's own paper. */
+.stop-postcard--paper { filter: grayscale(1); opacity: .32; }

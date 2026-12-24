@@ -1,5 +1,5 @@
 import type { Journey } from "../../backend/src/adventure/domain";
-import { TopDownMap } from "./TopDownMap";
+import { JourneyPoster } from "./JourneyPoster";
 import { TrainScene } from "./TrainScene";
 import type { SceneSessionTiming } from "./TrainScene";
 import type { ActiveTrip } from "./focus";
@@ -18,6 +18,7 @@ export function JourneyView({
   upcomingRestStop,
   sessionTiming,
   motionAllowed,
+  mapArtId,
 }: {
   journey?: Journey;
   carriages: { id: string; name: string; color: string }[];
@@ -31,6 +32,7 @@ export function JourneyView({
   upcomingRestStop?: { index: number; count: number; remainingSeconds: number } | null;
   sessionTiming?: SceneSessionTiming;
   motionAllowed?: boolean;
+  mapArtId?: string;
 }) {
   const exploration = journeyExplorationFraction(
     journey,
@@ -55,12 +57,13 @@ export function JourneyView({
           motionAllowed={motionAllowed}
         />
       ) : (
-        <TopDownMap
+        <JourneyPoster
           journey={journey}
           carriages={carriages}
           ownId={ownId}
           draftSeconds={draftSeconds}
           targetSeconds={targetSeconds}
+          artId={mapArtId}
         />
       )}
     </div>

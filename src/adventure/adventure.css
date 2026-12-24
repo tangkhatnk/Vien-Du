@@ -8,31 +8,6 @@
 .journey-view {
   min-width: 0;
 }
-.adventure .overhead-map {
-  padding: 18px;
-  margin: 0;
-  overflow: hidden;
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--line);
-  background: var(--surface);
-  box-shadow: var(--shadow-md);
-}
-.overhead-toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-.overhead-toolbar small {
-  color: var(--muted);
-  font-size: var(--text-xs);
-  letter-spacing: 0;
-}
-.adventure .overhead-toolbar h2 {
-  font-size: var(--text-lg);
-  margin: 3px 0;
-}
 .overhead-controls {
   display: flex;
   align-items: center;
@@ -51,47 +26,6 @@
   color: var(--muted);
   margin: 8px 0 12px;
 }
-.overhead-viewport {
-  overflow: auto;
-  border-radius: var(--radius-lg);
-  max-height: min(55vh, 520px);
-  border: 1px solid var(--rail-line);
-  background: var(--art-hill-far);
-  scrollbar-color: var(--line-strong) transparent;
-  scrollbar-width: thin;
-}
-.overhead-world {
-  display: block;
-  height: auto;
-}
-.map-rail-layer { pointer-events: none; }
-.map-rail-bed { opacity: .7; }
-.map-rail-sleepers { opacity: .9; }
-.map-rail-runner { opacity: 1; }
-.map-landmarks { filter: drop-shadow(0 3px 2px color-mix(in srgb, var(--shadow) 22%, transparent)); }
-.map-engine { filter: drop-shadow(0 3px 2px color-mix(in srgb, var(--shadow) 27%, transparent)); }
-.map-station-marker { filter: drop-shadow(0 2px 1px color-mix(in srgb, var(--shadow) 27%, transparent)); }
-.overhead-region {
-  fill: var(--text);
-  font-size: var(--text-xs);
-  letter-spacing: .04em;
-  font-weight: 600;
-  opacity: .8;
-}
-.map-station-name {
-  fill: var(--ticket-stub-ink);
-  font-size: 15px;
-  font-weight: 600;
-}
-.map-station-number { fill: var(--text); }
-.map-car-number { fill: var(--ticket-ink); }
-.map-compass { fill: var(--text); }
-.map-station-number,
-.map-car-number {
-  font-size: 14px;
-  font-weight: 700;
-}
-.map-car-number { font-size: 10px; }
 .overhead-car {
   cursor: pointer;
 }
@@ -106,17 +40,6 @@
 .overhead-car:focus-visible .overhead-car-body {
   stroke: var(--focus);
   stroke-width: 5;
-}
-.overhead-status {
-  display: flex;
-  gap: 10px 18px;
-  flex-wrap: wrap;
-  align-items: center;
-  margin: 14px 0;
-  font-size: var(--text-xs);
-}
-.overhead-status span {
-  color: var(--muted);
 }
 .overhead-carriages {
   display: flex;
@@ -138,22 +61,6 @@
   width: 18px;
   height: 12px;
   border-radius: 4px;
-}
-.adventure .overhead-selected {
-  font-size: var(--text-xs);
-  margin: 12px 0;
-}
-.overhead-selected span {
-  display: block;
-  font-size: var(--text-xs);
-  color: var(--muted);
-}
-.overhead-legend {
-  display: flex;
-  gap: 8px 16px;
-  flex-wrap: wrap;
-  font-size: var(--text-xs);
-  color: var(--muted);
 }
 .duration-picker {
   margin: 14px 0;
@@ -204,20 +111,8 @@
   margin: 7px 0;
 }
 @media (max-width: 600px) {
-  .adventure .overhead-map {
-    padding: 12px;
-  }
-  .adventure .overhead-toolbar h2 {
-    font-size: var(--text-md);
-  }
   .overhead-controls {
     width: 100%;
-  }
-  .overhead-viewport {
-    max-height: 410px;
-  }
-  .overhead-status {
-    gap: 5px 12px;
   }
 }
 .adventure {
@@ -390,19 +285,6 @@
   font-size: var(--text-xs);
   color: var(--primary-text);
   letter-spacing: 1px;
-}
-.train-scene {
-  display: block;
-  width: 100%;
-  height: auto;
-  border-radius: 14px;
-  overflow: hidden;
-}
-.hero-card > .train-scene {
-  border-radius: 0;
-  margin-top: 10px;
-  min-height: 250px;
-  object-fit: cover;
 }
 .hero-caption {
   display: flex;
@@ -966,50 +848,6 @@
   cursor: pointer;
   font-weight: 600;
 }
-.station-list {
-  margin-top: 25px;
-}
-.station-stop {
-  display: flex;
-  align-items: center;
-  gap: 24px;
-  padding: 25px 22px;
-  border-bottom: 1px solid var(--border);
-  color: var(--text-subtle);
-}
-.station-stop.unlocked {
-  color: var(--ink);
-}
-.station-number {
-  width: 44px;
-  height: 44px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  border: 1px solid var(--border);
-  flex-shrink: 0;
-}
-.unlocked .station-number {
-  background: var(--surface-inset);
-  color: var(--primary-text);
-}
-.station-stop small {
-  font-size: var(--text-xs);
-  letter-spacing: 1px;
-}
-.station-stop h2 {
-  font-size: var(--text-lg);
-  margin: 5px 0;
-}
-.station-stop p {
-  font-size: var(--text-xs);
-}
-.station-stop strong {
-  font-size: var(--text-xs);
-  white-space: nowrap;
-  margin-left: auto;
-}
 .muted {
   font-size: var(--text-xs);
   margin-top: 20px !important;
@@ -1026,27 +864,6 @@
   box-shadow: 0 0 0 1px var(--highlight);
   color: var(--on-fill);
   padding: 0;
-}
-.souvenirs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 15px;
-}
-.souvenirs > div {
-  flex: 1;
-  min-width: 110px;
-  text-align: center;
-  background: var(--surface-raised);
-  padding: 18px 10px;
-  color: var(--primary-text);
-  font-size: var(--text-xl);
-  border-radius: 12px;
-}
-.souvenirs h3 {
-  font-size: var(--text-xs);
-}
-.souvenirs p {
-  font-size: var(--text-xs);
 }
 .group-cars {
   display: flex;
@@ -1390,9 +1207,6 @@
   max-height: 230px;
 }
 @media (min-width: 1600px) {
-  .hero-card > .train-scene {
-    min-height: 290px;
-  }
   .ticket-card {
     gap: 19px;
   }
@@ -1401,9 +1215,6 @@
   .dashboard-grid {
     gap: 18px;
     grid-template-columns: 1.4fr 1fr;
-  }
-  .hero-card > .train-scene {
-    min-height: 245px;
   }
   .ticket-card {
     padding: 21px;
@@ -1438,16 +1249,10 @@
   .panel {
     padding: 22px;
   }
-  .station-stop strong {
-    display: none;
-  }
 }
 @media (max-width: 740px) {
   .dashboard-grid {
     grid-template-columns: 1fr;
-  }
-  .hero-card > .train-scene {
-    min-height: 0;
   }
   .ticket-card {
     gap: 17px;
@@ -1506,13 +1311,6 @@
   }
   .trip-plan-summary {
     padding: 14px;
-  }
-  .station-stop {
-    gap: 16px;
-    padding: 20px 0;
-  }
-  .station-stop h2 {
-    font-size: var(--text-md);
   }
   .session-row {
     gap: 12px !important;
@@ -1599,8 +1397,7 @@
   pointer-events: none;
 }
 .adventure .feature,
-.member,
-.station-stop {
+.member {
   transition:
     transform var(--motion-standard) var(--ease-out),
     box-shadow var(--motion-standard) var(--ease-out);
@@ -1621,9 +1418,6 @@
   box-shadow:
     inset 0 2px 0 color-mix(in srgb, var(--highlight) 55%, transparent),
     inset 0 -3px 0 color-mix(in srgb, var(--shadow) 3%, transparent);
-}
-.station-stop.unlocked .station-number {
-  box-shadow: 0 3px 0 color-mix(in srgb, var(--shadow) 13%, transparent);
 }
 /* Dialogs settle into place while the page dims behind them; no bounce, they are heavy. */
 .modal {

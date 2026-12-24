@@ -282,18 +282,11 @@
 .landing-question .is-answer { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-text); font-weight: 650; }
 .landing-question li svg { width: 20px; height: 20px; }
 
-/* Only the chart itself: its toolbar and legend belong to the app. */
-.landing-map .overhead-map { padding: 0; border: 0; background: none; box-shadow: none; }
-.landing-map .overhead-map > :not(.overhead-viewport) { display: none; }
-/* The first station is at the foot of the chart, so a short frame crops the top. */
-.landing-map .overhead-viewport {
-  display: flex;
-  max-height: clamp(360px, 60svh, 600px);
-  align-items: flex-end;
-  overflow: hidden;
-  border-radius: var(--radius-lg);
-}
-.landing-map .overhead-world { flex: none; min-width: 0 !important; }
+/* Only the poster itself: its bar and note belong to the app. */
+.landing-map .journey-poster { border: 0; border-radius: var(--radius-lg); }
+.landing-map .journey-poster > :not(.journey-poster__viewport) { display: none; }
+.landing-map .journey-poster__viewport { max-height: none; overflow: hidden; }
+.landing-map .journey-poster__drawing { min-width: 0 !important; }
 
 /* The close sits on paper, so its button is the same one as in the hero. */
 .landing-close { padding-block: clamp(72px, 14svh, 140px) clamp(56px, 10svh, 104px); }
@@ -338,7 +331,9 @@
   .landing-source,
   .landing-question { width: 94%; padding: var(--space-4) var(--space-5); }
   .landing-source { padding-bottom: 64px; }
-  .landing-map .overhead-world { width: 215% !important; }
+  /* A phone shows the lower corner, where the journey starts. */
+  .landing-map .journey-poster__viewport { display: flex; height: 300px; align-items: flex-end; }
+  .landing-map .journey-poster__drawing { flex: none; width: 200% !important; }
   .landing-footer nav { margin-left: calc(-1 * var(--space-3)); }
 }
 
@@ -406,11 +401,10 @@
 }
 .landing--ride .landing-stage .quiet-focus-canvas__panel .landing-stage__away { color: var(--danger); }
 
-.landing--ride .landing-map .overhead-viewport { max-height: 50svh; box-shadow: var(--shadow-md); }
+.landing--ride .landing-map .journey-poster { box-shadow: var(--shadow-md); }
 
 /* Laptop heights: smaller cards, and the facts the ticket already shows step aside. */
 @media (max-height: 800px) {
   .landing--ride .ride__card { zoom: 0.8; }
   .landing--ride .landing-facts { display: none; }
-  .landing--ride .landing-map .overhead-viewport { max-height: 58svh; }
 }
