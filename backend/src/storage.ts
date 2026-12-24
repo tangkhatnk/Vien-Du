@@ -43,7 +43,7 @@ const signingClient = config.S3_PUBLIC_ENDPOINT
     })
   : s3;
 const disabledStorageError = () => new ApiError(503, "document-storage-disabled",
-  "Máy chủ chưa bật lưu tệp. Bạn vẫn có thể nhập tài liệu trực tiếp trên web để tạo quiz.");
+  "Máy chủ chưa bật lưu tệp. Bạn vẫn có thể nhập tài liệu trực tiếp trên web để tạo câu hỏi.");
 export const uploadFile = async (key: string, body: Buffer, mime: string) => {
   if (config.STORAGE_DRIVER === "disabled") throw disabledStorageError();
   return config.STORAGE_DRIVER === "local"

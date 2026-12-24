@@ -45,7 +45,7 @@ describe("study exercise Gemini provider", () => {
     config.GEMINI_API_KEY = "";
     await expect(generateStudyExerciseQuestions("A source text.", 1)).rejects.toMatchObject({
       status: 503,
-      message: "Gemini chưa được cấu hình trên máy chủ.",
+      message: "Máy chủ chưa bật Gemini. Hãy báo người quản trị.",
     });
 
     config.GEMINI_API_KEY = "test-only-private-key";

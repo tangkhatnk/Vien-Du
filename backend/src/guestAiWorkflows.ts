@@ -142,13 +142,13 @@ async function readPrivateRecord<T>(redis: Redis, key: string, schema: z.ZodType
   let value: string | null;
   try { value = await redis.get(key); }
   catch { throw new ApiError(503, "service-unavailable", "Guest AI private storage is unavailable."); }
-  if (!value) missing("Không tìm thấy nội dung AI khách hoặc nội dung đã hết hạn.");
+  if (!value) missing("Không tìm thấy nội dung AI hoặc nội dung đã hết hạn.");
   try { return schema.parse(JSON.parse(value)); }
   catch { throw new ApiError(503, "service-unavailable", "Guest AI private data is unavailable."); }
 }
 
 function requirePrincipal(recordPrincipalId: string, principalId: string) {
-  if (recordPrincipalId !== principalId) missing("Không tìm thấy nội dung AI khách.");
+  if (recordPrincipalId !== principalId) missing("Không tìm thấy nội dung AI.");
 }
 
 function exerciseDto(record: GuestExerciseRecord) {
@@ -225,7 +225,7 @@ const defaultProviders: GuestAiWorkflowProviders = {
 
 function featureConflict(status: string, text: string): never {
   if (status === "pending") throw new ApiError(409, "conflict", text);
-  throw new ApiError(409, "conflict", "Đã có nội dung AI khác gắn với phiên học này.");
+  throw new ApiError(409, "conflict", "Buổi học này đã có nội dung AI khác.");
 }
 
 export function guestAiWorkflowRoutes(
@@ -334,7 +334,7 @@ export function guestAiWorkflowRoutes(
     let leased: string | null;
     try { leased = await redis.set(quizLeaseKey, leaseToken, "PX", 120_000, "NX"); }
     catch { throw new ApiError(503, "service-unavailable", "Guest AI private storage is unavailable."); }
-    if (leased !== "OK") throw new ApiError(409, "conflict", "Quiz đang được chuẩn bị. Hãy thử lại sau.");
+    if (leased !== "OK") throw new ApiError(409, "conflict", "Câu hỏi đang được chuẩn bị. Hãy thử lại sau.");
     try {
       current = await readIndex();
       if (current?.fingerprint === fingerprint) {
@@ -347,7 +347,7 @@ export function guestAiWorkflowRoutes(
         let graded: string | null;
         try { graded = await redis.get(`guest-ai:grade:${principalId}:${current.id}`); }
         catch { throw new ApiError(503, "service-unavailable", "Guest AI private storage is unavailable."); }
-        if (graded) throw new ApiError(409, "conflict", "Quiz này đã được chấm. Hãy mở một phiên ôn tập mới.");
+        if (graded) throw new ApiError(409, "conflict", "Bộ câu hỏi này đã được chấm. Hãy mở một buổi ôn tập mới.");
       }
       const id = randomUUID();
       await reserve(redis, request, "question", estimateGuestAiProviderUnits({ task: "question", operation: "quiz" }));
@@ -375,9 +375,9 @@ export function guestAiWorkflowRoutes(
         ));
       } catch { throw new ApiError(503, "service-unavailable", "Guest AI private storage is unavailable."); }
       if (committed === 1)
-        throw new ApiError(409, "conflict", "Yêu cầu tạo quiz đã hết hiệu lực. Hãy thử lại.");
+        throw new ApiError(409, "conflict", "Yêu cầu tạo câu hỏi đã hết hiệu lực. Hãy thử lại.");
       if (committed === 2)
-        throw new ApiError(409, "conflict", "Quiz này đã được chấm. Hãy mở một phiên ôn tập mới.");
+        throw new ApiError(409, "conflict", "Bộ câu hỏi này đã được chấm. Hãy mở một buổi ôn tập mới.");
       reply.code(201);
       return publicQuizDto(record);
     } finally {
@@ -423,7 +423,7 @@ export function guestAiWorkflowRoutes(
       };
     });
     if (answers.some(answer => !byId.has(answer.id)))
-      throw new ApiError(400, "validation-error", "Bộ đáp án không thuộc quiz này.");
+      throw new ApiError(400, "validation-error", "Đáp án không thuộc bộ câu hỏi này.");
     const answerFingerprint = hash(JSON.stringify([...answers].sort((left, right) => left.id.localeCompare(right.id))));
     const result: GuestQuizGrade = quizGradeSchema.parse({
       quizId,
@@ -442,14 +442,14 @@ export function guestAiWorkflowRoutes(
       ));
     } catch { throw new ApiError(503, "service-unavailable", "Guest AI private storage is unavailable."); }
     if (saved === 1)
-      throw new ApiError(409, "conflict", "Quiz này không còn là bộ câu hỏi hiện tại.");
+      throw new ApiError(409, "conflict", "Bộ câu hỏi này đã được thay bằng bộ khác.");
     if (saved === 2) {
       const cached = await readPrivateRecord(redis, gradeKey, z.object({
         principalId: z.uuid(), answerFingerprint: z.string().regex(/^[0-9a-f]{64}$/u), result: quizGradeSchema,
       }).strict());
       requirePrincipal(cached.principalId, request.guestAiPrincipal!);
       if (cached.answerFingerprint !== answerFingerprint)
-        throw new ApiError(409, "conflict", "Quiz này đã được chấm với bộ đáp án khác.");
+        throw new ApiError(409, "conflict", "Bộ câu hỏi này đã được chấm với đáp án khác.");
       return cached.result;
     }
     return result;
@@ -506,7 +506,7 @@ export function guestAiWorkflowRoutes(
         const expected = "counts" in input ? input.counts : input.count;
         let grounded;
         try { grounded = parseGroundedStudyExercises({ exercises: generated }, input.text, expected); }
-        catch { throw new ApiError(502, "invalid-ai-output", "Gemini trả bài tập chưa bám sát nội dung đã xác nhận."); }
+        catch { throw new ApiError(502, "invalid-ai-output", "Bài tập AI tạo chưa bám sát nội dung đã xác nhận. Hãy thử lại."); }
         exercises = grounded.map(exercise => studyExerciseQuestionSchema.parse({
           id: randomUUID(), prompt: exercise.prompt,
           ...(exercise.choices === undefined ? {} : { choices: exercise.choices }),
@@ -544,7 +544,7 @@ export function guestAiWorkflowRoutes(
     const { plannedSessionId } = SESSION_PARAMS.parse(request.params);
     const gate = await readGuestAiGate(redis, plannedSessionId);
     if (!gate || gate.principalId !== request.guestAiPrincipal! || !gate.exercise ||
-        !["prepared", "bound"].includes(gate.exercise.status)) missing("Không tìm thấy bộ bài tập AI khách.");
+        !["prepared", "bound"].includes(gate.exercise.status)) missing("Không tìm thấy bộ bài tập AI.");
     await assertGuestAiSessionAvailable(db, plannedSessionId);
     const record = await readPrivateRecord(redis, privateKey("exercise", request.guestAiPrincipal!, gate.exercise.id), guestExerciseRecordSchema);
     requirePrincipal(record.principalId, request.guestAiPrincipal!);
@@ -563,11 +563,11 @@ export function guestAiWorkflowRoutes(
       redis, privateKey("exercise", principalId, exerciseId), guestExerciseRecordSchema,
     );
     requirePrincipal(record.principalId, principalId);
-    if (record.plannedSessionId !== plannedSessionId) missing("Không tìm thấy bộ bài tập AI khách.");
+    if (record.plannedSessionId !== plannedSessionId) missing("Không tìm thấy bộ bài tập AI.");
 
     const gate = await readGuestAiGate(redis, plannedSessionId);
     if (!gate || gate.principalId !== principalId || gate.exercise?.id !== exerciseId)
-      missing("Không tìm thấy bộ bài tập AI khách.");
+      missing("Không tìm thấy bộ bài tập AI.");
     if (gate.exercise.status === "bound" && gate.started)
       await assertGuestAiSessionAvailable(db, plannedSessionId);
     else
@@ -597,7 +597,7 @@ export function guestAiWorkflowRoutes(
     const gate = await readGuestAiGate(redis, record.plannedSessionId);
     if (!gate || gate.principalId !== request.guestAiPrincipal! || gate.exercise?.id !== id ||
         gate.exercise.status !== "bound" || !gate.started)
-      throw new ApiError(409, "conflict", "Hãy bắt đầu phiên học bằng bộ bài tập đã xác nhận trước khi yêu cầu lời giải.");
+      throw new ApiError(409, "conflict", "Hãy bắt đầu buổi học bằng bộ bài tập đã xác nhận trước khi yêu cầu lời giải.");
     await requireCompletedGuestAiSession(redis, db, request.guestAiPrincipal!, record.plannedSessionId);
 
     const solutionsKey = `guest-ai:solutions:${principalId}:${id}`;
@@ -610,7 +610,7 @@ export function guestAiWorkflowRoutes(
     if (cached) {
       requirePrincipal(cached.principalId, principalId);
       if (cached.sourceFingerprint !== record.sourceFingerprint)
-        throw new ApiError(409, "conflict", "Nguồn bài tập đã thay đổi. Hãy tạo lại bộ bài tập.");
+        throw new ApiError(409, "conflict", "Tài liệu cho bài tập đã thay đổi. Hãy tạo lại bộ bài tập.");
       await requireCompletedGuestAiSession(redis, db, request.guestAiPrincipal!, record.plannedSessionId);
       await reserve(redis, request, "evaluation", 0);
       return cached.result;
@@ -634,7 +634,7 @@ export function guestAiWorkflowRoutes(
       const current = await readPrivateRecord(redis, privateKey("exercise", principalId, id), guestExerciseRecordSchema);
       requirePrincipal(current.principalId, request.guestAiPrincipal!);
       if (current.sourceFingerprint !== record.sourceFingerprint)
-        throw new ApiError(409, "conflict", "Nguồn bài tập đã thay đổi trong lúc tạo lời giải.");
+        throw new ApiError(409, "conflict", "Tài liệu cho bài tập đã thay đổi trong lúc tạo lời giải.");
       const value = JSON.stringify({ principalId: request.guestAiPrincipal!, sourceFingerprint: record.sourceFingerprint, result });
       const ttl = Math.max(1, Math.ceil((record.expiresAt - Date.now()) / 1000));
       let saved: string | null;
@@ -646,7 +646,7 @@ export function guestAiWorkflowRoutes(
         }).strict());
         requirePrincipal(winner.principalId, request.guestAiPrincipal!);
         if (winner.sourceFingerprint !== record.sourceFingerprint)
-          throw new ApiError(409, "conflict", "Nguồn bài tập đã thay đổi trong lúc tạo lời giải.");
+          throw new ApiError(409, "conflict", "Tài liệu cho bài tập đã thay đổi trong lúc tạo lời giải.");
         await requireCompletedGuestAiSession(redis, db, request.guestAiPrincipal!, record.plannedSessionId);
         return winner.result;
       }

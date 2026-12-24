@@ -74,10 +74,10 @@ async function loadSessionProjection(db: GuestAiSessionDatabase, sessionId: stri
 export async function assertGuestAiSessionAvailable(db: PrismaClient, sessionId: string) {
   const projection = await loadSessionProjection(db, sessionId);
   if (projection.sessionOverride?.removedAt !== undefined)
-    throw new ApiError(410, "session-removed", "Phiên học này đã được quản trị viên gỡ khỏi lịch sử.");
+    throw new ApiError(410, "session-removed", "Buổi học này đã được quản trị viên gỡ khỏi lịch sử.");
   if (projection.session &&
       (projection.session.userId !== `guest:${sessionId}` || projection.session.groupId !== null))
-    missing("Không tìm thấy phiên AI khách.");
+    missing("Không tìm thấy lượt dùng AI của buổi học này.");
   return projection.session;
 }
 
@@ -85,7 +85,7 @@ export async function assertGuestAiSessionAvailable(db: PrismaClient, sessionId:
 export async function assertGuestAiSessionPending(db: PrismaClient, sessionId: string) {
   const session = await assertGuestAiSessionAvailable(db, sessionId);
   if (session)
-    throw new ApiError(409, "conflict", "Phiên học đã được lưu trước khi bật AI khách.");
+    throw new ApiError(409, "conflict", "Buổi học đã được lưu trước khi bật AI.");
 }
 
 function parseStartRecord(value: string | null): GuestAiSessionStartRecord | null {
@@ -103,11 +103,11 @@ function matchingStart(
   input: GuestAiSessionStartInput,
   now: number,
 ) {
-  if (record.expiresAt <= now) missing("Không tìm thấy phiên AI khách.");
+  if (record.expiresAt <= now) missing("Không tìm thấy lượt dùng AI của buổi học này.");
   if (record.principalId !== principalId || record.sessionId !== input.id)
-    missing("Không tìm thấy phiên AI khách.");
+    missing("Không tìm thấy lượt dùng AI của buổi học này.");
   if (record.target !== input.target || !sameBreakPlan(record.breakPlan, input.breakPlan))
-    throw new ApiError(409, "conflict", "Thời lượng hoặc kế hoạch nghỉ đã thay đổi sau khi bắt đầu phiên.");
+    throw new ApiError(409, "conflict", "Thời lượng hoặc lịch nghỉ đã thay đổi sau khi bắt đầu học.");
   return record;
 }
 
@@ -143,9 +143,9 @@ export async function reserveGuestAiSessionStart(
     created = await db.$transaction(async tx => {
       const projection = await loadSessionProjection(tx, input.id, true);
       if (projection.sessionOverride?.removedAt !== undefined)
-        throw new ApiError(410, "session-removed", "Phiên học này đã được quản trị viên gỡ khỏi lịch sử.");
+        throw new ApiError(410, "session-removed", "Buổi học này đã được quản trị viên gỡ khỏi lịch sử.");
       if (projection.session)
-        throw new ApiError(409, "conflict", "Phiên học đã được lưu trước khi bật AI khách.");
+        throw new ApiError(409, "conflict", "Buổi học đã được lưu trước khi bật AI.");
       return commitGuestAiSessionStart(redis, principalId, input.id, JSON.stringify(record));
     }, { timeout: 5000 });
     if (created === 0) return record;
@@ -175,26 +175,26 @@ export async function requireCompletedGuestAiSession(
     throw new ApiError(503, "service-unavailable", "Guest AI session storage is unavailable");
   }
   if (!record || record.expiresAt <= now || record.principalId !== principalId)
-    missing("Không tìm thấy phiên AI khách.");
+    missing("Không tìm thấy lượt dùng AI của buổi học này.");
 
   const projection = await loadSessionProjection(db, sessionId);
   if (projection.sessionOverride?.removedAt !== undefined)
-    throw new ApiError(410, "session-removed", "Phiên học này đã được quản trị viên gỡ khỏi lịch sử.");
+    throw new ApiError(410, "session-removed", "Buổi học này đã được quản trị viên gỡ khỏi lịch sử.");
   const session = projection.session;
   if (!session)
-    throw new ApiError(409, "conflict", "Lời giải chỉ mở sau khi phiên học đạt đủ mục tiêu và được lưu.");
+    throw new ApiError(409, "conflict", "Lời giải chỉ mở sau khi buổi học đủ thời lượng đã đặt và được lưu.");
   if (session.userId !== `guest:${sessionId}` || session.groupId !== null)
-    missing("Không tìm thấy phiên AI khách đã hoàn tất.");
+    missing("Không tìm thấy buổi học có dùng AI đã hoàn tất.");
 
   const deadline = record.startedAt + totalDurationSeconds(record.target, record.breakPlan) * 1000;
   if (session.started !== record.startedAt || session.target !== record.target ||
       !sameBreakPlan(session.breakPlan, record.breakPlan) || session.ended < deadline ||
       session.ended > now + 5_000 || now < deadline)
-    throw new ApiError(409, "conflict", "Phiên học chưa đạt đủ thời lượng đã xác nhận.");
+    throw new ApiError(409, "conflict", "Buổi học chưa đạt đủ thời lượng đã xác nhận.");
 
   const metrics = projectSessionMetrics(session, projection.sessionOverride ?? undefined).effectiveMetrics;
   if (metrics.targetSeconds !== record.target || !metrics.completed)
-    throw new ApiError(409, "conflict", "Phiên học chưa đạt đủ mục tiêu.");
+    throw new ApiError(409, "conflict", "Buổi học chưa đủ thời lượng đã đặt.");
 
   return { session, start: record, metrics };
 }

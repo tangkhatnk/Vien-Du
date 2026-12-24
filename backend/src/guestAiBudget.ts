@@ -101,5 +101,5 @@ export async function reserveGuestAiBudget(
   }
 
   if (result !== 0)
-    throw new ApiError(429, "rate-limit-exceeded", "Đã đạt giới hạn AI trong ngày. Hãy thử lại vào ngày mai.");
+    throw new ApiError(429, "rate-limit-exceeded", "Đã hết lượt dùng AI hôm nay. Hãy thử lại vào ngày mai.");
 }

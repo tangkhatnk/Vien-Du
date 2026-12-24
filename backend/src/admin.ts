@@ -865,10 +865,10 @@ function validateEffectiveCorrection(session: StoredSession, override: SessionOv
   if (metrics.actualBreakSeconds < 0 || metrics.elapsedSeconds < metrics.actualStudySeconds + metrics.actualBreakSeconds)
     throw new ApiError(422, "validation-error", "Thời lượng đã trôi qua phải bao gồm thời gian học và thời gian nghỉ.");
   if (metrics.distractions < 0)
-    throw new ApiError(422, "validation-error", "Số lần rời phiên không thể nhỏ hơn 0.");
+    throw new ApiError(422, "validation-error", "Số lần rời màn hình học không thể nhỏ hơn 0.");
   if ((metrics.quizScore === null) !== (metrics.quizTotal === null) ||
     (metrics.quizScore !== null && metrics.quizTotal !== null && metrics.quizScore > metrics.quizTotal))
-    throw new ApiError(422, "validation-error", "Điểm quiz và tổng số câu không hợp lệ.");
+    throw new ApiError(422, "validation-error", "Điểm ôn tập và tổng số câu không hợp lệ.");
   return metrics;
 }
 
@@ -899,23 +899,23 @@ async function mutateAdminSession(
     const world = stateRows[0].state;
     const rawSession = world.sessions?.[sessionId];
     if (!rawSession)
-      throw new ApiError(404, "not-found", "Không tìm thấy phiên học.");
+      throw new ApiError(404, "not-found", "Không tìm thấy buổi học.");
     const parsedSession = storedSessionSchema.safeParse(rawSession);
     if (!parsedSession.success || parsedSession.data.id !== sessionId)
-      throw new ApiError(500, "internal-error", "Dữ liệu phiên học không hợp lệ.");
+      throw new ApiError(500, "internal-error", "Dữ liệu buổi học không hợp lệ.");
     const session = parsedSession.data;
     const storedOverride = world.sessionOverrides?.[sessionId];
     const parsedOverride = storedOverride === undefined
       ? undefined
       : storedSessionOverrideSchema.safeParse(storedOverride);
     if (parsedOverride && !parsedOverride.success)
-      throw new ApiError(500, "internal-error", "Dữ liệu chỉnh sửa phiên học không hợp lệ.");
+      throw new ApiError(500, "internal-error", "Dữ liệu chỉnh sửa buổi học không hợp lệ.");
     const current = parsedOverride?.data;
     if (current?.removedAt !== undefined)
-      throw new ApiError(410, "session-removed", "Phiên học này đã được quản trị viên gỡ khỏi lịch sử.");
+      throw new ApiError(410, "session-removed", "Buổi học này đã được quản trị viên gỡ khỏi lịch sử.");
     const beforeVersion = current?.version ?? 0;
     if (beforeVersion !== expectedVersion)
-      throw new ApiError(409, "conflict", "Phiên học đã được chỉnh sửa. Hãy tải lại rồi thử lại.");
+      throw new ApiError(409, "conflict", "Buổi học đã được chỉnh sửa. Hãy tải lại rồi thử lại.");
 
     const beforeState = sessionAuditState(session, current);
     let nextOverride: SessionOverride;
@@ -1016,15 +1016,15 @@ export function adminRoutes(
       FROM adventure_state WHERE id = 1`;
     const row = rows[0];
     if (!row || row.session === null)
-      throw new ApiError(404, "not-found", "Không tìm thấy phiên học.");
+      throw new ApiError(404, "not-found", "Không tìm thấy buổi học.");
     const parsed = parseSessionProjection(row);
     if (!parsed)
-      throw new ApiError(500, "internal-error", "Dữ liệu phiên học không hợp lệ.");
+      throw new ApiError(500, "internal-error", "Dữ liệu buổi học không hợp lệ.");
     if (parsed.override?.removedAt !== undefined)
-      throw new ApiError(410, "session-removed", "Phiên học này đã được quản trị viên gỡ khỏi lịch sử.");
+      throw new ApiError(410, "session-removed", "Buổi học này đã được quản trị viên gỡ khỏi lịch sử.");
     const result = adminSessionDto(row, true);
     if (!result)
-      throw new ApiError(500, "internal-error", "Dữ liệu phiên học không hợp lệ.");
+      throw new ApiError(500, "internal-error", "Dữ liệu buổi học không hợp lệ.");
     return result;
   });
 

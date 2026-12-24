@@ -114,7 +114,7 @@ describe("Gemini material reader", () => {
     expect(instruction).toMatch(/không đoán.*ký hiệu|không suy đoán.*ký hiệu/iu);
     expect(result.text).toBe(`[Trang 1]\n${structuredTranscript}`);
     expect(result.text).toContain("[không rõ]");
-    expect(result.message).toMatch(/chưa đầy đủ|đối chiếu/u);
+    expect(result.message).toMatch(/chưa đọc được hết|đối chiếu/u);
   });
 
   it("marks contextual reconstructions as unverified even when Gemini claims the page is complete", async () => {
@@ -168,7 +168,7 @@ describe("Gemini material reader", () => {
     const result = await readMaterialDocument({ mimeType: "application/pdf", data });
 
     expect(result.text).toContain("[Trang 2]\n[không rõ — AI không trả kết quả cho trang này]");
-    expect(result.message).toContain("chưa đầy đủ");
+    expect(result.message).toContain("chưa đọc được hết");
   });
 
   it("marks an unreadable image as incomplete", async () => {
@@ -181,7 +181,7 @@ describe("Gemini material reader", () => {
 
     expect(result).toEqual({
       text: "[Trang 1]\n[không rõ]",
-      message: expect.stringContaining("chưa đầy đủ"),
+      message: expect.stringContaining("chưa đọc được hết"),
     });
   });
 
@@ -301,7 +301,7 @@ describe("Gemini material reader", () => {
     expect(result.text).toContain("[Trang 5]\n[không rõ — AI không trả kết quả cho trang này]");
     expect(result.text).toContain("[Trang 8]\n[không rõ — AI không trả kết quả cho trang này]");
     expect(result.text).toContain("[Trang 9]\nPage 9 copy");
-    expect(result.message).toContain("không trả bản chép hợp lệ cho một số trang");
+    expect(result.message).toContain("chưa đọc được một số trang");
     expect(generateContent).toHaveBeenCalledTimes(3);
   });
 
@@ -326,7 +326,7 @@ describe("Gemini material reader", () => {
     expect(result.text).toContain("[Trang 5]\n[không rõ — AI không trả kết quả cho trang này]");
     expect(result.text).toContain("[Trang 8]\n[không rõ — AI không trả kết quả cho trang này]");
     expect(result.text).toContain("[Trang 9]\nPage 9 copy");
-    expect(result.message).toContain("hết thời gian chờ");
+    expect(result.message).toContain("mất quá nhiều thời gian");
     expect(generateContent).toHaveBeenCalledTimes(3);
   });
 
@@ -339,7 +339,7 @@ describe("Gemini material reader", () => {
 
     expect(error).toBeInstanceOf(ApiError);
     expect(error).toMatchObject({ status: 502, kind: "invalid-ai-output" });
-    expect(error.message).toContain("bất kỳ trang nào");
+    expect(error.message).toContain("chưa đọc được trang nào");
     expect(generateContent).toHaveBeenCalledTimes(2);
   });
 

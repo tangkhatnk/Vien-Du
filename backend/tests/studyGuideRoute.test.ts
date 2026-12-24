@@ -76,14 +76,14 @@ describe("POST /api/v1/materials/generate", () => {
 
   it("preserves mapped provider errors without exposing provider details", async () => {
     generateStudyGuide.mockRejectedValueOnce(
-      new ApiError(429, "provider-quota-exceeded", "Gemini đã vượt hạn mức."),
+      new ApiError(429, "provider-quota-exceeded", "Gemini đã hết hạn mức sử dụng."),
     );
     const response = await app.inject({
       method: "POST", url: "/api/v1/materials/generate", headers: { authorization },
       payload: { topic: "biology", prompt: "Explain photosynthesis for a beginner." },
     });
     expect(response.statusCode).toBe(429);
-    expect(response.json().detail).toBe("Gemini đã vượt hạn mức.");
+    expect(response.json().detail).toBe("Gemini đã hết hạn mức sử dụng.");
     expect(response.body).not.toContain("private provider details");
   });
 });

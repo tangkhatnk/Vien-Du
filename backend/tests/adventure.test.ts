@@ -44,7 +44,7 @@ describe("adventure progress", () => {
     settle(world, input(), now);
     settle(world, input(), now);
     expect(person(world, "u").seconds).toBe(60);
-    expect(() => settle(world, input("two"), now)).toThrow("chồng");
+    expect(() => settle(world, input("two"), now)).toThrow("trùng giờ");
     expect(() => settle(world, { ...input(), userId: "other" }, now)).toThrow(
       "sử dụng",
     );
@@ -56,7 +56,7 @@ describe("adventure progress", () => {
     expect(result.distractions).toBe(2);
     expect(snapshot(world, "u", now).sessions[0]?.distractions).toBe(2);
     expect(() => settle(emptyWorld(), { ...input(), distractions: -1 }, now)).toThrow(
-      "Số lần rời phiên",
+      "Số lần rời màn hình học",
     );
 
     const legacy = {
@@ -147,7 +147,7 @@ describe("adventure progress", () => {
         },
         now,
       ),
-    ).toThrow("chồng");
+    ).toThrow("bị trùng");
     expect(() =>
       settle(emptyWorld(), input("future", now, now + 60000), now),
     ).toThrow("Thời gian");
@@ -188,10 +188,10 @@ describe("adventure progress", () => {
     expect(() => settle(emptyWorld(), { ...base, breakPlan: { count: 2, seconds: 60 } }, now))
       .toThrow(/kế hoạch nghỉ/i);
     expect(() => settle(emptyWorld(), { ...base, breakPlan: { count: 0, seconds: 60 } }, now))
-      .toThrow(/không theo kế hoạch/i);
+      .toThrow(/không khớp với lịch nghỉ/i);
     const deadline = start + 180000;
     expect(() => settle(emptyWorld(), { ...base, ended: deadline + 1, segments: [] }, deadline + 1))
-      .toThrow(/thời lượng nghỉ/i);
+      .toThrow(/dài hơn thời lượng học và nghỉ/i);
   });
   it("rejects focus, material, and distraction claims during scheduled rest", () => {
     const start = now - 120000;
@@ -210,7 +210,7 @@ describe("adventure progress", () => {
         { start, end: start + 60000, kind: "focus" as const },
         { start: start + 60000, end: now, kind },
       ];
-      expect(() => settle(emptyWorld(), { ...base, segments }, now)).toThrow(/trùng thời gian nghỉ/i);
+      expect(() => settle(emptyWorld(), { ...base, segments }, now)).toThrow(/trùng với giờ nghỉ/i);
     }
   });
   it("applies the group cap without removing individual XP and keeps member data private", () => {

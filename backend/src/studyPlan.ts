@@ -59,18 +59,18 @@ function providerApiError(error: unknown, timedOut: boolean): ApiError {
   const { status, codes } = providerErrorDetails(error);
   const hasCode = (...expected: string[]) => expected.some(code => codes.includes(code));
   if (timedOut || status === 408 || status === 504 || hasCode("DEADLINE_EXCEEDED"))
-    return new ApiError(504, "upstream-timeout", "Tạo kế hoạch học quá thời gian chờ. Vui lòng thử lại.");
+    return new ApiError(504, "upstream-timeout", "Tạo kế hoạch học mất quá nhiều thời gian. Hãy thử lại.");
   if (status === 401 || status === 403 || hasCode("API_KEY_INVALID", "PERMISSION_DENIED"))
-    return new ApiError(502, "provider-authentication-failed", "Gemini chưa được cấp quyền cho yêu cầu này.");
+    return new ApiError(502, "provider-authentication-failed", "Máy chủ chưa có quyền dùng Gemini. Hãy báo người quản trị.");
   if (status === 402 || hasCode("FAILED_PRECONDITION"))
-    return new ApiError(402, "provider-billing-required", "Gemini cần được cấp thêm tín dụng hoặc bật thanh toán.");
+    return new ApiError(402, "provider-billing-required", "Gemini đã hết tín dụng hoặc chưa bật thanh toán. Hãy báo người quản trị.");
   if (status === 429 || hasCode("RESOURCE_EXHAUSTED"))
-    return new ApiError(429, "provider-quota-exceeded", "Gemini đã vượt hạn mức. Vui lòng thử lại sau.");
+    return new ApiError(429, "provider-quota-exceeded", "Gemini đã hết hạn mức sử dụng. Hãy thử lại sau.");
   if (status === 404 || hasCode("NOT_FOUND"))
-    return new ApiError(502, "provider-model-unavailable", "Model gia sư AI không khả dụng.");
+    return new ApiError(502, "provider-model-unavailable", "Mô hình AI lập kế hoạch hiện không dùng được. Hãy báo người quản trị.");
   if (status === 400)
-    return new ApiError(502, "provider-configuration-error", "Gemini từ chối cấu hình yêu cầu.");
-  return new ApiError(503, "service-unavailable", "Gemini hiện không khả dụng. Vui lòng thử lại sau.");
+    return new ApiError(502, "provider-configuration-error", "Gemini từ chối yêu cầu vì cấu hình chưa đúng. Hãy báo người quản trị.");
+  return new ApiError(503, "service-unavailable", "Gemini đang tạm gián đoạn. Hãy thử lại sau.");
 }
 
 function isProviderTimeoutError(error: unknown) {
@@ -179,10 +179,10 @@ export async function generateStudyPlan(input: StudyPlanRequest, callerSignal?: 
   }
 
   if (Buffer.byteLength(text, "utf8") > MAX_PROVIDER_OUTPUT_BYTES)
-    throw new ApiError(502, "invalid-ai-output", "AI trả kế hoạch quá lớn hoặc không hợp lệ.");
+    throw new ApiError(502, "invalid-ai-output", "Kế hoạch AI tạo quá dài hoặc sai định dạng. Hãy thử lại.");
   try {
     return validateStudyPlanResponseForRequest(body, JSON.parse(text));
   } catch {
-    throw new ApiError(502, "invalid-ai-output", "AI trả kế hoạch không hợp lệ. Vui lòng thử lại.");
+    throw new ApiError(502, "invalid-ai-output", "Kế hoạch AI tạo sai định dạng. Hãy thử lại.");
   }
 }

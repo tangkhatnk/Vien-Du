@@ -100,7 +100,7 @@ function savedSessionForOwner(world: World, sessionId: string, userId: string) {
   const session = world.sessions?.[sessionId];
   if (session && session.userId !== userId) missing("Không tìm thấy bộ bài tập.");
   if (isSessionRemoved(world, sessionId))
-    throw new ApiError(410, "session-removed", "Phiên học này đã được quản trị viên gỡ khỏi lịch sử.");
+    throw new ApiError(410, "session-removed", "Buổi học này đã được quản trị viên gỡ khỏi lịch sử.");
   return session ?? null;
 }
 
@@ -108,7 +108,7 @@ function preparationDto(row: ExerciseSetRow): StudyExercisePreparationResponse {
   if (row.status !== "ready")
     conflict(row.status === "preparing"
       ? "Bộ bài tập đang được tạo. Hãy thử tải lại sau."
-      : "Bộ bài tập không còn khả dụng. Hãy tạo lại từ nguồn đã xác nhận.");
+      : "Bộ bài tập không còn dùng được. Hãy tạo lại từ tài liệu đã xác nhận.");
   try {
     return studyExercisePreparationResponseSchema.parse({
       id: row.id,
@@ -143,7 +143,7 @@ function generatedQuestions(
       expectedComposition,
     );
   } catch {
-    throw new ApiError(502, "invalid-ai-output", "Gemini trả bài tập chưa bám sát nội dung đã xác nhận.");
+    throw new ApiError(502, "invalid-ai-output", "Bài tập AI tạo chưa bám sát nội dung đã xác nhận. Hãy thử lại.");
   }
   const questions = grounded.map((exercise) => studyExerciseQuestionSchema.parse({
     id: randomUUID(),
@@ -258,13 +258,13 @@ export function studyExerciseRoutes(
       const world = await lockWorldAndRequireActiveAccount(tx, request.userId);
       const existingSession = world.sessions?.[input.plannedSessionId];
       if (existingSession) {
-        if (existingSession.userId !== request.userId) missing("Không tìm thấy phiên học.");
+        if (existingSession.userId !== request.userId) missing("Không tìm thấy buổi học.");
         if (isSessionRemoved(world, input.plannedSessionId))
-          throw new ApiError(410, "session-removed", "Phiên học này đã được quản trị viên gỡ khỏi lịch sử.");
-        conflict("Chỉ có thể chuẩn bị bài tập trước khi phiên học được lưu.");
+          throw new ApiError(410, "session-removed", "Buổi học này đã được quản trị viên gỡ khỏi lịch sử.");
+        conflict("Chỉ có thể chuẩn bị bài tập trước khi buổi học được lưu.");
       }
       if (isSessionRemoved(world, input.plannedSessionId))
-        throw new ApiError(410, "session-removed", "Phiên học này đã được quản trị viên gỡ khỏi lịch sử.");
+        throw new ApiError(410, "session-removed", "Buổi học này đã được quản trị viên gỡ khỏi lịch sử.");
 
       await tx.studyExerciseInvalidation.deleteMany({ where: { expires_at: { lte: now } } });
       const invalidation = await tx.studyExerciseInvalidation.findUnique({
@@ -294,7 +294,7 @@ export function studyExerciseRoutes(
         if (priorRequest.status === "ready") return { row: priorRequest, generate: false };
         conflict(priorRequest.status === "preparing"
           ? "Bộ bài tập đang được tạo. Hãy thử tải lại sau."
-          : "Yêu cầu tạo bộ bài tập không còn khả dụng.");
+          : "Yêu cầu tạo bộ bài tập không còn hiệu lực. Hãy tạo lại.");
       }
 
       // Expire unbound rows and request tombstones opportunistically; bound rows have no expiry.
@@ -309,7 +309,7 @@ export function studyExerciseRoutes(
         },
       });
       if (previousSets.some((set) => set.bound_at !== null))
-        conflict("Phiên học đã bắt đầu; không thể thay nguồn bài tập.");
+        conflict("Buổi học đã bắt đầu nên không đổi được tài liệu cho bài tập.");
       for (const previous of previousSets) {
         await tombstoneRequest(tx, request.userId, input.plannedSessionId, previous.id);
         await tx.studyExerciseSet.delete({ where: { id: previous.id } });
@@ -357,11 +357,11 @@ export function studyExerciseRoutes(
         const current = await lockExerciseSet(tx, setId, request.userId);
         if (!current || current.status !== "preparing" || current.generation_token !== generationToken ||
             current.source_fingerprint !== sourceFingerprint)
-          conflict("Nguồn hoặc bộ bài tập đã thay đổi trong lúc tạo. Hãy tải lại.");
+          conflict("Tài liệu hoặc bộ bài tập đã thay đổi trong lúc tạo. Hãy tải lại.");
         const saved = world.sessions?.[input.plannedSessionId];
         if (saved && saved.userId !== request.userId) missing("Không tìm thấy bộ bài tập.");
         if (isSessionRemoved(world, input.plannedSessionId))
-          throw new ApiError(410, "session-removed", "Phiên học này đã được quản trị viên gỡ khỏi lịch sử.");
+          throw new ApiError(410, "session-removed", "Buổi học này đã được quản trị viên gỡ khỏi lịch sử.");
         const updated = await tx.studyExerciseSet.update({
           where: { id: setId },
           data: {
@@ -420,7 +420,7 @@ export function studyExerciseRoutes(
       const world = await lockWorldAndRequireActiveAccount(tx, request.userId);
       const saved = savedSessionForOwner(world, plannedSessionId, request.userId);
       if (isSessionRemoved(world, plannedSessionId))
-        throw new ApiError(410, "session-removed", "Phiên học này đã được quản trị viên gỡ khỏi lịch sử.");
+        throw new ApiError(410, "session-removed", "Buổi học này đã được quản trị viên gỡ khỏi lịch sử.");
       const row = await tx.studyExerciseSet.findFirst({
         where: { user_id: request.userId, planned_session_id: plannedSessionId, status: "ready" },
         orderBy: { created_at: "desc" },
@@ -447,7 +447,7 @@ export function studyExerciseRoutes(
       const world = await lockWorldAndRequireActiveAccount(tx, request.userId);
       const saved = savedSessionForOwner(world, plannedSessionId, request.userId);
       if (isSessionRemoved(world, plannedSessionId))
-        throw new ApiError(410, "session-removed", "Phiên học này đã được quản trị viên gỡ khỏi lịch sử.");
+        throw new ApiError(410, "session-removed", "Buổi học này đã được quản trị viên gỡ khỏi lịch sử.");
       const candidate = await tx.studyExerciseSet.findFirst({
         where: { user_id: request.userId, planned_session_id: plannedSessionId, status: "ready" },
         orderBy: { created_at: "desc" },
@@ -479,7 +479,7 @@ export function studyExerciseRoutes(
       const world = await lockWorldAndRequireActiveAccount(tx, request.userId);
       savedSessionForOwner(world, plannedSessionId, request.userId);
       if (isSessionRemoved(world, plannedSessionId))
-        throw new ApiError(410, "session-removed", "Phiên học này đã được quản trị viên gỡ khỏi lịch sử.");
+        throw new ApiError(410, "session-removed", "Buổi học này đã được quản trị viên gỡ khỏi lịch sử.");
       const row = await lockExerciseSet(tx, requestId, request.userId);
       if (row?.planned_session_id === plannedSessionId)
         await tx.studyExerciseSet.delete({ where: { id: requestId } });
@@ -500,15 +500,15 @@ export function studyExerciseRoutes(
       const row = await lockExerciseSet(tx, id, request.userId);
       if (!row || row.status === "invalidated") missing("Không tìm thấy bộ bài tập.");
       const session = savedSessionForOwner(world, row.planned_session_id, request.userId);
-      if (!session) conflict("Lời giải chỉ mở sau khi phiên học đã được lưu và hoàn tất.");
+      if (!session) conflict("Lời giải chỉ mở sau khi buổi học đã được lưu và hoàn tất.");
       if (await expireUnboundIfNeeded(tx, row, session))
         missing("Bộ bài tập đã hết hạn.");
       if (row.status !== "ready")
         conflict("Bộ bài tập chưa sẵn sàng. Hãy tải lại trước khi yêu cầu lời giải.");
       if (fingerprint(row.source_text) !== row.source_fingerprint)
-        conflict("Nguồn bài tập đã thay đổi. Hãy tạo lại bộ bài tập.");
+        conflict("Tài liệu cho bài tập đã thay đổi. Hãy tạo lại bộ bài tập.");
       if (!projectSessionMetrics(session, world.sessionOverrides?.[row.planned_session_id]).effectiveMetrics.completed)
-        conflict("Lời giải chỉ mở sau khi phiên học đạt đủ mục tiêu.");
+        conflict("Lời giải chỉ mở sau khi buổi học đủ thời lượng đã đặt.");
 
       if (row.solution !== null) return { cached: solutionDto(row.solution) };
       if (row.solution_generation_token && row.solution_lease_expires_at &&
@@ -560,11 +560,11 @@ export function studyExerciseRoutes(
         const row = await lockExerciseSet(tx, id, request.userId);
         if (!row || row.status !== "ready" || row.solution_generation_token !== reservation.generationToken ||
             row.source_fingerprint !== reservation.sourceFingerprint || fingerprint(row.source_text) !== reservation.sourceFingerprint)
-          conflict("Nguồn hoặc bộ bài tập đã thay đổi trong lúc tạo lời giải.");
+          conflict("Tài liệu hoặc bộ bài tập đã thay đổi trong lúc tạo lời giải.");
         const session = savedSessionForOwner(world, reservation.plannedSessionId, request.userId);
-        if (!session) conflict("Phiên học không còn khả dụng.");
+        if (!session) conflict("Không tìm thấy buổi học này.");
         if (!projectSessionMetrics(session, world.sessionOverrides?.[reservation.plannedSessionId]).effectiveMetrics.completed)
-          conflict("Phiên học không còn đạt đủ mục tiêu.");
+          conflict("Buổi học không còn đủ thời lượng đã đặt.");
         const updated = await tx.studyExerciseSet.update({
           where: { id },
           data: {

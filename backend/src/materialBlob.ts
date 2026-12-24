@@ -15,7 +15,7 @@ const ownerPrefix = (ownerId: string) =>
 
 function readWriteToken() {
   const token = process.env.BLOB_READ_WRITE_TOKEN?.trim();
-  if (!token) throw new ApiError(503, "service-unavailable", "Tải tệp lớn lên máy chủ chưa được bật.");
+  if (!token) throw new ApiError(503, "service-unavailable", "Máy chủ chưa hỗ trợ tải lên tệp lớn.");
   return token;
 }
 
@@ -59,14 +59,14 @@ export async function loadUploadedMaterial(body: unknown, ownerId: string, signa
       throw new ApiError(404, "not-found", "Không tìm thấy tệp đã tải lên.");
     if (result.blob.size > MAX_MATERIAL_BYTES || result.blob.contentType !== rest.mimeType) {
       await result.stream.cancel();
-      throw new ApiError(400, "validation-error", "Tệp đã tải lên không khớp loại hoặc vượt 32 MiB.");
+      throw new ApiError(400, "validation-error", "Tệp tải lên sai loại hoặc lớn hơn 32 MiB.");
     }
     const chunks: Uint8Array[] = [];
     let size = 0;
     for await (const chunk of result.stream) {
       size += chunk.byteLength;
       if (size > MAX_MATERIAL_BYTES)
-        throw new ApiError(400, "validation-error", "Tệp đã tải lên vượt 32 MiB.");
+        throw new ApiError(400, "validation-error", "Tệp tải lên lớn hơn 32 MiB.");
       chunks.push(chunk);
     }
     return materialReadRequestSchema.parse({ ...rest, data: Buffer.concat(chunks).toString("base64") });

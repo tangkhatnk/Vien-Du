@@ -200,7 +200,7 @@ export async function buildApp(deps?: {
               ? "validation-error"
               : "internal-error";
     const title = kind === "session-removed"
-      ? "Phiên học đã bị gỡ."
+      ? "Buổi học đã bị gỡ."
       : kind === "conflict"
         ? "Dữ liệu đã thay đổi."
         : kind === "validation-error"
@@ -218,7 +218,7 @@ export async function buildApp(deps?: {
           status >= 500 && !(err instanceof ApiError)
             ? "Service temporarily unavailable"
             : status === 409 && !(err instanceof ApiError && err.exposeMessage)
-              ? "Dữ liệu đã thay đổi hoặc tồn tại. Hãy tải lại rồi thử lại."
+              ? "Dữ liệu đã thay đổi hoặc đã có sẵn. Hãy tải lại rồi thử lại."
               : error.message,
         instance: req.url.split("?")[0],
         ...(status === 429

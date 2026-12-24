@@ -62,9 +62,9 @@ async function lockShareContext(
   const rawSession = world.sessions?.[sessionId];
   const ownedSession = rawSession && rawSession.id === sessionId && rawSession.userId === userId;
   if (requireOwnedSession && !ownedSession)
-    throw new ApiError(404, "not-found", "Không tìm thấy phiên học.");
+    throw new ApiError(404, "not-found", "Không tìm thấy buổi học.");
   if (requireLiveSession && ownedSession && isSessionRemoved(world, sessionId))
-    throw new ApiError(410, "session-removed", "Phiên học này đã được quản trị viên gỡ khỏi lịch sử.");
+    throw new ApiError(410, "session-removed", "Buổi học này đã được quản trị viên gỡ khỏi lịch sử.");
 }
 
 function conflict(message: string): never {
@@ -105,7 +105,7 @@ export function publicMaterialSummaryRoutes(
       const version = current?.version ?? 0;
       if (version !== body.expectedVersion) conflict("Dữ liệu chia sẻ đã thay đổi. Hãy tải lại.");
       if (current && current.summary !== null)
-        conflict("Tóm tắt đã được chia sẻ. Hãy xác nhận thay thế riêng.");
+        conflict("Buổi học này đã có bản tóm tắt đang chia sẻ. Hãy chọn thay bằng bản khác.");
       const row = current
         ? await tx.publicMaterialSummaryShare.update({
           where: key,

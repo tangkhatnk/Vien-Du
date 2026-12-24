@@ -139,7 +139,7 @@ describe("API account boundaries", () => {
 
     expect(error).toBeInstanceOf(api.ApiError);
     expect(error).toMatchObject({ status: 400 });
-    expect((error as Error).message).toBe("Yêu cầu thất bại.");
+    expect((error as Error).message).toBe("Không thực hiện được yêu cầu. Hãy thử lại.");
   });
 
   it("does not overwrite a new login with an old refresh response", async () => {
