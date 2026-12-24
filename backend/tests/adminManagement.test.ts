@@ -314,6 +314,8 @@ describe("admin account controls", () => {
       payload: { deleted: true, expectedVersion: 0, reason: "Recovery admin must remain" },
     });
     expect([selfProfile.statusCode, selfDeletion.statusCode, bootstrapDeletion.statusCode]).toEqual([409, 409, 409]);
+    expect(selfDeletion.json().detail).toBe("Bạn không thể thay đổi tài khoản của chính mình.");
+    expect(bootstrapDeletion.json().detail).toBe("Tài khoản quản trị đặt trong cấu hình máy chủ không thể thay đổi ở đây.");
     expect(await db.adminActionAudit.count()).toBe(0);
   });
 

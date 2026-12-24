@@ -678,6 +678,7 @@ describe("session-gated study exercise solutions", () => {
 
     const early = await request("POST", `/api/v1/study-exercises/${created.json().id}/solution`);
     expect(early.statusCode).toBe(409);
+    expect(early.json().detail).toBe("Lời giải chỉ mở sau khi buổi học đủ thời lượng đã đặt.");
     expect(generateStudyExerciseSolutions).not.toHaveBeenCalled();
 
     database.world.sessions[plannedSessionId] = completedSession(plannedSessionId, ownerId);

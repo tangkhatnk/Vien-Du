@@ -49,6 +49,8 @@ test("only Vietnamese server messages reach the page", () => {
   assert.equal(api.problemMessage(504, "Tạo câu hỏi mất quá nhiều thời gian. Hãy thử lại."), "Tạo câu hỏi mất quá nhiều thời gian. Hãy thử lại.");
   assert.equal(api.problemMessage(400, "Goal is required"), "Không thực hiện được yêu cầu. Hãy thử lại.");
   assert.equal(api.problemMessage(400, JSON.stringify([{ message: "Điểm không hợp lệ." }], null, 2)), "Không thực hiện được yêu cầu. Hãy thử lại.");
+  assert.equal(api.problemMessage(409, "Lời giải đang được tạo. Hãy thử lại sau."), "Lời giải đang được tạo. Hãy thử lại sau.");
+  assert.equal(api.problemMessage(409, "Unique constraint failed"), "Dữ liệu đã thay đổi hoặc đã có sẵn. Hãy tải lại rồi thử lại.");
   assert.equal(api.problemMessage(429, "Rate limit exceeded, retry in 1 minute"), "Bạn thao tác quá nhiều lần. Hãy chờ một lát rồi thử lại.");
   assert.equal(api.problemMessage(429, "Đã hết lượt dùng AI hôm nay. Hãy thử lại vào ngày mai."), "Đã hết lượt dùng AI hôm nay. Hãy thử lại vào ngày mai.");
   assert.match(api.problemMessage(500, "Study exercise data is unavailable"), /HTTP 500/u);

@@ -247,7 +247,6 @@ export function adminMutationProblem(error: unknown) {
   if (!(error instanceof ApiError)) return errorMessage(error);
   if (error.status === 400) return `Thông tin thay đổi chưa hợp lệ: ${error.message}`;
   if (error.status === 404) return "Không còn tìm thấy tài khoản này. Hãy tải lại danh sách tài khoản.";
-  if (error.status === 409) return `Tài khoản đã thay đổi hoặc bạn không được phép làm thao tác này: ${error.message}`;
   return error.message;
 }
 
