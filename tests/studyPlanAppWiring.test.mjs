@@ -118,7 +118,7 @@ test("step editor save returns the actual owner-local commit result", async () =
 test("selected-step source controls keep private summaries inside the workspace request scope", async () => {
   const app = normalizedApp(await readFile(resolve(projectRoot, "src/adventure/AdventureApp.tsx"), "utf8"));
   const sourceStart = app.indexOf("{sources.map((source) =>");
-  const sourceEnd = app.indexOf("{!!materials.length", sourceStart);
+  const sourceEnd = app.indexOf("{materialsWithoutSource.length > 0 && <ul", sourceStart);
   const workspaceSources = app.slice(sourceStart, sourceEnd);
   const requestStart = app.indexOf("async function generateMaterialSummary(");
   const requestEnd = app.indexOf("const resolveCurrentQuizSession", requestStart);

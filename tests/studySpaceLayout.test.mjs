@@ -17,8 +17,9 @@ test("the Quiz AI checkbox stays beside its label instead of the stacked form la
 
 test("study-space blocks are rule-split sections inside the boarding frame only", () => {
   const flattened = departureCss.slice(departureCss.indexOf("Inside the boarding frame"));
-  assert.match(flattened, /\.departure-materials \.study-exercises,\s*\.departure-settings \.duration-breaks,/u);
-  assert.match(flattened, /border-top:\s*1px solid var\(--line\)/u);
+  assert.match(flattened, /\.trip-customize \.study-exercises,[^}]*border:\s*0/u);
+  assert.match(flattened, /\.departure-settings \.duration-breaks\s*\{[^}]*border-top:\s*1px solid var\(--line\)/u);
+  assert.match(flattened, /\.trip-customize__body > \.trip-exercises,\s*\.trip-customize__body > \.trip-rules\s*\{\s*border-top:\s*1px solid var\(--line\)/u);
   // DurationPicker is shared with the home form, which keeps its framed breaks box.
   assert.match(rule(durationCss, ".duration-breaks"), /border:\s*1px solid var\(--line\)/u);
 });
