@@ -1,0 +1,98 @@
+/* The learner's carriage, seen from inside. Wall colours are the carriage's own;
+   everything else is the shared artwork palette, so evening falls in here too. */
+.art-source { position: absolute; width: 0; height: 0; }
+
+.carriage {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+/* On a phone the cabin keeps its size and scrolls sideways, so the postcard wall stays readable. */
+.carriage__view { overflow-x: auto; scrollbar-width: thin; }
+.cabin { display: block; width: 100%; min-width: 760px; height: auto; }
+.cabin-wall-high { stop-color: var(--art-cream); stop-opacity: .34; }
+.cabin-wall-low { stop-color: var(--art-ink); stop-opacity: .1; }
+.cabin-paper { fill: var(--art-cream); opacity: .16; }
+.cabin-wood-lit { stop-color: var(--art-wood-lit); }
+.cabin-wood-deep { stop-color: var(--art-wood); }
+.cabin-panel { fill: var(--art-wood); }
+.cabin-cloth-lit { stop-color: color-mix(in srgb, var(--art-train) 86%, var(--art-cream)); }
+.cabin-cloth { stop-color: var(--art-train); }
+.cabin-cloth-deep { stop-color: var(--art-train-deep); }
+.cabin-seat-lit { stop-color: var(--art-tree); }
+.cabin-seat-deep { stop-color: var(--art-tree-deep); }
+.cabin-floor-far { stop-color: color-mix(in srgb, var(--art-wood) 74%, var(--art-ink)); }
+.cabin-floor-near { stop-color: var(--art-wood); }
+.cabin-glow { stop-color: var(--art-lamp); }
+
+/* Shared light and shade, laid over whatever colour is underneath. */
+.cabin-lit { fill: none; stroke: #fff; stroke-width: 1.6; opacity: .28; }
+.cabin-dim { fill: #000; opacity: .16; }
+.cabin-shadow { fill: #000; opacity: .2; }
+.cabin-brass-line { fill: none; stroke: var(--art-brass); stroke-width: 2.4; }
+.cabin-planks { fill: none; stroke: #000; stroke-width: 1.2; opacity: .2; }
+.cabin-rug { fill: var(--art-train-deep); }
+.cabin-rug-line { fill: none; stroke: var(--art-brass); stroke-width: 2.4; stroke-dasharray: 9 5; }
+
+.cabin-shine { fill: #fff; opacity: .15; }
+.cabin-mullion { fill: none; stroke: var(--art-wood); stroke-width: 9; }
+.cabin-fold { fill: none; stroke: #000; stroke-width: 3; opacity: .15; }
+.cabin-fold--seat { stroke-width: 1.8; }
+.cabin-buttons { fill: none; stroke: var(--art-brass); stroke-width: 6; stroke-linecap: round; }
+.cabin-rod { fill: none; stroke: var(--art-brass); stroke-width: 5; stroke-linecap: round; }
+.cabin-rack { fill: none; stroke: var(--art-brass); stroke-width: 4; stroke-linecap: round; }
+.cabin-ink-line { fill: none; stroke: var(--art-ink); stroke-width: 1.2; opacity: .5; }
+.cabin-steam { fill: none; stroke: #fff; stroke-width: 2.2; stroke-linecap: round; opacity: .5; }
+.cabin-string { fill: none; stroke: var(--art-hat); stroke-width: 1.8; }
+.cabin-card { fill: #fff; }
+.cabin-card--empty { fill: #000; fill-opacity: .1; stroke: var(--art-cream); stroke-width: 1.8; stroke-dasharray: 5 5; }
+.cabin-card__number { fill: var(--art-plate-ink); font: 700 9.5px var(--font-sans); }
+.cabin-card--empty ~ .cabin-card__number { fill: var(--art-cream); font-size: 22px; }
+.cabin-peg { fill: var(--art-hat); stroke: var(--art-bark); stroke-width: .8; }
+.cabin-sun { fill: var(--art-sun-light); opacity: calc((1 - var(--art-beam)) * .13); pointer-events: none; }
+.cabin-night { fill: #06141a; opacity: calc(var(--art-beam) * .26); pointer-events: none; }
+.cabin-lamplight { opacity: calc(.12 + var(--art-beam) * .7); pointer-events: none; }
+
+.carriage__tools {
+  display: grid;
+  grid-template-columns: auto auto minmax(260px, 1fr);
+  border-top: 1px solid var(--line);
+}
+
+.carriage__tool { display: grid; align-content: start; gap: var(--space-3); padding: var(--space-5); }
+.carriage__tool + .carriage__tool { border-left: 1px solid var(--line); }
+.adventure .carriage__tool h2 { font-size: var(--text-md); }
+.carriage__tool .choice-row { margin: 0; flex-wrap: wrap; }
+.adventure .carriage .swatches button[aria-pressed="true"]:not(.theme-toggle) { color: var(--on-fill); }
+.carriage__name { display: flex; gap: var(--space-2); }
+.carriage__name input { min-width: 0; flex: 1; }
+.carriage__name button { flex: none; }
+
+.carriage-log { margin-top: var(--space-6); }
+.carriage-log dl {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: var(--space-3) 0;
+  border-block: 1px solid var(--line);
+}
+.carriage-log dl > div { padding: var(--space-4) var(--space-5); }
+.carriage-log dl > div + div { border-left: 1px solid var(--line); }
+.carriage-log dl > div:first-child { padding-left: 0; }
+.carriage-log dt { color: var(--text-muted); font-size: var(--text-xs); }
+.carriage-log dd { margin: 0; font-size: var(--text-2xl); font-weight: 750; line-height: 1.15; }
+.carriage-log dd.carriage-log__note { color: var(--text-muted); font-size: var(--text-xs); font-weight: 400; line-height: 1.5; }
+.carriage-log > p { font-size: var(--text-xs); }
+
+@media (max-width: 1000px) {
+  .carriage__tools { grid-template-columns: minmax(0, 1fr); }
+  .carriage__tool + .carriage__tool { border-top: 1px solid var(--line); border-left: 0; }
+  .carriage-log dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .carriage-log dl > div:nth-child(odd) { padding-left: 0; border-left: 0; }
+  .carriage-log dl > div:nth-child(n + 3) { border-top: 1px solid var(--line); }
+}
+
+@media (max-width: 560px) {
+  .carriage__name { flex-direction: column; }
+}

@@ -60,7 +60,7 @@ test("the landing page says what the product is and names only the first station
 test("the landing page wears the app's bar and shows the app's real screens", () => {
   const html = renderLanding();
   assert.match(html, /<header class="topbar journey-surface">/);
-  for (const screen of ["boarding-ticket", "quiet-focus-canvas__stage", "flip-clock", "overhead-map"]) {
+  for (const screen of ["boarding-ticket", "quiet-focus-canvas__stage", "flip-clock", "journey-poster"]) {
     assert.match(html, new RegExp(`class="[^"]*${screen}`), `${screen} is the app's own component`);
   }
   assert.equal(html.match(/<button type="button" class="primary">Bắt đầu học<\/button>/g)?.length, 2);

@@ -1,10 +1,11 @@
-import type { ComponentProps } from "react";
+import { useId, type ComponentProps } from "react";
 import { date, stationStories, stations } from "./adventureFormat";
 import { Heading } from "./AdventurePageParts";
 import { explorationProgress } from "./exploration";
 import { focused, type ActiveTrip } from "./focus";
-import { CheckIcon, MountainIcon, WaveIcon } from "./icons";
+import { MountainIcon, WaveIcon } from "./icons";
 import { JourneyView } from "./JourneyView";
+import { StopPostcard } from "./MapArt";
 
 export function JourneyMapView({
   journey,
@@ -29,11 +30,12 @@ export function JourneyMapView({
   needsLogin: boolean;
   onVote: (branch: "mountain" | "coast") => void;
 }) {
+  const art = `journey-art-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   return (
     <>
       <Heading
         title="Bản đồ hành trình"
-        text="Năm ga trên một tuyến. Mỗi phút tập trung mở thêm một đoạn đường."
+        text="Mỗi phút tập trung tô màu thêm một đoạn đường, từ làng quê tới thành phố."
       />
       <JourneyView
         journey={journey}
@@ -41,41 +43,23 @@ export function JourneyMapView({
         ownId={owner}
         draftSeconds={mapActive ? focused(mapActive) : 0}
         targetSeconds={mapActive?.target}
+        mapArtId={art}
       />
       {mode === "solo" && pendingSoloSeconds > 0 && <p className="overhead-hint">Vùng đã mở được lưu trên thiết bị. Phiên chưa đồng bộ sẽ được máy chủ xác nhận khi có mạng.</p>}
-      <div className="station-list">
-        {stations.map((s, i) => (
-          <article
-            key={s}
-            className={`station-stop ${i <= mapProgress.station ? "unlocked" : ""}`}
-          >
-            <span className="station-number">
-              {i <= mapProgress.station ? <CheckIcon /> : "?"}
-            </span>
-            <div>
-              <small>
-                {i === mapProgress.station
-                  ? "Bạn đang ở đây"
-                  : i < mapProgress.station
-                    ? "Đã khám phá"
-                    : "Chưa mở"}
-              </small>
-              <h2>{i <= mapProgress.station ? s : "Vùng chưa khám phá"}</h2>
-              <p>
-                {i <= mapProgress.station
-                  ? stationStories[i]
-                  : "Học thêm để mở cảnh quan và câu chuyện ở trạm này."}
-              </p>
+      <ol className="stop-cards" aria-label="Năm ga trên tuyến">
+        {stations.map((name, i) => {
+          const reached = i <= mapProgress.station;
+          const here = i === mapProgress.station;
+          return <li key={name} className={`stop-card${here ? " stop-card--here" : reached ? "" : " stop-card--ahead"}`}>
+            <StopPostcard art={art} stop={i} painted={reached} />
+            <div className="stop-card__text">
+              <small>{here ? `Bạn đang ở đây · ${Math.floor(mapProgress.remainingSeconds / 60)} phút tích lũy` : reached ? "Đã tới" : "Chưa tới"}</small>
+              <h3>{reached ? name : `Ga ${i + 1}`}</h3>
+              <p>{reached ? stationStories[i] : "Học thêm để biết tên ga và câu chuyện ở đây."}</p>
             </div>
-            {i === mapProgress.station && (
-              <strong>
-                {Math.floor(mapProgress.remainingSeconds / 60)} phút
-                tích lũy
-              </strong>
-            )}
-          </article>
-        ))}
-      </div>
+          </li>;
+        })}
+      </ol>
       {journey?.voteUntil && (
         <section className="panel">
           <h2>Chọn ngã rẽ của hành trình</h2>

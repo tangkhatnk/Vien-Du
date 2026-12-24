@@ -25,7 +25,9 @@ Học là một chuyến tàu ban ngày qua đồng quê Việt Nam. Nền giấ
 
 ## Chữ
 
-Nunito cho mọi chữ, đóng gói qua `@fontsource-variable/nunito` (có bộ tiếng Việt), chạy offline trong Electron. Tên ga là chữ lớn nhất trong app, độ đậm 750. Nunito được chọn vì dấu tiếng Việt thoáng, nét bo tròn hợp với tranh, chữ số dễ đọc ở đồng hồ.
+- Bricolage Grotesque cho mọi chữ, do người dùng chọn từ bảng tám font có đủ dấu tiếng Việt. Đóng gói qua `@fontsource-variable/bricolage-grotesque` (trục độ đậm và cỡ quang học), chạy offline trong Electron.
+- Tên ga ở trang chính và tiêu đề trang giới thiệu là chữ in hoạ tiết: phần chân mỗi dòng là những hàng ruộng bậc thang (`lettering.css`). Chỉ hai chỗ đó dùng, vì ở cỡ nhỏ hoạ tiết làm chữ khó đọc.
+- Tiêu đề trang đứng trên một đoạn ray ngắn. Đỏ son `--signal` cũng dùng cho đoạn ray này và các con số ở Kệ kỷ niệm.
 
 ## Hình vẽ
 
@@ -34,7 +36,6 @@ Nunito cho mọi chữ, đóng gói qua `@fontsource-variable/nunito` (có bộ 
 - Ngã rẽ ven biển thay ruộng bằng biển, thuyền buồm và bãi cát.
 - Tàu đứng trên mặt ray (`SCENE_RAIL_Y`). Khi đoàn có nhiều toa, tàu thu nhỏ về phía mặt ray nên bánh không rời ray.
 - Cờ đuôi nheo đánh dấu toa đang chọn.
-- Bản đồ vẫn nhìn từ trên xuống vì đó là bản đồ.
 - Quãng đường, tốc độ, vị trí ga và cách nội suy chuyển động giữ nguyên trong `sceneMotion.ts`.
 
 ## Trang chính
@@ -79,3 +80,21 @@ Nunito cho mọi chữ, đóng gói qua `@fontsource-variable/nunito` (có bộ 
 - Màn nhỏ, người bật giảm chuyển động và lúc chưa có script đều thấy trang thường: cùng nội dung, không phần nào bị ẩn. Màn nhỏ vẫn có cú tàu vào ga lúc mở trang.
 - Liên kết mục cuộn tới lúc trạm đó đã hiện đủ và chuyển focus vào tiêu đề của nó.
 - GSAP nằm trong gói tải riêng của trang giới thiệu, nên app không nặng thêm. Giấy phép "Standard no charge" của GSAP cho phép dùng miễn phí, kể cả thương mại.
+
+## Bản đồ hành trình
+
+- Bản đồ là một bức tranh nhìn chếch từ trên xuống (`JourneyPoster`, hình trong `MapArt`). Đường ray có ba tầng: làng quê và đồng gió, rừng thông, rồi đèo và thành phố lúc mặt trời mọc. Tàu lên tầng trên qua hầm trong núi, nên luôn đứng thẳng và chữ trên thân luôn đọc được. Ngã rẽ ven biển thay núi bằng biển và hải đăng.
+- Phần chưa tới là nét chì trên giấy: cùng một hình, bỏ màu và làm nhạt. Màu lan theo tàu trong từng tầng, mép như vệt cọ.
+- Tên ga chỉ hiện khi đã tới. Ở ga cuối, cả tấm được tô.
+- Dưới bản đồ là năm bưu thiếp cắt từ chính hình đó; bưu thiếp của ga chưa tới còn là nét chì.
+
+## Đoàn tàu và phong cảnh
+
+- Đầu tàu và toa vẽ một lần trong `TrainArt`, dùng cho cả cảnh tàu lẫn bản đồ. Màu sơn là token hoặc màu toa của người học; sáng tối phủ lên trên nên màu nào cũng có khối.
+- Phong cảnh có ba lớp núi đá vôi mờ dần vào sương, nhà ngói, tre, cau, trâu, cò và ruộng lúa. Hình dựng bằng các hàm trong `artShapes`, luôn ra cùng một kết quả, và nối liền khi trôi.
+
+## Toa tàu
+
+- Trang Toa cho xem bên trong toa (`CarriageInterior`): màu toa là màu giấy dán tường, đồ trang trí nằm ở bệ cửa sổ, cửa sổ nhìn ra cùng phong cảnh với cảnh tàu. Ban ngày nắng rọi qua cửa sổ; chế độ tối thì đèn bàn sáng.
+- Mỗi ga đã tới là một bưu thiếp treo trên vách. Có thêm một kiện hành lý sau chuyến đầu tiên.
+- Đổi màu, đồ trang trí và tên nằm ngay dưới hình. Trên điện thoại, toa cuộn ngang thay vì bị cắt.

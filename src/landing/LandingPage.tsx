@@ -6,7 +6,7 @@ import { FlipClock } from "../adventure/FlipClock";
 import { TrainIcon } from "../adventure/icons";
 import { SCENE_ENGINE_CENTER_X } from "../adventure/sceneMotion";
 import { ThemeToggle, useTheme } from "../adventure/theme";
-import { TopDownMap } from "../adventure/TopDownMap";
+import { JourneyPoster } from "../adventure/JourneyPoster";
 import { TrainScene } from "../adventure/TrainScene";
 import "../adventure/journeyHero.css";
 import "../adventure/quietFocusCanvas.css";
@@ -177,14 +177,14 @@ export default function LandingPage({ onEnter }: { onEnter: () => void }) {
       <section className="landing-section landing-section--raised" id="ban-do" aria-labelledby="landing-map">
         <div className="landing-wrap">
           <div className={`landing-copy landing-copy--row ${later}`}>
-            <h2 id="landing-map" tabIndex={-1}>Bản đồ năm ga mở dần theo giờ học</h2>
+            <h2 id="landing-map" tabIndex={-1}>Bản đồ năm ga tô màu theo giờ học</h2>
             <p>
-              Mỗi phút tập trung đưa tàu tới gần ga kế tiếp. Tên ga và vùng đất quanh đó
+              Mỗi phút tập trung đưa tàu đi tiếp và tô màu thêm một đoạn đường. Tên ga
               chỉ hiện khi tàu tới nơi.
             </p>
           </div>
           <div className="landing-map ride__card" inert>
-            <TopDownMap journey={firstLeg} carriages={carriages} ownId="landing" />
+            <JourneyPoster journey={firstLeg} carriages={carriages} ownId="landing" />
           </div>
         </div>
       </section>

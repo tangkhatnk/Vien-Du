@@ -3,8 +3,9 @@ import { createRoot } from "react-dom/client";
 import AdventureApp from "./adventure/AdventureApp";
 import { bootstrapThemePreference, ThemeProvider } from "./adventure/theme";
 import { shouldShowLanding } from "./landing/entry";
-import "@fontsource-variable/nunito/wght.css";
+import "@fontsource-variable/bricolage-grotesque/opsz.css";
 import "./adventure/theme.css";
+import "./adventure/lettering.css";
 
 // Loaded only when shown, so the app bundle itself does not grow.
 const LandingPage = lazy(() => import("./landing/LandingPage"));

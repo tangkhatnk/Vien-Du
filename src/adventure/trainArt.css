@@ -1,0 +1,46 @@
+/* Paint for the train. Body colours are tokens or the carriage's own; the shading on
+   top of them is plain light and dark, set in TrainPaint. */
+.train-roof-lit { stop-color: color-mix(in srgb, var(--art-ink) 58%, var(--art-cream)); }
+.train-roof-deep { stop-color: color-mix(in srgb, var(--art-ink) 82%, var(--art-cream)); }
+.train-glass-lit { stop-color: var(--art-glass); }
+.train-glass-deep { stop-color: color-mix(in srgb, var(--art-glass) 52%, var(--art-pane-deep)); }
+.train-beam-stop { stop-color: var(--art-lamp); }
+
+.train-engine-body { fill: var(--art-train); }
+.train-engine-skirt { fill: var(--art-train-deep); }
+.train-engine-stripe,
+.train-car-band { fill: var(--art-cream); }
+.train-pinstripe { fill: none; stroke: var(--art-brass); stroke-width: 1.2; }
+
+.train-frame,
+.train-tank,
+.train-bellows,
+.train-plough,
+.train-bogie { fill: var(--art-iron); }
+.train-roof-gear { fill: color-mix(in srgb, var(--art-iron) 80%, var(--art-cream)); }
+.train-wheel { fill: var(--art-iron); stroke: var(--art-steel); stroke-width: 1.4; }
+.train-wheel-face { fill: color-mix(in srgb, var(--art-iron) 72%, var(--art-steel)); }
+.train-spoke { fill: none; stroke: var(--art-iron); stroke-width: 1.1; }
+.train-hub { fill: var(--art-steel); }
+.train-spring { fill: none; stroke: var(--art-steel); stroke-width: 1; }
+.train-coupler { fill: none; stroke: var(--art-iron); stroke-width: 3; stroke-linecap: round; }
+.train-horn { fill: none; stroke: var(--art-brass); stroke-width: 2; stroke-linecap: round; }
+
+.train-trim { fill: color-mix(in srgb, var(--art-iron) 62%, var(--art-cream)); }
+.train-door { fill: none; stroke: var(--art-iron); stroke-width: 1; opacity: .75; }
+.train-curtain { fill: var(--art-curtain); opacity: .9; }
+.train-seam { fill: none; stroke: #000; stroke-width: .8; opacity: .24; }
+.train-seam--lit { stroke: #fff; opacity: .16; }
+.train-louvre-well { fill: #000; opacity: .22; }
+.train-louvre { fill: none; stroke: #000; stroke-width: 1; opacity: .4; }
+.train-glint { fill: none; stroke: #fff; stroke-width: 1.4; opacity: .5; }
+.train-rim { fill: none; stroke: #fff; stroke-width: 1.2; stroke-linecap: round; opacity: .5; }
+.train-rail-handle { fill: none; stroke: var(--art-brass); stroke-width: 1.1; stroke-linecap: round; }
+.train-step { fill: none; stroke: var(--art-iron); stroke-width: 1.4; }
+.train-star { fill: var(--art-brass); }
+.train-lamp-ring { fill: var(--art-brass); }
+.train-headlamp { fill: #fff; }
+.train-headlamp-beam { opacity: var(--art-beam); pointer-events: none; }
+.train-plate text { fill: var(--art-plate-ink); font: 750 8px var(--font-sans); letter-spacing: .06em; }
+.overhead-car .train-plate text { fill: #fff; font-size: 7.5px; }
+.train-pennant { fill: var(--art-train); stroke: var(--art-iron); stroke-width: 1.6; stroke-linejoin: round; }

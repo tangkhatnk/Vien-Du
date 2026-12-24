@@ -71,22 +71,6 @@ export function journeyExplorationFraction(
   return Math.min(1, Math.max(0, (progress.station + progress.fraction) / 4));
 }
 
-/** Opaque until the approach window, then smoothly shrinks to zero at arrival. */
-export function cloudScaleAtProgress(
-  progress: number,
-  clearsAt: number,
-  approach = 0.12,
-): number {
-  const current = Number.isFinite(progress)
-    ? Math.min(1, Math.max(0, progress))
-    : 0;
-  if (!Number.isFinite(clearsAt)) return 1;
-  const end = Math.min(1, Math.max(0, clearsAt));
-  if (current >= end) return 0;
-  if (!Number.isFinite(approach) || approach <= 0) return 1;
-  return Math.min(1, Math.max(0, (end - current) / approach));
-}
-
 /** Only an active focus view or a non-focus journey scene moves scenery. */
 export function sceneryShouldMove(state?: string): boolean {
   return state === undefined || state === "focus" || state === "reconnecting";

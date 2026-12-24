@@ -116,7 +116,7 @@ export function useRide(root: RefObject<HTMLElement | null>, setClock: (seconds:
         if (stop.id === "ban-do") {
           // The last leg is the evening one: the other palette fades in over the same scene.
           tl.fromTo(q(".ride__dusk"), { opacity: 0 }, { opacity: 1, duration: 0.8, ease: "power1.inOut" }, at + 0.05);
-          const line = q(".map-rail-progress")[0];
+          const line = q(".journey-poster__travelled")[0];
           const length = Number.parseFloat(line?.getAttribute("stroke-dasharray") ?? "0");
           tl.fromTo(line, { strokeDashoffset: length }, { strokeDashoffset: 0, duration: 0.5, ease: "power1.inOut" }, held + 0.05);
         }

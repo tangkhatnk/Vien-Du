@@ -1,6 +1,6 @@
 import { Profiler, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { TopDownMap } from "../../src/adventure/TopDownMap";
+import { JourneyPoster } from "../../src/adventure/JourneyPoster";
 import { TrainScene } from "../../src/adventure/TrainScene";
 import type { SceneSessionTiming } from "../../src/adventure/TrainScene";
 import "../../src/adventure/theme.css";
@@ -46,7 +46,7 @@ function OverviewProbe({ onRender }: { onRender: (id: string, phase: string, act
       <p>Latest goal: <strong>{goal}</strong></p>
       <p id="overview-profile" aria-live="polite">Waiting for first render…</p>
       <Profiler id="overview" onRender={onRender}>
-        <TopDownMap journey={undefined} carriages={carriages} ownId="guest" />
+        <JourneyPoster journey={undefined} carriages={carriages} ownId="guest" />
       </Profiler>
     </section>
   );
