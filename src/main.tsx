@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import AdventureApp from "./adventure/AdventureApp";
 import { bootstrapThemePreference, ThemeProvider } from "./adventure/theme";
@@ -33,6 +33,13 @@ if ("serviceWorker" in navigator) {
 
 function Root() {
   const [landing, setLanding] = useState(() => shouldShowLanding(window.location));
+  // Forward from the landing page into the app. The app handles Back to here itself.
+  useEffect(() => {
+    if (!landing) return;
+    const sync = () => setLanding(shouldShowLanding(window.location));
+    window.addEventListener("popstate", sync);
+    return () => window.removeEventListener("popstate", sync);
+  }, [landing]);
   if (!landing) return <AdventureApp />;
   const enter = () => {
     window.history.pushState(null, "", "/?view=station");

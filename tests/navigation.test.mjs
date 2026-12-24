@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { canonicalStudyView, replaceBrowserView } from "../src/adventure/navigation.ts";
+import { canonicalStudyView, followBackToLanding, replaceBrowserView } from "../src/adventure/navigation.ts";
 
 test("legacy group and lesson routes resolve without overriding an incomplete first-use guide", () => {
   assert.equal(canonicalStudyView("group", { active: false, firstUseNeedsWorkspace: false }), "library");
@@ -36,6 +36,31 @@ test("automatic route correction replaces only the view while preserving unrelat
     assert.equal(windowState.location.searchParams.get("view"), "library");
     assert.equal(windowState.location.searchParams.get("theme"), "dark");
     assert.equal(windowState.location.hash, "#journal");
+  } finally {
+    globalThis.window = previousWindow;
+    globalThis.PopStateEvent = previousPopStateEvent;
+  }
+});
+
+test("Back to the site root opens the landing page unless a trip is running", () => {
+  const previousWindow = globalThis.window;
+  const previousPopStateEvent = globalThis.PopStateEvent;
+  globalThis.PopStateEvent = class { constructor(type) { this.type = type; } };
+  const back = (href, tripRunning) => {
+    let reloads = 0;
+    const location = Object.assign(new URL(href), { reload() { reloads++; } });
+    globalThis.window = {
+      location,
+      history: { replaceState(_state, _title, url) { location.href = String(url); } },
+      dispatchEvent() { return true; },
+    };
+    followBackToLanding(tripRunning);
+    return { reloads, search: location.search };
+  };
+  try {
+    assert.deepEqual(back("https://viendu.test/", false), { reloads: 1, search: "" });
+    assert.deepEqual(back("https://viendu.test/", true), { reloads: 0, search: "?view=station" });
+    assert.deepEqual(back("https://viendu.test/?view=journal", false), { reloads: 0, search: "?view=journal" });
   } finally {
     globalThis.window = previousWindow;
     globalThis.PopStateEvent = previousPopStateEvent;
