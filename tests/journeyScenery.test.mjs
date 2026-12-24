@@ -9,8 +9,6 @@ import { resolve } from "node:path";
 
 const projectRoot = resolve(fileURLToPath(new URL("..", import.meta.url)));
 let vite;
-let MapScenery;
-let OverheadStationFootprint;
 let JourneyScenery;
 let JourneyBackdrop;
 let StationHalt;
@@ -23,7 +21,6 @@ test.before(async () => {
     logLevel: "silent",
     server: { middlewareMode: true },
   });
-  ({ MapScenery, OverheadStationFootprint } = await vite.ssrLoadModule("/src/adventure/mapScenery.tsx"));
   ({ JourneyScenery, JourneyBackdrop, StationHalt } = await vite.ssrLoadModule("/src/adventure/JourneyScenery.tsx"));
 });
 
@@ -81,11 +78,4 @@ test("a halt names itself in front of the line, where neither the train nor the 
   const titleY = Number(markup.match(/class="station-halt__title" y="(\d+)"/u)?.[1]);
   assert.ok(titleY > 300 + 12 && titleY < 380, "the sign sits below the rail and above the edge of the frame");
   assert.match(markup, />TRẠM NGHỈ<.*>1\/4</u);
-});
-
-test("the route map keeps its overhead gardens and station platforms", () => {
-  const overview = render(MapScenery);
-  const station = render(OverheadStationFootprint, { x: 450, y: 269 });
-  for (const part of ["overhead-tree-cluster", "overhead-garden", "overhead-crop-row", "overhead-fence"]) assert.ok(overview.includes(part), part);
-  for (const part of ["station-platform", "station-roof", "station-bench", "station-tactile"]) assert.ok(station.includes(`class="${part}"`), part);
 });

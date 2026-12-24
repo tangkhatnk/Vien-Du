@@ -52,6 +52,8 @@ const readablePairs = [
   ["--rail-muted", "--rail-bg", 4.5],
   // The signal colour marks positions; as a shape it needs 3:1 on its panel.
   ["--signal", "--rail-bg", 3],
+  // The printed rows inside the largest lettering.
+  ["--type-field", "--bg", 3],
 ];
 
 for (const [name, palette] of [["light", light], ["dark", dark]]) {
@@ -75,7 +77,7 @@ test("both themes swap the same color roles", () => {
 
 test("component styles read tokens instead of dark-only color overrides", async () => {
   // Illustrations keep their own painted palettes.
-  const artwork = new Set(["fog.css", "travelScene.css", "theme.css"]);
+  const artwork = new Set(["trainArt.css", "carriage.css", "mapArt.css", "theme.css"]);
   const files = (await readdir(adventureDir)).filter((file) => file.endsWith(".css") && !artwork.has(file));
   for (const file of files) {
     const source = await readFile(new URL(file, adventureDir), "utf8");

@@ -495,7 +495,7 @@ test("journey view uses the map and active 2D scene without exposing a 3D switch
     sessionTiming: tripSceneTiming({ started: 0, target: 180, breakPlan: { count: 2, seconds: 60 } }, 48000),
   }));
 
-  assert.match(mapMarkup, /Bản đồ tiến trình từ trên xuống/u);
+  assert.match(mapMarkup, /aria-label="Bản đồ hành trình"/u);
   assert.match(focusMarkup, /Cảnh đoàn tàu chạy qua đồng quê/u);
   const stationX = upcomingRestMarkup.match(/data-station-id="rest-1"[^>]*data-station-screen-x="([^"]+)"/u);
   assert.ok(stationX, "the scheduled rest station reaches the running scene");
