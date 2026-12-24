@@ -310,6 +310,19 @@
 .adventure small {
   font-size: var(--text-xs);
 }
+/* The top of every section page: title and one line of help, actions on the right. */
+.page-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4) var(--space-6);
+  margin-bottom: var(--space-5);
+}
+.page-top > :first-child { flex: 1 1 340px; min-width: 0; }
+.page-top h1 { overflow-wrap: anywhere; }
+.adventure .page-top h1 + p { max-width: 62ch; margin-top: var(--space-1); font-size: var(--text-md); }
+.page-top__actions { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-2); }
 .page-heading {
   display: flex;
   align-items: flex-start;
@@ -1682,10 +1695,11 @@ body {
 .experiment-table caption { text-align: left; padding: 14px; font-weight: 600; }
 .experiment-table th, .experiment-table td { padding: 12px; text-align: left; border-top: 1px solid var(--line); }
 .experiment-table th { background: var(--surface-inset); color: var(--text); }
-.experiment-export { display: inline-flex; align-items: center; padding: 12px 16px; border: 1px solid var(--line); border-radius: 8px; color: var(--text); text-decoration: none; }
+.experiment-export { display: inline-flex; min-height: 40px; align-items: center; padding: 9px 16px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); font-weight: 500; text-decoration: none; }
+.experiment-export:hover { border-color: var(--line-strong); background: var(--surface-inset); }
 .experiment-share { margin: 24px 0; }
 .experiment-goal { min-width: 220px; max-width: 340px; overflow-wrap: anywhere; }
-.experiment-results .page-heading { display: block; }
+.experiment-results__count { margin-bottom: var(--space-2); font-weight: 600; }
 .experiment-table time { white-space: nowrap; }
 .experiment-table td { vertical-align: top; }
 .material-progress { padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-raised); }
@@ -1706,6 +1720,13 @@ body {
 .material-title { margin: .5rem 0 0; }
 .form .material-ai-option { flex-direction: row; align-items: flex-start; gap: .6rem; line-height: 1.5; }
 .adventure .material-ai-option input[type="checkbox"] { width: 18px; height: 18px; min-height: 0; margin: 1px 0 0; padding: 0; flex: 0 0 18px; accent-color: var(--green); }
+.adventure .page-fineprint {
+  max-width: 88ch;
+  margin-top: var(--space-5);
+  color: var(--text-subtle);
+  font-size: var(--text-xs);
+  line-height: 1.6;
+}
 .form #notes-help, .form #material-ai-help { margin-top: -8px; color: var(--text-muted); line-height: 1.65; }
 
 .adventure--quiet-focus,

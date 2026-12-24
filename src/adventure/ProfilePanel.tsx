@@ -87,12 +87,13 @@ export function ProfilePanel({ account, connectionLabel, journey, stats, admin, 
   };
 
   return <div className="profile-panel">
-    <header className="profile-page-heading">
-      <p className="profile-eyebrow">Bạn lữ hành</p>
+    <header className="page-top">
+      <div>
       <h1>{account ? `Xin chào, ${account.name}` : "Giữ hành trình bên mình"}</h1>
       <p>{account
         ? "Hồ sơ, tiến độ và những chặng học gần đây của bạn."
         : "Học một mình không cần tài khoản. Đăng nhập để đồng bộ và học cùng bạn bè."}</p>
+      </div>
     </header>
 
     <section className="profile-panel-card profile-identity-card" aria-label="Thông tin tài khoản">
@@ -126,26 +127,10 @@ export function ProfilePanel({ account, connectionLabel, journey, stats, admin, 
 
     {authContent && <div className="profile-auth-slot">{authContent}</div>}
 
-    <section className={`profile-panel-card profile-admin-card profile-admin-${admin.state}`} aria-labelledby="profile-admin-title">
-      <div className="profile-admin-copy">
-        <p className="profile-card-kicker">Công cụ nội bộ</p>
-        <h2 id="profile-admin-title">Khu vực quản trị</h2>
-        <p role="status" aria-live="polite">{adminDescriptions[admin.state]}</p>
-      </div>
-      <div className="profile-admin-actions">
-        {admin.state === "available"
-          ? <button type="button" className="profile-primary-button" onClick={actions.onOpenAdmin}>Mở khu vực quản trị</button>
-          : admin.canRefresh && <button type="button" className="profile-secondary-button" disabled={admin.state === "checking"} onClick={actions.onRefreshAdmin}>
-            {admin.state === "checking" ? "Đang kiểm tra…" : "Kiểm tra lại quyền"}
-          </button>}
-      </div>
-    </section>
-
     <div className="profile-overview-grid">
       <section className="profile-panel-card profile-journey-card" aria-labelledby="profile-journey-title">
         <div className="profile-section-heading">
           <div>
-            <p className="profile-card-kicker">Tiến độ của riêng bạn</p>
             <h2 id="profile-journey-title">Hành trình cá nhân</h2>
           </div>
           <span className="profile-card-icon" aria-hidden="true"><RouteIcon /></span>
@@ -162,7 +147,6 @@ export function ProfilePanel({ account, connectionLabel, journey, stats, admin, 
       <section className="profile-panel-card profile-study-stats" aria-labelledby="profile-stats-title">
         <div className="profile-section-heading">
           <div>
-            <p className="profile-card-kicker">Mỗi phút đều có ý nghĩa</p>
             <h2 id="profile-stats-title">Nhịp học tập</h2>
           </div>
           <span className="profile-card-icon" aria-hidden="true"><ClockIcon /></span>
@@ -186,7 +170,6 @@ export function ProfilePanel({ account, connectionLabel, journey, stats, admin, 
     <section className="profile-panel-card profile-recent-card" aria-labelledby="profile-recent-title">
       <div className="profile-section-heading profile-recent-heading">
         <div>
-          <p className="profile-card-kicker">Ghi dấu những nỗ lực gần đây</p>
           <h2 id="profile-recent-title">Học gần đây</h2>
         </div>
         <span className="profile-recent-count">{recentStudies.length} phiên</span>
@@ -210,7 +193,6 @@ export function ProfilePanel({ account, connectionLabel, journey, stats, admin, 
 
     {account && <section className="profile-panel-card profile-account-actions" aria-label="Thao tác tài khoản">
       <div className="profile-account-actions-copy">
-        <p className="profile-card-kicker">Dữ liệu của bạn</p>
         <h2>Giữ mọi thứ đồng bộ</h2>
         <p>Tiến độ tài khoản và tiến độ khách được lưu riêng nên không bị cộng hai lần.</p>
       </div>
@@ -223,5 +205,19 @@ export function ProfilePanel({ account, connectionLabel, journey, stats, admin, 
     </section>}
 
     {privacyContent && <div className="profile-privacy-slot">{privacyContent}</div>}
+
+    <section className={`profile-panel-card profile-admin-card profile-admin-${admin.state}`} aria-labelledby="profile-admin-title">
+      <div className="profile-admin-copy">
+        <h2 id="profile-admin-title">Khu vực quản trị</h2>
+        <p role="status" aria-live="polite">{adminDescriptions[admin.state]}</p>
+      </div>
+      <div className="profile-admin-actions">
+        {admin.state === "available"
+          ? <button type="button" className="profile-primary-button" onClick={actions.onOpenAdmin}>Mở khu vực quản trị</button>
+          : admin.canRefresh && <button type="button" className="profile-secondary-button" disabled={admin.state === "checking"} onClick={actions.onRefreshAdmin}>
+            {admin.state === "checking" ? "Đang kiểm tra…" : "Kiểm tra lại quyền"}
+          </button>}
+      </div>
+    </section>
   </div>;
 }

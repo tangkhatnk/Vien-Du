@@ -1,5 +1,5 @@
 /*
- * The journal is a sewn notebook: a navy cover, ruled cream paper and a stitched
+ * The journal is a sewn notebook: a teal cover, ruled white paper and a stitched
  * spine. Every line of text sits on a ruled line, so spacing is counted in rules.
  */
 .study-journal {
@@ -7,44 +7,26 @@
   --journal-margin-x: 52px;
   --journal-turn: 360ms;
   --journal-cover: var(--ticket-stub);
-  --journal-cover-text: var(--rail-text);
-  --journal-stitch: var(--rail-text);
+  --journal-cover-text: var(--ticket-stub-ink);
+  --journal-stitch: var(--ticket-stub-ink);
   --journal-shade: color-mix(in srgb, var(--shadow) var(--journal-shade-strength), transparent);
   display: grid;
   /* minmax(0, …) lets the column shrink below its content, so the notebook fits a phone. */
   grid-template-columns: minmax(0, 1fr);
-  width: min(100%, 1120px);
-  gap: var(--space-5);
+  width: 100%;
+  gap: var(--space-4);
   margin: 0 auto;
   /* A leaf swinging toward the reader must not widen the page. */
   overflow-x: clip;
   color: var(--text);
 }
 
-.study-journal__heading {
-  display: grid;
-  gap: var(--space-1);
-}
-
-.study-journal .study-journal__eyebrow {
-  color: var(--text-subtle);
-  font-size: var(--text-xs);
-  font-weight: 600;
-  line-height: 1.5;
-}
-
-.study-journal__heading > p:last-child {
-  max-width: 620px;
-  font-size: var(--text-sm);
-  line-height: 1.55;
-}
-
 /* Cover and binding */
 
 .study-journal-book {
   position: relative;
-  width: min(100%, 1080px);
-  margin: 0 auto;
+  width: 100%;
+  margin: 0;
   padding: 12px 12px 18px;
   border-radius: 14px;
   background:
@@ -339,7 +321,7 @@
 
 .study-journal-navigation {
   display: flex;
-  width: min(100%, 1080px);
+  width: 100%;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);

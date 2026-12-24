@@ -4262,10 +4262,8 @@ function AdventureWorkspace() {
                       commitRef.current({ ...current.current, summarySessionId: session.id });
                       go("summary");
                     }}
+                    actions={<button type="button" onClick={exportData}>Xuất bản sao dữ liệu riêng</button>}
                   />
-                  <button onClick={exportData}>
-                    Xuất bản sao dữ liệu riêng
-                  </button>
                 </>
               )}
               {view === "experiments" && <ExperimentResults />}

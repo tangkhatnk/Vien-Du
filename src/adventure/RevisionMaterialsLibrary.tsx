@@ -1,3 +1,4 @@
+import { FileIcon, NoteIcon, SparkIcon, UploadIcon } from "./icons";
 import "./revisionMaterialsLibrary.css";
 
 export type RevisionMaterialReviewState = "reviewed" | "needs-review" | "unreadable";
@@ -33,26 +34,32 @@ export function RevisionMaterialsLibrary({
   onComposeWithAI,
 }: RevisionMaterialsLibraryProps) {
   const addActions = [
-    { label: "Thêm ghi chú", onClick: onAddNotes },
-    { label: "Tải tài liệu", onClick: onAddFiles },
-    { label: "Nhờ AI soạn", onClick: onComposeWithAI },
+    { label: "Thêm ghi chú", hint: "Dán hoặc gõ nội dung bài học", icon: <NoteIcon />, onClick: onAddNotes },
+    { label: "Tải tài liệu", hint: "PDF, Word, bảng tính, slide hoặc ảnh", icon: <UploadIcon />, onClick: onAddFiles },
+    { label: "Nhờ AI soạn", hint: "Bản ôn tập theo mục tiêu của bạn", icon: <SparkIcon />, onClick: onComposeWithAI },
   ];
 
   return <section className="revision-materials-library" aria-labelledby="revision-materials-library-title">
-    <header className="revision-materials-library__header">
+    <header className="page-top">
       <div>
         <h1 id="revision-materials-library-title" tabIndex={-1}>Thư viện tài liệu ôn tập</h1>
         <p>Kiểm tra nội dung trước khi dùng tài liệu trong kế hoạch ôn tập.</p>
       </div>
-      <div className="revision-materials-library__add-actions" role="group" aria-label="Thêm tài liệu ôn tập">
-        {addActions.map((action) => <button
-          key={action.label}
-          type="button"
-          className="revision-materials-library__add-action"
-          onClick={action.onClick}
-        >{action.label}</button>)}
-      </div>
     </header>
+    <div className="revision-materials-library__add-actions" role="group" aria-label="Thêm tài liệu ôn tập">
+      {addActions.map((action, index) => <button
+        key={action.label}
+        type="button"
+        className="revision-materials-library__add-action"
+        aria-label={action.label}
+        aria-describedby={`revision-materials-add-hint-${index}`}
+        onClick={action.onClick}
+      >
+        {action.icon}
+        <strong>{action.label}</strong>
+        <span id={`revision-materials-add-hint-${index}`}>{action.hint}</span>
+      </button>)}
+    </div>
 
     {entries.length === 0
       ? <div className="revision-materials-library__empty" role="status">
@@ -64,6 +71,7 @@ export function RevisionMaterialsLibrary({
           const reviewed = entry.reviewState === "reviewed";
           return <li key={entry.id} className="revision-materials-library__list-item">
             <article className="revision-materials-library__entry">
+              <span className="revision-materials-library__icon"><FileIcon /></span>
               <div className="revision-materials-library__details">
                 <h2 className="revision-materials-library__name">{entry.name}</h2>
                 <p className="revision-materials-library__source">{entry.sourceLabel}</p>

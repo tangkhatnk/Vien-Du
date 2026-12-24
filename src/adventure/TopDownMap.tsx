@@ -96,8 +96,7 @@ export const TopDownMap = memo(function TopDownMap({
     >
       <div className="overhead-toolbar">
         <div>
-          <small>Góc nhìn từ trên xuống</small>
-          <h2>Một đoàn tàu, một hành trình</h2>
+          <h2>{names[stage]}</h2>
         </div>
         <div className="overhead-controls" aria-label="Điều khiển bản đồ">
           <button
