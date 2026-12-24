@@ -10,6 +10,8 @@
 }
 
 .landing main:focus { outline: none; }
+/* A section link moves focus here for keyboard and screen reader users; a heading is not a control. */
+.landing h2:focus-visible { outline: none; }
 
 .landing-wrap {
   width: 100%;
