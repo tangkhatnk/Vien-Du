@@ -26,8 +26,8 @@ export function QuizReviewPreference({
   onSourceConsentChange?: (consent: boolean) => void;
 }) {
   return <div className="quiz-review-preference">
-    {!skipped && <>
-      <label className="quiz-count-label" htmlFor="departure-quiz-count">
+    <div className="quiz-review-preference__count">
+      {!skipped && <label className="quiz-count-label" htmlFor="departure-quiz-count">
         Số câu hỏi ôn tập
         <input
           id="departure-quiz-count"
@@ -41,13 +41,25 @@ export function QuizReviewPreference({
           onChange={(event) => onCountChange(event.currentTarget.value)}
           aria-describedby="departure-quiz-hint"
         />
-      </label>
-      <small id="departure-quiz-hint" className="departure-quiz-hint">
-        {isQuizCount(Number(count))
-          ? "Bạn có thể làm hoặc bỏ qua câu hỏi, không cần tài khoản. Câu hỏi chỉ được tạo sẵn nếu bạn bật tùy chọn bên dưới."
-          : "Nhập số nguyên từ 1 đến 30."}
-      </small>
-    </>}
+      </label>}
+      <button
+        type="button"
+        className="departure-quiz-skip"
+        aria-pressed={skipped}
+        disabled={disabled}
+        onClick={onToggleSkip}
+      >
+        {skipped ? "Bật ôn tập" : "Bỏ qua ôn tập"}
+      </button>
+    </div>
+    {!skipped && <small id="departure-quiz-hint" className="departure-quiz-hint">
+      {isQuizCount(Number(count))
+        ? "Bạn có thể làm hoặc bỏ qua câu hỏi, không cần tài khoản. Câu hỏi chỉ được tạo sẵn nếu bạn bật tùy chọn bên dưới."
+        : "Nhập số nguyên từ 1 đến 30."}
+    </small>}
+    {skipped && <small id="departure-quiz-hint" className="departure-quiz-hint">
+      Ứng dụng sẽ không tạo câu hỏi trong lúc học. Học xong, bạn vẫn có thể tạo câu hỏi bằng AI, không cần tài khoản.
+    </small>}
     <fieldset className="quiz-prefetch-options">
       <legend>Câu hỏi do AI tạo</legend>
       <label>
@@ -65,17 +77,5 @@ export function QuizReviewPreference({
       </small>}
       {!prefetchEnabled && <small>Khi tắt, ứng dụng không gửi nội dung và không tạo sẵn câu hỏi.</small>}
     </fieldset>
-    <button
-      type="button"
-      className="departure-quiz-skip"
-      aria-pressed={skipped}
-      disabled={disabled}
-      onClick={onToggleSkip}
-    >
-      {skipped ? "Bật ôn tập" : "Bỏ qua ôn tập"}
-    </button>
-    {skipped && <small id="departure-quiz-hint" className="departure-quiz-hint">
-      Ứng dụng sẽ không tạo câu hỏi trong lúc học. Học xong, bạn vẫn có thể tạo câu hỏi bằng AI, không cần tài khoản.
-    </small>}
   </div>;
 }

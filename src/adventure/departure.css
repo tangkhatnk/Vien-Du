@@ -114,7 +114,8 @@
 .adventure .study-workspace-settings__goal textarea { min-height: 72px; max-height: 240px; field-sizing: content; }
 .departure-settings .duration-picker { margin: 0; }
 .trip-customize { border-top: 1px solid var(--border); }
-.trip-customize > summary {
+.trip-customize > summary,
+.trip-customize__body > details > summary {
   display: flex;
   list-style: none;
   flex-wrap: wrap;
@@ -124,7 +125,7 @@
   cursor: pointer;
 }
 .trip-customize__title { color: var(--text); font-weight: 650; }
-.trip-customize > summary::-webkit-details-marker { display: none; }
+.trip-customize summary::-webkit-details-marker { display: none; }
 .trip-customize__chevron {
   display: inline-flex;
   margin-left: auto;
@@ -133,12 +134,17 @@
   transition: rotate var(--motion-quick) var(--ease-out);
 }
 .trip-customize__chevron .ui-icon { width: 18px; height: 18px; }
-.trip-customize[open] .trip-customize__chevron { rotate: 180deg; }
+.trip-customize details[open] > summary > .trip-customize__chevron,
+.trip-customize[open] > summary > .trip-customize__chevron { rotate: 180deg; }
 @media (prefers-reduced-motion: reduce) { .trip-customize__chevron { transition: none; } }
 .trip-customize__state { color: var(--text-muted); font-size: var(--text-xs); }
-.trip-customize > summary:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+.trip-customize > summary:focus-visible,
+.trip-customize__body > details > summary:focus-visible,
+.departure-documents .material-source > summary:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
 @media (hover: hover) and (pointer: fine) {
-  .trip-customize > summary:hover .trip-customize__title { color: var(--primary-text); }
+  .trip-customize > summary:hover .trip-customize__title,
+  .trip-customize__body > details > summary:hover .trip-customize__title,
+  .departure-documents summary:hover .material-source__name { color: var(--primary-text); }
 }
 .trip-customize__body {
   display: grid;
@@ -156,16 +162,71 @@
 }
 .trip-customize__body > .departure-quiz { border-left: 1px solid var(--line); }
 .trip-customize__body > .panel > h2 { margin-top: 0; }
-.trip-customize__body > details.trip-rules { grid-column: 1 / -1; margin: 0; padding: var(--space-4) clamp(18px, 2.4vw, 32px); }
-.departure-intro { color: var(--text-muted); line-height: 1.65; }
+/* `.panel` spaces loose text; here the grid gaps already do. */
+.departure-materials .departure-source-panel > p,
+.departure-materials .departure-documents > h3 { margin: 0; }
+/* Optional extras close the frame as full-width rows, so neither column has to carry them. */
+.trip-customize__body > details { grid-column: 1 / -1; margin: 0; }
+.trip-customize__body > details > :not(summary) { margin: 0 clamp(18px, 2.4vw, 32px) var(--space-4); max-width: 76ch; }
+.trip-customize__body > .trip-exercises > .study-exercises { max-width: 720px; }
+.trip-customize__body > details[open] { padding-bottom: var(--space-4); }
+.trip-customize__body > details[open] > summary { margin-bottom: 0; }
+/* The row right above already carries this title; the heading stays for screen readers. */
+.trip-exercises #study-exercises-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.trip-exercises .study-exercises { position: relative; }
+.trip-exercises .study-exercises__modes legend { padding: 0; }
+.trip-exercises .study-exercises p { margin: 0; }
 .departure-source-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 5px; border-radius: 12px; background: var(--surface-inset); }
-.departure-source-options button { padding: 11px 7px; font-size: var(--text-xs); border: 1px solid transparent; background: transparent; border-radius: 9px; }
+.departure-source-options button { min-height: 44px; padding: 10px 7px; font-size: var(--text-sm); border: 1px solid transparent; background: transparent; border-radius: 9px; }
 .departure-source-options button[aria-pressed="true"] { background: var(--surface); border-color: var(--line); color: var(--text); box-shadow: 0 2px 6px color-mix(in srgb, var(--shadow) 6%, transparent); }
 .departure-source-panel { min-width: 0; display: grid; gap: 14px; }
 .departure-source-panel[hidden] { display: none; }
 .departure-materials .study-notes-input { margin: 0; }
-.departure-materials .study-notes-input h3 { margin: 0; font-size: var(--text-md); }
-.departure-materials .material-title { margin: 0; }
+.departure-documents {
+  min-width: 0;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--line);
+}
+.departure-documents h3 { font-size: var(--text-sm); }
+.departure-documents .material-source {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+}
+.departure-documents .material-source:last-child { border-bottom: 0; }
+.departure-documents .material-source > summary {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 60px;
+  padding: var(--space-2) 0;
+  list-style: none;
+}
+.departure-documents .material-source > summary > .ui-icon { width: 20px; height: 20px; color: var(--text-subtle); }
+.departure-documents .material-source > :last-child:not(summary) { margin-bottom: var(--space-4); }
+.material-source__file { display: grid; gap: 2px; min-width: 0; }
+.material-source__name { font-size: var(--text-sm); line-height: 1.4; overflow-wrap: anywhere; }
+.departure-documents .material-source__file small { color: var(--text-muted); font-weight: 400; line-height: 1.45; }
+.material-source__state { color: var(--text-muted); font-size: var(--text-xs); font-weight: 600; white-space: nowrap; }
+.material-source__state[data-reviewed="false"] {
+  padding: 3px 9px;
+  border: 1px solid var(--primary);
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary-text);
+}
+.departure-documents .material-list { margin-top: var(--space-3); }
 .departure-settings .departure-companion-title { margin: 2px 0 0; font-size: var(--text-md); }
 .departure-settings .choice-row { margin: 0; }
 /* One value, one row: the typed number sits beside its label, presets and slider under it. */
@@ -248,7 +309,7 @@
 }
 .departure-settings .ticket-editor-fields { gap: 14px; }
 .departure-settings .duration-presets { flex-wrap: wrap; }
-.departure-quiz .departure-quiz-hint { display: block; margin: -4px 0 12px; color: var(--muted); font-size: var(--text-xs); line-height: 1.5; }
+.departure-quiz .departure-quiz-hint { display: block; margin: 0; color: var(--muted); font-size: var(--text-xs); line-height: 1.5; }
 .study-tutorial-return-cue {
   display: flex;
   flex-wrap: wrap;
@@ -299,10 +360,16 @@
  * Scoped here: DurationPicker and the exercise editor keep their own boxes elsewhere.
  */
 .boarding-preparation > .panel > h2 { margin-top: 0; }
-.departure-materials .study-exercises,
-.departure-settings .duration-breaks,
+.trip-customize .study-exercises,
 .departure-quiz .quiz-review-preference,
 .trip-customize .trip-rules {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.departure-settings .duration-breaks {
   margin: 0;
   padding: var(--space-4) 0 0;
   border: 0;
@@ -311,9 +378,11 @@
   background: transparent;
   box-shadow: none;
 }
+.trip-customize__body > .trip-exercises,
+.trip-customize__body > .trip-rules { border-top: 1px solid var(--line); }
 .departure-materials .study-guide,
-.departure-materials .study-exercises__file-import,
-.departure-materials .study-exercises__source-import {
+.trip-exercises .study-exercises__file-import,
+.trip-exercises .study-exercises__source-import {
   padding: 0;
   border: 0;
   border-radius: 0;
@@ -334,8 +403,10 @@
 .departure-quiz .quiz-prefetch-options {
   width: 100%;
   margin: var(--space-3) 0 0;
-  padding: 0;
+  padding: var(--space-4) 0 0;
   border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
 }
 /* `.form label` stacks its children; a checkbox row must stay beside its text. */
 .form .quiz-prefetch-options label {
@@ -368,4 +439,7 @@
   .study-preparation-summary__buddy .learning-buddy { width: 56px; height: 56px; }
   .study-preparation-summary__details { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px 12px; }
   .departure-source-options button { font-size: var(--text-xs); padding: 10px 4px; }
+  .departure-documents .material-source > summary { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .material-source__state { grid-column: 2; grid-row: 2; justify-self: start; }
+  .departure-documents .trip-customize__chevron { grid-column: 3; grid-row: 1; }
 }
