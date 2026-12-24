@@ -65,19 +65,19 @@ function collectElements(element, result = []) {
 test("route status is explicit and does not change when a completed step is selected for review", () => {
   const view = render();
 
-  assert.match(view, /<div class="study-plan-workspace__route-frame">[\s\S]*?<div class="study-plan-workspace__route-canvas"><svg class="study-plan-workspace__route-rail"[^>]*>[\s\S]*?<\/svg><ol class="[^"]*study-plan-workspace__step-route[^"]*"[^>]*aria-label="Các bước trong lộ trình cá nhân"/u);
+  assert.match(view, /<div class="study-plan-workspace__route-frame">[\s\S]*?<ol class="[^"]*study-plan-workspace__step-route[^"]*"[^>]*aria-label="Các bước trong lộ trình cá nhân"/u);
   assert.match(view, /Bước 1: Ôn lại chuyển hóa năng lượng · Đã hoàn thành/u);
   assert.match(view, /class="[^"]*is-completed[^"]*is-selected[^"]*"[^>]*aria-current="step"/u);
   assert.match(view, /Bước 2: Giải thích vai trò của ti thể · Có thể học/u);
   assert.match(view, /class="[^"]*route-node is-available"[^>]*aria-label="Bước 2:/u);
   assert.match(view, /aria-label="Bước 2: Giải thích vai trò của ti thể · Có thể học · Bước tiếp theo"/u);
-  assert.match(view, /class="study-plan-workspace__route-callout" aria-hidden="true">Bước tiếp theo<\/span>/u);
+  assert.match(view, /class="study-plan-workspace__route-copy" aria-hidden="true"><strong>[^<]*<\/strong><span class="study-plan-workspace__route-callout">Bước tiếp theo<\/span>/u);
   assert.match(view, /Bước 3: Tự kiểm tra kiến thức · Chưa mở/u);
   assert.equal((view.match(/class="study-plan-workspace__route-note"/gu) ?? []).length, 1);
   assert.doesNotMatch(view, /route-status is-locked/u, "locked status is explained once near the path rather than repeated on every node");
   assert.match(view, /<h3 id="study-plan-workspace-selected-step-title">Ôn lại chuyển hóa năng lượng<\/h3>/u);
   assert.match(view, /<dd>So sánh hai quá trình<\/dd>/u);
-  assert.ok(view.indexOf("class=\"study-plan-workspace__selected-step\"") < view.indexOf("class=\"study-plan-workspace__route-frame\""), "selected details precede the full route on narrow screens");
+  assert.ok(view.indexOf("class=\"study-plan-workspace__route-frame\"") < view.indexOf("class=\"study-plan-workspace__selected-step\""), "keyboard order follows the desktop layout: pick a step, then read it");
 });
 
 test("the first available node is called out as the start even when another step remains selected", () => {
@@ -91,7 +91,7 @@ test("the first available node is called out as the start even when another step
     selectedStepId: "step-now",
   });
 
-  assert.match(view, /class="study-plan-workspace__route-callout" aria-hidden="true">Bắt đầu<\/span>/u);
+  assert.match(view, /class="study-plan-workspace__route-callout">Bắt đầu<\/span>/u);
   assert.match(view, /class="[^"]*route-node is-locked is-selected"[^>]*aria-current="step"/u);
   assert.equal((view.match(/class="study-plan-workspace__route-callout"/gu) ?? []).length, 1);
 });
@@ -144,7 +144,7 @@ test("missing route state is locked rather than inferred from the selected step"
   standaloneButtons[1].props.onClick();
 });
 
-test("staggered route wraps long Vietnamese titles and becomes a vertical mobile rail without horizontal scrolling", async () => {
+test("route wraps long Vietnamese titles and becomes a vertical mobile rail without horizontal scrolling", async () => {
   const css = await readFile(resolve(projectRoot, "src/adventure/studyPlanWorkspace.css"), "utf8");
   const longTitle = "Giải thích thật rõ mối liên hệ giữa quá trình quang hợp và hô hấp tế bào trong những điều kiện khác nhau";
   const view = render({
@@ -157,12 +157,10 @@ test("staggered route wraps long Vietnamese titles and becomes a vertical mobile
   assert.match(css, /\.study-plan-workspace__route-copy strong\s*\{[^}]*overflow-wrap:\s*anywhere/su);
   assert.match(css, /\.study-plan-workspace__route-callout\s*\{/u);
   assert.match(css, /\.study-plan-workspace__route-note\s*\{/u);
-  assert.match(css, /\.study-plan-workspace__plan-layout\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*\.92fr\)\s+minmax\(0,\s*1\.08fr\)/su);
+  assert.match(css, /\.study-plan-workspace__step-route\s*\{[^}]*grid-auto-flow:\s*column/su);
   assert.match(css, /@media\s*\(max-width:\s*860px\)[\s\S]*?\.study-plan-workspace__selected-step\s*\{[^}]*grid-row:\s*1/su);
   assert.match(css, /@media\s*\(max-width:\s*860px\)[\s\S]*?\.study-plan-workspace__route-frame\s*\{[^}]*grid-row:\s*2/su);
-  assert.match(css, /@media\s*\(max-width:\s*640px\)[\s\S]*?\.study-plan-workspace__step-route\s*\{[^}]*grid-template-columns:\s*88px\s+minmax\(0,\s*1fr\)/u);
-  assert.match(css, /@media\s*\(max-width:\s*640px\)[\s\S]*?\.study-plan-workspace__route-node-wrap--left\.study-plan-workspace__route-node-wrap--far\s*\{\s*left:\s*-15%/u);
-  assert.match(css, /@media\s*\(max-width:\s*640px\)[\s\S]*?\.study-plan-workspace__route-node-wrap--left\.study-plan-workspace__route-node-wrap--near\s*\{\s*left:\s*-12%/u);
+  assert.match(css, /@media\s*\(max-width:\s*860px\)[\s\S]*?\.study-plan-workspace__step-route\s*\{[^}]*grid-auto-flow:\s*row/su);
   assert.match(css, /\.study-plan-workspace__step-route\s*\{[^}]*overflow-x:\s*visible/su);
   assert.doesNotMatch(css, /\.study-plan-workspace__step-route[^}]*overflow-x:\s*(?:auto|scroll)/su);
 });

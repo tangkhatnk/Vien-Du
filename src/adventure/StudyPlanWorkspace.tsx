@@ -21,24 +21,6 @@ function getStudyPlanStepState(stepId: string, stepStates?: readonly StudyPlanSt
   return stepStates?.find((entry) => entry.stepId === stepId)?.state ?? "locked";
 }
 
-function studyPlanRouteRailPath(nodeCount: number): string {
-  if (!nodeCount) return "";
-  const routeX = [330, 670, 420, 580];
-  const point = (index: number) => ({
-    x: routeX[index % routeX.length],
-    y: ((index + 0.5) / nodeCount) * 1000,
-  });
-  const first = point(0);
-  const commands = [`M ${first.x} ${first.y}`];
-  for (let index = 1; index < nodeCount; index += 1) {
-    const previous = point(index - 1);
-    const next = point(index);
-    const middleY = (previous.y + next.y) / 2;
-    commands.push(`C ${previous.x} ${middleY} ${next.x} ${middleY} ${next.x} ${next.y}`);
-  }
-  return commands.join(" ");
-}
-
 const STUDY_PLAN_STEP_DRAFT_FIELDS = ["action", "outcome", "check"] as const;
 
 export function getStudyPlanStepDraftErrors(draft: StudyPlanStepDraft): StudyPlanStepDraftErrors {
@@ -129,42 +111,31 @@ export function StudyPlanStepNavigation({
   const hasLockedSteps = steps.some((step) => getStudyPlanStepState(step.id, resolvedStepStates) === "locked");
   return <div className="study-plan-workspace__route-frame">
     {hasLockedSteps && <p className="study-plan-workspace__route-note">Các bước màu xám hiện chưa thể chọn.</p>}
-    <div className="study-plan-workspace__route-canvas">
-      {steps.length > 1 && <svg className="study-plan-workspace__route-rail" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
-        <path className="study-plan-workspace__route-line" d={studyPlanRouteRailPath(steps.length)} />
-      </svg>}
-      <ol className={`study-plan-workspace__steps ${steps.length > 1 ? "has-rail" : "is-single"} study-plan-workspace__step-route study-plan-workspace__step-nav`} aria-label="Các bước trong lộ trình cá nhân">
-        {steps.map((step, index) => {
-          const state = getStudyPlanStepState(step.id, resolvedStepStates);
-          const stateLabel = STUDY_PLAN_STEP_STATE_LABELS[state];
-          const selected = step.id === selectedStepId;
-          const canSelect = state !== "locked" && Boolean(onSelectStep);
-          const isAvailableStep = step.id === availableStepId;
-          const sideClass = index % 2 === 0 ? "left" : "right";
-          const distanceClass = index % 4 < 2 ? "far" : "near";
-          const calloutLabel = index === 0 ? "Bắt đầu" : "Bước tiếp theo";
-          return <li className={`study-plan-workspace__route-row study-plan-workspace__route-row--${sideClass}`} key={step.id}>
-            <div className={`study-plan-workspace__route-node-wrap study-plan-workspace__route-node-wrap--${sideClass} study-plan-workspace__route-node-wrap--${distanceClass}`}>
-              <button type="button"
-                className={`study-plan-workspace__route-node is-${state}${selected ? " is-selected" : ""}`}
-              aria-label={`Bước ${index + 1}: ${step.title} · ${stateLabel}${isAvailableStep ? ` · ${calloutLabel}` : ""}`}
-                aria-current={selected ? "step" : undefined}
-                disabled={!canSelect}
-                onClick={() => { if (canSelect) onSelectStep?.(step.id); }}>
-                <span>{index + 1}</span>
-              </button>
-            </div>
-            <div className={`study-plan-workspace__route-copy study-plan-workspace__route-copy--${sideClass}`}>
-              {isAvailableStep && <span className="study-plan-workspace__route-callout" aria-hidden="true">{calloutLabel}</span>}
-              <div aria-hidden="true">
-                {state === "completed" && <span className="study-plan-workspace__route-status is-completed">{stateLabel}</span>}
-                <strong>{step.title}</strong>
-              </div>
-            </div>
-          </li>;
-        })}
-      </ol>
-    </div>
+    <ol className="study-plan-workspace__steps study-plan-workspace__step-route study-plan-workspace__step-nav" aria-label="Các bước trong lộ trình cá nhân">
+      {steps.map((step, index) => {
+        const state = getStudyPlanStepState(step.id, resolvedStepStates);
+        const stateLabel = STUDY_PLAN_STEP_STATE_LABELS[state];
+        const selected = step.id === selectedStepId;
+        const canSelect = state !== "locked" && Boolean(onSelectStep);
+        const isAvailableStep = step.id === availableStepId;
+        const calloutLabel = index === 0 ? "Bắt đầu" : "Bước tiếp theo";
+        return <li className={`study-plan-workspace__route-row is-${state}`} key={step.id}>
+          <button type="button"
+            className={`study-plan-workspace__route-node is-${state}${selected ? " is-selected" : ""}`}
+            aria-label={`Bước ${index + 1}: ${step.title} · ${stateLabel}${isAvailableStep ? ` · ${calloutLabel}` : ""}`}
+            aria-current={selected ? "step" : undefined}
+            disabled={!canSelect}
+            onClick={() => { if (canSelect) onSelectStep?.(step.id); }}>
+            <span>{index + 1}</span>
+          </button>
+          <div className="study-plan-workspace__route-copy" aria-hidden="true">
+            <strong>{step.title}</strong>
+            {isAvailableStep && <span className="study-plan-workspace__route-callout">{calloutLabel}</span>}
+            {state === "completed" && <span className="study-plan-workspace__route-status is-completed">{stateLabel}</span>}
+          </div>
+        </li>;
+      })}
+    </ol>
   </div>;
 }
 
@@ -324,11 +295,13 @@ export function StudyPlanWorkspace({
         {plan?.origin === "manual" && <span className="study-plan-workspace__draft-label">Kế hoạch của bạn</span>}
       </div>
       {plan?.steps.length ? <div className="study-plan-workspace__plan-layout">
+        <StudyPlanStepNavigation steps={plan.steps} stepStates={stepStates ?? []} selectedStepId={selectedStep?.id ?? requestedStepId ?? ""}
+          onSelectStep={onSelectStep ? selectPlanStep : undefined} />
         {selectedStep && <section className="study-plan-workspace__selected-step" aria-labelledby="study-plan-workspace-selected-step-title">
           <div className="study-plan-workspace__selected-heading">
             <div>
               <p className="study-plan-workspace__eyebrow study-plan-workspace__step-position">
-                BƯỚC {selectedStepIndex + 1} / {plan.steps.length}
+                Bước {selectedStepIndex + 1} / {plan.steps.length}
               </p>
               <h3 id="study-plan-workspace-selected-step-title">{selectedStep.title}</h3>
             </div>
@@ -354,8 +327,6 @@ export function StudyPlanWorkspace({
           </dl>}
           {editingSelectedStep && stepSaveError && <p role="alert" className="study-plan-workspace__save-error">{stepSaveError}</p>}
         </section>}
-        <StudyPlanStepNavigation steps={plan.steps} stepStates={stepStates ?? []} selectedStepId={selectedStep?.id ?? requestedStepId ?? ""}
-          onSelectStep={onSelectStep ? selectPlanStep : undefined} />
       </div> : <p className="study-plan-workspace__empty-plan">Bắt đầu với nội dung của bạn, hoặc nhờ AI chia mục tiêu thành các bước rồi xem lại trước khi dùng.</p>}
       {(stepDraftDirty || editNotice) && <p role="status" className="study-plan-workspace__edit-notice">
         {editNotice || "Hãy lưu hoặc hủy thay đổi trước khi chuyển bước hoặc tạo lại lộ trình."}
@@ -369,31 +340,33 @@ export function StudyPlanWorkspace({
         <span>Cho phép gửi mục tiêu và nội dung đã kiểm tra để AI lập kế hoạch.</span>
       </label>}
       {planActionReason && <p className="study-plan-workspace__reason">{planActionReason}</p>}
-      {planStatus === "pending" && onCancelPlan && <button className="study-plan-workspace__cancel" type="button" onClick={onCancelPlan}>Hủy yêu cầu</button>}
-      {onGeneratePlan && <button className="study-plan-workspace__generate" type="button" aria-busy={planStatus === "pending"}
-        disabled={planStatus === "pending" || goal.trim().length < 3 || !durationValid || Boolean(planActionReason) || stepDraftDirty}
-        onClick={() => {
-          if (stepDraftDirty) {
-            setEditNotice("Hãy lưu hoặc hủy thay đổi trước khi chuyển bước hoặc tạo lại lộ trình.");
-            return;
-          }
-          if (editingSelectedStep) clearStepDraft();
-          onGeneratePlan();
-        }}>
-        {planStatus === "pending" ? "Đang chia mục tiêu…" : plan ? "Tạo lại bản nháp AI" : "Nhờ AI chia mục tiêu thành các bước"}
-      </button>}
-      {onEnterFreeStudy && <button className="study-plan-workspace__free-study" type="button"
-        disabled={freeStudyDisabled || planStatus === "pending"}
-        onClick={() => {
-          const entered = requestFreeStudyExit({
-            dirty: stepDraftDirty,
-            onEnter: onEnterFreeStudy,
-            onBlocked: () => setEditNotice("Hãy lưu hoặc hủy thay đổi bước học trước khi chuyển sang học tự do."),
-          });
-          if (entered && editingSelectedStep) clearStepDraft();
-        }}>
-        Học tự do
-      </button>}
+      <div className="study-plan-workspace__actions">
+        {planStatus === "pending" && onCancelPlan && <button className="study-plan-workspace__cancel" type="button" onClick={onCancelPlan}>Hủy yêu cầu</button>}
+        {onGeneratePlan && <button className="study-plan-workspace__generate" type="button" aria-busy={planStatus === "pending"}
+          disabled={planStatus === "pending" || goal.trim().length < 3 || !durationValid || Boolean(planActionReason) || stepDraftDirty}
+          onClick={() => {
+            if (stepDraftDirty) {
+              setEditNotice("Hãy lưu hoặc hủy thay đổi trước khi chuyển bước hoặc tạo lại lộ trình.");
+              return;
+            }
+            if (editingSelectedStep) clearStepDraft();
+            onGeneratePlan();
+          }}>
+          {planStatus === "pending" ? "Đang chia mục tiêu…" : plan ? "Tạo lại bản nháp AI" : "Nhờ AI chia mục tiêu thành các bước"}
+        </button>}
+        {onEnterFreeStudy && <button className="study-plan-workspace__free-study" type="button"
+          disabled={freeStudyDisabled || planStatus === "pending"}
+          onClick={() => {
+            const entered = requestFreeStudyExit({
+              dirty: stepDraftDirty,
+              onEnter: onEnterFreeStudy,
+              onBlocked: () => setEditNotice("Hãy lưu hoặc hủy thay đổi bước học trước khi chuyển sang học tự do."),
+            });
+            if (entered && editingSelectedStep) clearStepDraft();
+          }}>
+          Học tự do
+        </button>}
+      </div>
     </section>
   </section>;
 }

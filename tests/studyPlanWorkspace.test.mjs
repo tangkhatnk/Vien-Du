@@ -102,7 +102,7 @@ test("selected step position is truthful and plan generation is the single highl
     onGeneratePlan: () => {},
   });
 
-  assert.match(view, /class="[^"]*study-plan-workspace__step-position[^"]*">BƯỚC 2 \/ 3<\/p>/u);
+  assert.match(view, /class="[^"]*study-plan-workspace__step-position[^"]*">Bước 2 \/ 3<\/p>/u);
   assert.equal((view.match(/class="study-plan-workspace__generate"/gu) ?? []).length, 1);
   assert.doesNotMatch(view, /class="[^"]*\bprimary\b[^"]*"/u);
 });
