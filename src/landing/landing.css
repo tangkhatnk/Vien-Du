@@ -81,38 +81,47 @@
   font-size: var(--text-md);
 }
 
-/* Hero: the scene fills the first screen, the words are written in its sky. */
-.landing-hero.journey-hero {
-  position: relative;
-  height: max(520px, calc(100svh - 64px));
-  margin: 0;
+/* The scene fills the first screen, the words are written in its sky. */
+.ride__stage { --hero-height: max(520px, calc(100svh - 64px)); position: relative; }
+
+.ride__scene {
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--hero-height);
   overflow: hidden;
-  border: 0;
   background: var(--art-sky-high);
 }
 
-.landing-hero .journey-hero__scene,
-.landing-hero .travel-scene,
-.landing-hero .journey-hero__scene .travel-scene .travel-world {
+.ride__scene :is(.travel-toolbar, .travel-caption),
+.ride__dusk,
+.ride__fog,
+.landing-stage__away { display: none; }
+
+.ride__scene .travel-scene,
+.ride__scene .travel-scene .travel-world {
   position: absolute;
   inset: 0;
   height: auto;
   min-height: 0;
+  aspect-ratio: auto;
+  border: 0;
+  border-radius: 0;
   background: none;
 }
 
-.landing-hero .travel-world > * { translate: 0 clamp(50px, 13svh, 130px); }
+.ride__scene .travel-world > * { translate: 0 var(--ride-drop, clamp(50px, 13svh, 130px)); }
 
-/* One entrance: the train pulls in as the page opens. */
-.landing-hero .travel-train-overlay { animation: landing-arrive 1900ms cubic-bezier(0.16, 0.84, 0.3, 1) both; }
+/* GSAP turns the wheels and moves the train here; the app's own loops stay out of it. */
+.landing :is(.travel-wheel, .travel-train-motion) { animation: none; }
+/* GSAP writes SVG transforms around the wheel itself; a CSS origin would shift them twice. */
+.landing .travel-wheel { transform-box: view-box; transform-origin: 0 0; }
 
-@keyframes landing-arrive {
-  from { translate: -75vw clamp(50px, 13svh, 130px); }
+.landing-hero {
+  position: relative;
+  height: var(--hero-height);
 }
 
 .landing-hero__sign {
-  position: relative;
-  z-index: 1;
   display: grid;
   justify-items: start;
   gap: var(--space-4);
@@ -246,7 +255,7 @@
 
 .landing-source__name svg { width: 18px; height: 18px; color: var(--text-muted); }
 .landing-source__name span { margin-left: auto; color: var(--success); font-size: var(--text-xs); }
-.landing-source mark { padding: 1px 3px; border-radius: 4px; background: var(--accent-soft); color: var(--accent-text); }
+.landing-source mark { padding: 1px 3px; border-radius: 4px; background: linear-gradient(var(--accent-soft), var(--accent-soft)) 0 0 / 100% 100% no-repeat; color: var(--accent-text); }
 
 .landing-question {
   width: 82%;
@@ -319,8 +328,8 @@
   .landing .topbar nav { display: none; }
   .landing .brand { display: inline-flex; }
   .landing .brand-name { display: inline; }
-  .landing-hero.journey-hero { height: max(540px, calc(100svh - 56px)); }
-  .landing-hero .travel-world > *,
+  .ride__stage { --hero-height: max(540px, calc(100svh - 56px)); }
+  .ride__scene .travel-world > *,
   .landing-stage .quiet-focus-canvas__scene .travel-world > * { scale: 1.6; transform-origin: 50% 60%; }
   .landing-hero__action { display: grid; width: 100%; }
   .landing-hero__action .primary { width: 100%; }
@@ -331,6 +340,75 @@
   .landing-footer nav { margin-left: calc(-1 * var(--space-3)); }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .landing-hero .travel-train-overlay { animation: none; }
+/*
+ * The ride (added by useRide on wide screens with motion allowed): one sticky stage,
+ * the scene behind it, and every section a layer that fades in at its own stop.
+ */
+.landing--ride .ride { height: 640svh; }
+
+.landing--ride .ride__stage {
+  position: sticky;
+  top: 64px;
+  height: calc(100svh - 64px);
+  overflow: hidden;
+}
+
+.landing--ride .ride__scene { height: 100%; }
+.landing--ride :is(.ride__dusk, .ride__fog) { display: block; position: absolute; inset: 0; opacity: 0; }
+.landing--ride .ride__fog {
+  background: radial-gradient(ellipse 60% 55% at 46% 74%, color-mix(in srgb, var(--art-fog) 55%, transparent), var(--art-fog) 82%);
+}
+
+.landing--ride .ride__stage > section {
+  position: absolute;
+  inset: 0;
+  height: auto;
+  min-height: 0;
+  padding: clamp(24px, 6svh, 60px) 0 0;
+  align-content: start;
+  background: none;
+}
+
+/* Layers further down the line must not cover the hero's button. */
+.landing--ride .ride__stage > .landing-section { pointer-events: none; }
+.landing--ride .ride__stage > .landing-hero { z-index: 1; pointer-events: none; }
+.landing--ride .landing-hero__action { pointer-events: auto; }
+.landing--ride .landing-hero__sign { padding-top: 0; }
+
+.landing--ride .ride__stage > .landing-section > .landing-wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: clamp(32px, 5vw, 72px);
+  align-items: start;
+}
+
+.landing--ride .landing-copy { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); margin: 0; order: 0; }
+.landing--ride .landing-copy > p,
+.landing--ride .landing-points { color: var(--text); }
+.landing--ride :is(.landing-points li, .landing-facts > div) { border-color: color-mix(in srgb, var(--text) 22%, transparent); }
+.landing--ride .landing-facts dt { color: var(--text); }
+.landing--ride .landing-copy.art-night { --text: #ecf4f2; }
+.landing--ride .landing-copy.art-day { --text: #0c3138; }
+.landing--ride .landing-copy:is(.art-night, .art-day) h2 { color: var(--text); }
+
+/* The scene outside is the stage now, so the focus stop keeps only its words and clock. */
+.landing--ride .landing-stage.quiet-focus-canvas__stage { height: auto; border-radius: 0; background: none; overflow: visible; }
+.landing--ride .landing-stage .quiet-focus-canvas__scene { display: none; }
+.landing--ride .landing-stage .quiet-focus-canvas__panel { padding: 0; }
+.landing--ride .landing-stage__away {
+  display: block;
+  margin-top: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border-radius: 999px;
+  background: var(--danger-soft);
+}
+.landing--ride .landing-stage .quiet-focus-canvas__panel .landing-stage__away { color: var(--danger); }
+
+.landing--ride .landing-map .overhead-viewport { max-height: 50svh; box-shadow: var(--shadow-md); }
+
+/* Laptop heights: smaller cards, and the facts the ticket already shows step aside. */
+@media (max-height: 800px) {
+  .landing--ride .ride__card { zoom: 0.8; }
+  .landing--ride .landing-facts { display: none; }
+  .landing--ride .landing-map .overhead-viewport { max-height: 58svh; }
 }
