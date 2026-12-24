@@ -910,7 +910,7 @@ it("projects an audited correction consistently while preserving raw settlement,
   expect(stale.statusCode).toBe(409);
   expect(stale.json()).toMatchObject({ title: "Dữ liệu đã thay đổi.",
     type: "https://api.pomodoro-focus.com/errors/conflict",
-    detail: "Dữ liệu đã thay đổi hoặc đã có sẵn. Hãy tải lại rồi thử lại." });
+    detail: "Buổi học đã được chỉnh sửa. Hãy tải lại rồi thử lại." });
   expect((await app.inject({ method: "PATCH", url: `/api/v1/admin/sessions/${id}`, headers,
     payload: { expectedVersion: 2, reason: "Not an admin", changes: { distractions: 3 } } })).statusCode).toBe(403);
 });
@@ -1109,6 +1109,7 @@ it("grades against a corrected topic while rejecting quiz questions from the sta
   const staleQuiz = await app.inject({ method: "POST", url: "/api/v1/adventure/quiz", headers,
     payload: { sessionId: id, answers: [{ id: questionId, selected: 1 }] } });
   expect(staleQuiz.statusCode).toBe(409);
+  expect(staleQuiz.json().detail).toBe("Chủ đề buổi học đã thay đổi. Hãy tải lại trước khi chấm bài.");
   const correctQuiz = await app.inject({ method: "POST", url: "/api/v1/adventure/quiz", headers,
     payload: { sessionId: id, answers: [{ id: historyQuestion.id, selected: 1 }] } });
   expect(correctQuiz.statusCode).toBe(200);
