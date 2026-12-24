@@ -19,6 +19,15 @@ test("the hub leads with the next-trip ticket and its start button, extras follo
   assert.ok(station.indexOf("<StudyWorkspaceSettings") < customize);
 });
 
+test("each session document is listed once, and exercises get their own row below both columns", () => {
+  assert.match(app, /const materialsWithoutSource = materials\.filter\(\(file\) => !sources\.some\(\(source\) => isMaterialOfSource\(file, source\)\)\)/u);
+  assert.doesNotMatch(station, /\{materials\.map\(/u);
+  const quiz = station.indexOf('<section className="panel form departure-quiz"');
+  const exercises = station.indexOf('<details className="trip-exercises">');
+  assert.ok(quiz !== -1 && exercises > station.indexOf("</section>", quiz), "exercises follow the quiz column");
+  assert.ok(station.indexOf("<StudyExercisePreparationEditor") > exercises);
+});
+
 test("anything that blocks the start, or a focus hand-off into the extras, opens the disclosure", () => {
   assert.match(app, /tripCustomizeNeedsAttention = studyGuideNeedsConfirmation \|\| Boolean\(materialProgress\) \|\|\s*!canStartSessionWithQuizReview\(quizCount, skipQuizReview\)/u);
   assert.match(app, /if \(node && tripCustomizeAttention\.current\) node\.open = true;/u);
