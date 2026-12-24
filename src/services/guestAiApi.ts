@@ -41,7 +41,7 @@ function storedCredential(): GuestAiCredential | null {
   if (!cachedCredential) return null;
   if (Date.parse(cachedCredential.expiresAt) <= Date.now()) {
     removeStoredCredential();
-    throw new ApiError(401, "Phiên AI riêng tư đã hết hạn. Hãy tạo lại bộ câu hỏi hoặc bài tập.");
+    throw new ApiError(401, "Lượt dùng AI đã hết hạn. Hãy tạo lại bộ câu hỏi hoặc bài tập.");
   }
   return cachedCredential;
 }
@@ -51,7 +51,7 @@ async function issueCredential(): Promise<GuestAiCredential> {
     credentialRequest = post<GuestAiCredential>("/ai/guest/credential", {}, false)
       .then((credential) => {
         if (!validCredential(credential) || Date.parse(credential.expiresAt) <= Date.now())
-          throw new ApiError(502, "Máy chủ chưa cấp được phiên AI riêng tư hợp lệ.");
+          throw new ApiError(502, "Chưa kết nối được với AI. Hãy thử lại.");
         cachedCredential = credential;
         try {
           browserSessionStorage()?.setItem(storageKey, JSON.stringify(credential));
@@ -82,7 +82,7 @@ export async function requestGuestAi<T>(path: string, init: RequestInit = {}): P
   } catch (error) {
     if (error instanceof ApiError && error.status === 401) {
       removeStoredCredential();
-      throw new ApiError(401, "Phiên AI riêng tư đã hết hạn. Hãy tạo lại bộ câu hỏi hoặc bài tập.");
+      throw new ApiError(401, "Lượt dùng AI đã hết hạn. Hãy tạo lại bộ câu hỏi hoặc bài tập.");
     }
     throw error;
   }

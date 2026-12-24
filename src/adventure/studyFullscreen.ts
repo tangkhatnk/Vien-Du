@@ -54,7 +54,7 @@ const messages: Record<StudyFullscreenStatus, string> = {
   pending: "Đang bật toàn màn hình…",
   active: "",
   unsupported:
-    "Toàn màn hình không khả dụng trên trình duyệt này. Bạn vẫn có thể học.",
+    "Trình duyệt này không hỗ trợ toàn màn hình. Bạn vẫn có thể học.",
   failed: "Không bật được toàn màn hình. Bạn vẫn có thể học và thử lại.",
 };
 

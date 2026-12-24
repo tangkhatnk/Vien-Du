@@ -37,11 +37,11 @@ export function AuthForm({ busy, blocked, disableRegistration, lockedEmail, onAu
     <div className="auth-stub ticket-stub-surface">
       <div className="auth-ticket-art" aria-hidden="true"><span>Viễn Du</span><span><SparkIcon /></span><span>Học một chút,<br />đi thật xa</span></div>
       <div className="auth-stub-copy" key={mode}>
-        <h2 id="auth-title">{lockedEmail ? "Tiếp nối hành trình." : registration ? "Giữ lại mọi chặng đường bạn đi." : "Mừng bạn quay lại."}</h2>
+        <h2 id="auth-title">{lockedEmail ? "Đăng nhập lại để học tiếp." : registration ? "Tạo tài khoản để giữ tiến độ." : "Mừng bạn quay lại."}</h2>
         <p>{registration ? "Chỉ một phút để tạo tài khoản. Tiến độ sẽ đi cùng bạn sang thiết bị khác." : "Đăng nhập để mở lại toa tàu, tài liệu và tiến độ của bạn."}</p>
       </div>
-      <ul className="auth-benefits"><li>Lưu tiến độ theo tài khoản</li><li>Mở lại toa tàu trên thiết bị khác</li><li>Nhìn lại nhịp học của mình</li></ul>
-      <button type="button" className="auth-guest-link" onClick={onContinue}>Tiếp tục khám phá ga chính</button>
+      <ul className="auth-benefits"><li>Lưu tiến độ theo tài khoản</li><li>Mở lại toa tàu trên thiết bị khác</li><li>Xem lại các buổi đã học</li></ul>
+      <button type="button" className="auth-guest-link" onClick={onContinue}>Học tiếp không cần tài khoản</button>
     </div>
     <span className="auth-tear" aria-hidden="true" />
     <form className="form auth-form" noValidate aria-busy={busy} onSubmit={event => {
@@ -89,10 +89,10 @@ export function AuthForm({ busy, blocked, disableRegistration, lockedEmail, onAu
           {errorText("confirmation")}
         </label>
       </>}
-      {blocked && <p className="auth-lock-note" role="status">Hãy lưu phiên khách đang chạy trước khi đổi tài khoản. Hành trình hiện tại vẫn được giữ.</p>}
-      {lockedEmail && <p className="auth-lock-note">Đăng nhập lại tài khoản này để tiếp tục đồng bộ phiên đang học.</p>}
-      <button className="primary auth-submit" type="submit" disabled={disabled}>{busy ? "Đang kết nối…" : registration ? "Tạo tài khoản và lên tàu" : "Đăng nhập"}</button>
-      <p className="auth-privacy-note">Email và mật khẩu không xuất hiện trong lịch sử chuyến đi công khai. Xem mục Dữ liệu và quyền riêng tư ở cuối trang.</p>
+      {blocked && <p className="auth-lock-note" role="status">Hãy kết thúc và lưu buổi học đang chạy trước khi đổi tài khoản. Hành trình hiện tại vẫn được giữ.</p>}
+      {lockedEmail && <p className="auth-lock-note">Đăng nhập lại tài khoản này để tiếp tục đồng bộ buổi học đang chạy.</p>}
+      <button className="primary auth-submit" type="submit" disabled={disabled}>{busy ? "Đang kết nối…" : registration ? "Tạo tài khoản" : "Đăng nhập"}</button>
+      <p className="auth-privacy-note">Email và mật khẩu không hiện trong lịch sử chung. Xem mục Dữ liệu và quyền riêng tư ở cuối trang.</p>
     </form>
   </section>;
 }

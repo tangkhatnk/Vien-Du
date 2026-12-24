@@ -85,7 +85,7 @@ test("report view names its aggregate scope and provides the matching CSV", () =
   }));
 
   assert.match(html, /<h1[^>]*>Báo cáo tổng hợp<\/h1>/u);
-  assert.match(html, /Số chuyến học/u);
+  assert.match(html, /Số buổi học/u);
   assert.match(html, /Thời gian tập trung/u);
   assert.match(html, /Xu hướng hàng ngày/u);
   assert.match(html, /Thời gian tập trung/u);
@@ -155,9 +155,9 @@ test("a truncated public report explains the sample limit without exposing sourc
     onDaysChange() {},
   }));
 
-  assert.match(html, /Đã phân tích 5\.000 trên 6\.200 phiên khớp trong 7 ngày gần nhất/u);
-  assert.match(html, /Phân tích tối đa 5\.000 phiên/u);
-  assert.match(html, /số liệu, biểu đồ, bảng và CSV chỉ tính phần này/u);
+  assert.match(html, /Báo cáo tính 5\.000 trên 6\.200 buổi học trong 7 ngày gần nhất/u);
+  assert.match(html, /tối đa 5\.000 buổi/u);
+  assert.match(html, /Số liệu, biểu đồ, bảng và tệp CSV chỉ tính phần này/u);
   assert.doesNotMatch(html, /PRIVATE|learner@example\.test|exam answer key|classmate name/u);
 });
 
@@ -201,7 +201,7 @@ test("an empty report period shows one empty state with one action instead of ze
   const html = renderToStaticMarkup(React.createElement(component.PublicReportContent, {
     report: emptyReport, days: 7, loading: false, error: null, onRetry() {}, onDaysChange() {}, onStart() {},
   }));
-  assert.match(html, /<h2>Chưa có chuyến học nào trong 7 ngày qua<\/h2>/u);
+  assert.match(html, /<h2>Chưa có buổi học nào trong 7 ngày qua<\/h2>/u);
   assert.equal(html.match(/<button/gu)?.length, 1);
   assert.doesNotMatch(html, /public-report__stats|public-report__chart-grid|<table/u);
   assert.match(html, /7:00 sáng giờ Việt Nam/u);

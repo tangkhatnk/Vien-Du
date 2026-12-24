@@ -60,5 +60,5 @@ test("the rail is decorative because the phase label states the same facts", () 
 
 test("icon-only focus controls keep spoken names and the finish action keeps its words", () => {
   assert.match(focusView, /className="focus-icon-button"[\s\S]{0,200}?aria-label=\{studyFullscreen\.isFullscreen \? "Thoát toàn màn hình" : "Toàn màn hình"\}/u);
-  assert.match(focusView, /className="focus-finish"[\s\S]{0,120}?<FlagIcon \/>Kết thúc và lưu phiên/u);
+  assert.match(focusView, /className="focus-finish"[\s\S]{0,120}?<FlagIcon \/>Kết thúc và lưu buổi học/u);
 });

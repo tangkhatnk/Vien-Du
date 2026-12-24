@@ -292,7 +292,7 @@ test("workspace source consent revokes atomically with saved content before publ
   const notesStart = app.indexOf("<StudyNotesInput value={documentText}");
   const notesEnd = app.indexOf("disabled={busy || studyGuideNeedsConfirmation", notesStart);
   const notesChange = app.slice(notesStart, notesEnd);
-  const sourceStart = app.indexOf("textareaLabel={`Nội dung nguồn");
+  const sourceStart = app.indexOf("textareaLabel={`Nội dung tài liệu");
   const sourceEnd = app.indexOf("}} />", sourceStart);
   const sourceEdit = app.slice(sourceStart, sourceEnd);
 
@@ -521,8 +521,8 @@ test("disabled personal Start explains a missing goal or stale/locked step with 
   assert.match(startPanel, /aria-describedby=\{studyPlanStartBlockReason \? "study-plan-start-block-reason" : undefined\}/u);
   assert.match(startPanel, /id="study-plan-start-block-reason"[\s\S]*?role="status"/u);
   assert.match(startPanel, /<p className="material-hint" id="study-plan-start-block-reason" role="status">\{studyPlanStartBlockReason\}<\/p>/u);
-  assert.match(app, /"Nhập mục tiêu học ít nhất 3 ký tự để bật nút bắt đầu\."/u);
-  assert.match(app, /"Bước này chưa mở hoặc bản nháp đã cũ/u);
+  assert.match(app, /"Viết mục tiêu từ 3 ký tự trở lên để bắt đầu\."/u);
+  assert.match(app, /"Bước này chưa mở hoặc đã thay đổi/u);
   assert.match(startPanel, /document\.getElementById\("study-workspace-goal"\).*?\.focus\(\)/u);
   assert.match(startPanel, /Chọn bước đang mở/u);
   assert.match(startPanel, /selectStudyPlanStep\(firstStartableStudyPlanStep\.id, selectedStudyPlan\.id\)/u);
@@ -718,7 +718,7 @@ test("active focus uses the quiet canvas without moving the session controls or 
   assert.match(focus, /details=\{/u);
   assert.match(focus, /setConfirm\("finish"\)/u);
   assert.match(focus, /studyFullscreen\.toggle/u);
-  assert.match(focus, /active\.state === "away"[\s\S]*?role="status"[\s\S]*?Đang rời phiên/u);
+  assert.match(focus, /active\.state === "away"[\s\S]*?role="status"[\s\S]*?Bạn đang rời màn hình học/u);
   assert.doesNotMatch(focus, /<FlipClock/u);
 });
 

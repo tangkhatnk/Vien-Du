@@ -10,7 +10,7 @@ export const nav = [
   { id: "station", icon: <TrainTrack {...navIcon} />, label: "Hành trình", mobileLabel: "Hành trình" },
   { id: "library", icon: <Library {...navIcon} />, label: "Thư viện ôn tập", mobileLabel: "Tài liệu" },
   { id: "journal", icon: <NotebookPen {...navIcon} />, label: "Nhật ký học tập", mobileLabel: "Nhật ký" },
-  { id: "experiments", icon: <RotateCcwClock {...navIcon} />, label: "Lịch sử phiên học", mobileLabel: "Lịch sử" },
+  { id: "experiments", icon: <RotateCcwClock {...navIcon} />, label: "Lịch sử chung", mobileLabel: "Lịch sử" },
   { id: "report", icon: <ChartColumn {...navIcon} />, label: "Báo cáo", mobileLabel: "Báo cáo" },
 ];
 
@@ -26,8 +26,8 @@ const pageNames: Record<string, string> = {
   map: "Bản đồ hành trình",
   carriage: "Toa của tôi",
   ticket: "Chuẩn bị",
-  focus: "Chuyến đang chạy",
-  summary: "Thành quả",
+  focus: "Đang học",
+  summary: "Kết quả buổi học",
   account: "Tài khoản",
   admin: "Quản trị",
 };
@@ -105,7 +105,7 @@ export function AdventureTopbar({ view, station, firstUseNeedsWorkspace, user, o
             ? "Trực tuyến"
             : needsLogin
               ? "Đăng nhập lại"
-              : "Đang offline"}
+              : "Mất kết nối"}
         </span>
         <button
           type="button"

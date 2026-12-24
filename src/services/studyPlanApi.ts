@@ -31,7 +31,7 @@ export async function buildStudyPlanRequest(input: StudyPlanRequestInput): Promi
   const goal = input.goal.trim();
   if (goal.length < 3 || goal.length > 500) throw new Error("Mục tiêu cần từ 3 đến 500 ký tự.");
   if (!Number.isSafeInteger(input.preferredMinutes) || input.preferredMinutes < 1 || input.preferredMinutes > 240)
-    throw new Error("Thời lượng cần là số nguyên từ 1 đến 240 phút.");
+    throw new Error("Thời lượng phải là số nguyên từ 1 đến 240 phút.");
 
   const topicValue = input.topic?.trim();
   const levelValue = input.level?.trim();
@@ -48,17 +48,17 @@ export async function buildStudyPlanRequest(input: StudyPlanRequestInput): Promi
   };
   if (input.includeSource) {
     if (!input.source || !input.source.reviewed)
-      throw new Error("Chỉ có thể gửi nguồn bạn đã kiểm tra và chủ động chọn.");
+      throw new Error("Chỉ có thể gửi tài liệu bạn đã kiểm tra và tự chọn.");
     const sourceText = input.source.text;
     const nonWhitespaceLength = Array.from(sourceText).filter((character) => !/\s/u.test(character)).length;
     if (sourceText.length > 50_000 || nonWhitespaceLength < 10)
-      throw new Error("Nguồn cần có từ 10 đến 50.000 ký tự đã kiểm tra.");
+      throw new Error("Tài liệu đã kiểm tra cần có từ 10 đến 50.000 ký tự.");
     request.sourceText = sourceText;
     request.sourceFingerprint = await fingerprint(sourceText);
   }
 
   if (new TextEncoder().encode(JSON.stringify(request)).byteLength > REQUEST_BODY_LIMIT_BYTES)
-    throw new Error("Yêu cầu lập kế hoạch vượt giới hạn dung lượng.");
+    throw new Error("Nội dung gửi để lập kế hoạch quá dài. Hãy rút gọn tài liệu.");
   return request;
 }
 

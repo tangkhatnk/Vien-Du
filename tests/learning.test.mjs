@@ -103,8 +103,8 @@ test('focus explanation adds duration and interruption context without changing 
   assert.equal(uninterrupted.focusPercent, interrupted.focusPercent);
   assert.equal(uninterrupted.focusLabel, interrupted.focusLabel);
   assert.match(interrupted.focusExplanation, /1 phút 40 giây/);
-  assert.match(uninterrupted.focusExplanation, /rời phiên 0 lần/);
-  assert.match(interrupted.focusExplanation, /rời phiên 3 lần/);
+  assert.match(uninterrupted.focusExplanation, /rời màn hình học 0 lần/);
+  assert.match(interrupted.focusExplanation, /rời màn hình học 3 lần/);
   assert.match(interrupted.focusExplanation, /80%/);
   assert.match(interrupted.focusExplanation, /tắt thông báo/i);
 });
@@ -113,7 +113,7 @@ test('no quiz gives no quiz percentage or knowledge claim', () => {
   const result = analyzeSession(session());
 
   assert.equal(result.quizPercent, null);
-  assert.equal(result.knowledgeLabel, 'Chưa có dữ liệu quiz');
+  assert.equal(result.knowledgeLabel, 'Chưa làm câu hỏi ôn tập');
 });
 
 test('score-only legacy quizzes retain the percentage but make no topic claim', () => {
@@ -121,7 +121,7 @@ test('score-only legacy quizzes retain the percentage but make no topic claim', 
   const result = analyzeSession(session({ quiz: oldQuiz }));
 
   assert.equal(result.quizPercent, 75);
-  assert.equal(result.knowledgeLabel, 'Có điểm quiz nhưng thiếu dữ liệu theo từng câu');
+  assert.equal(result.knowledgeLabel, 'Có điểm nhưng thiếu chi tiết từng câu');
   assert.deepEqual(knowledgeGaps(oldQuiz), []);
 });
 
@@ -136,7 +136,7 @@ test('perfect detailed quizzes distinguish quiz evidence from a mastery claim', 
   const result = analyzeSession(session({ quiz }));
 
   assert.equal(result.quizPercent, 100);
-  assert.equal(result.knowledgeLabel, 'Không ghi nhận câu sai trong quiz này');
+  assert.equal(result.knowledgeLabel, 'Không có câu sai trong lượt này');
   assert.deepEqual(knowledgeGaps(quiz), []);
 });
 

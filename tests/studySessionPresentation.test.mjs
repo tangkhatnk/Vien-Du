@@ -42,7 +42,7 @@ test("summary opens with the train arriving and hangs the session results under 
 test("the result board keeps the four session metrics and says XP is not mastery", () => {
   const board = between(presentation, "export function SessionResultBoard", "\n}\n");
   assert.match(board, /<dl className="summary-stats">/u);
-  for (const label of ["Thời gian tập trung", "Nỗ lực học", "Số lần xao nhãng", "Trạng thái"]) {
+  for (const label of ["Thời gian tập trung", "Điểm kinh nghiệm", "Số lần xao nhãng", "Trạng thái"]) {
     assert.match(board, new RegExp(`<dt>${label}</dt>`, "u"));
   }
   assert.match(board, /không đo mức độ thành thạo/u);

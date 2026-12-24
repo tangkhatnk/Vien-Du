@@ -582,7 +582,7 @@ test("free-study return chooses the next open step and rotates a consumed candid
     ...free,
     completedStepReceipts: [{ planId: plan.id, stepId: "step-one", sessionId: "finished-one", completedAt: 2_500 }],
     workspaceDrafts: [...free.workspaceDrafts, {
-      sessionId: "candidate-one", planId: plan.id, stepId: "step-one", notes: "Đã lưu ở phiên trước.", sources: [], materials: [], updatedAt: 2_500,
+      sessionId: "candidate-one", planId: plan.id, stepId: "step-one", notes: "Đã lưu ở buổi học trước.", sources: [], materials: [], updatedAt: 2_500,
     }, {
       sessionId: "candidate-two", planId: plan.id, stepId: "step-two", notes: "Ghi chú của bước hai.",
       sources: [{ id: "source-two", name: "Bước hai.txt", text: "Nguồn của bước hai.", source: "notes", requiresReview: false, reviewed: true }],
@@ -606,7 +606,7 @@ test("free-study return chooses the next open step and rotates a consumed candid
   assert.equal(returned.plans[0].steps[1].plannedSessionId, "candidate-two-retry");
   assert.equal(findStudyWorkspaceDraft(returned, {
     sessionId: "candidate-one", planId: plan.id, stepId: "step-one",
-  })?.notes, "Đã lưu ở phiên trước.");
+  })?.notes, "Đã lưu ở buổi học trước.");
   assert.equal(findStudyWorkspaceDraft(returned, {
     sessionId: "candidate-two-retry", planId: plan.id, stepId: "step-two",
   })?.notes, "Ghi chú của bước hai.");
@@ -1040,7 +1040,7 @@ test("workspace draft bounds reject oversized notes with a recoverable message",
     sources: [],
     materials: [],
     updatedAt: 4_000,
-  }), /Nội dung vượt giới hạn lưu/u);
+  }), /Nội dung buổi học quá dài/u);
 });
 
 test("selected plan step patches save bounded content without changing duration or candidate", () => {

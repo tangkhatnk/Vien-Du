@@ -224,7 +224,7 @@ export function useStudyExerciseFlow(options: StudyExerciseFlowOptions) {
         setAvailabilityMessage({
           ownerId: input.ownerId,
           sessionId: input.sessionId,
-          message: "Nguồn đã lưu không còn khớp với bộ câu hỏi. Hãy kiểm tra nguồn rồi tạo bộ mới.",
+          message: "Tài liệu đã lưu không còn khớp với bộ câu hỏi. Hãy kiểm tra tài liệu rồi tạo bộ mới.",
         });
         void invalidateStudyExercises(input.sessionId, storedRequestId, undefined, input.ownerId === "guest").catch(() => {});
         return;
@@ -239,13 +239,13 @@ export function useStudyExerciseFlow(options: StudyExerciseFlowOptions) {
           sessionId: input.sessionId,
           message: input.ownerId === "guest" && hasHttpStatus(reason, 404)
             ? input.targetView === "summary"
-              ? "Bộ bài tập AI riêng tư không còn. Hãy mở vé để chuẩn bị lại cho buổi sau."
-              : "Bộ bài tập AI riêng tư không còn. Sau khi kết thúc phiên này, hãy mở vé để chuẩn bị lại."
+              ? "Bộ bài tập AI không còn dùng được. Hãy mở vé để chuẩn bị lại cho buổi sau."
+              : "Bộ bài tập AI không còn dùng được. Học xong buổi này, hãy mở vé để chuẩn bị lại."
             : input.ownerId === "guest" && hasHttpStatus(reason, 401)
               ? input.targetView === "summary"
-                ? "Phiên AI riêng tư đã hết hạn. Kết quả đã lưu vẫn còn; hãy mở vé mới để tạo bộ bài khác."
-                : "Phiên AI riêng tư đã hết hạn. Bạn có thể tiếp tục phiên này; sau khi kết thúc, mở vé để chuẩn bị lại bộ bài."
-            : "Chưa tải được bộ bài tập riêng tư. Kết nối lại rồi mở lại phiên học.",
+                ? "Bộ bài tập AI đã hết hạn. Kết quả đã lưu vẫn còn; hãy mở vé mới để tạo bộ bài khác."
+                : "Bộ bài tập AI đã hết hạn. Bạn vẫn học tiếp được; học xong, hãy mở vé để chuẩn bị bộ mới."
+            : "Chưa tải được bộ bài tập. Hãy kiểm tra mạng rồi mở lại buổi học.",
         });
     }
   }, [setPreparation]);
@@ -359,7 +359,7 @@ export function useStudyExerciseFlow(options: StudyExerciseFlowOptions) {
     const current = optionsRef.current;
     const ownerId = current.ownerId;
     if ((ownerId !== "guest" && !current.authenticated) || current.needsLogin || input.plannedSessionId !== current.plannedSessionId)
-      throw new Error("Hãy mở lại vé để chuẩn bị bài tập riêng tư.");
+      throw new Error("Hãy mở lại vé để chuẩn bị bài tập.");
 
     const request: PendingStudyExerciseRequest = {
       ownerId,
@@ -463,7 +463,7 @@ export function useStudyExerciseFlow(options: StudyExerciseFlowOptions) {
       setAvailabilityMessage({
         ownerId: pendingRequest.ownerId,
         sessionId: plannedSessionId,
-        message: "Nguồn tài liệu đã thay đổi. Yêu cầu bài tập cũ đã bị hủy; hãy xác nhận nguồn mới.",
+        message: "Tài liệu đã thay đổi nên yêu cầu tạo bài tập cũ đã bị hủy. Hãy xác nhận lại tài liệu.",
       });
       return;
     }
@@ -475,7 +475,7 @@ export function useStudyExerciseFlow(options: StudyExerciseFlowOptions) {
         setAvailabilityMessage({
           ownerId: optionsRef.current.ownerId,
           sessionId: plannedSessionId,
-          message: "Nguồn tài liệu đã thay đổi. Bộ câu hỏi cũ đã bị hủy; hãy xác nhận nguồn mới.",
+          message: "Tài liệu đã thay đổi nên bộ câu hỏi cũ đã bị hủy. Hãy xác nhận lại tài liệu.",
         });
       }
       return;

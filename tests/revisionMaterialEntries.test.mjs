@@ -48,7 +48,7 @@ test("library collection includes current, saved, and historical notes while exc
       { sessionId: "deleted-draft", planId: "plan-b", stepId: "step-b", notes: "Không được hiện bản nháp đã gỡ.", sources: [source({ id: "deleted-source" })], materials: [] },
     ],
     history: [
-      { sessionId: "history-session", planId: null, stepId: null, notes: "Ghi chú của phiên đã học.", sources: [], materials: [] },
+      { sessionId: "history-session", planId: null, stepId: null, notes: "Ghi chú của buổi học đã học.", sources: [], materials: [] },
       { sessionId: "deleted-history", planId: null, stepId: null, notes: "Không được hiện ghi chú đã gỡ.", sources: [], materials: [] },
     ],
   }, ["deleted-draft", "deleted-history"]);

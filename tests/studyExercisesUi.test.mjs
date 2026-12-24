@@ -128,13 +128,13 @@ test("cancel aborts extraction and ignores its late file result", async () => {
 
   assert.equal(currentState.extracting, true);
   assert.equal(extractionOptions.maxTextChars, 20_000);
-  controller.cancel("Đã hủy trích xuất.");
+  controller.cancel("Đã hủy đọc tệp.");
   assert.equal(signal.aborted, true);
   finishExtraction({ name: "exercise.pdf", text: "STALE OCR TEXT", status: "extracted", message: "Đã trích xuất." });
   await pending;
 
   assert.equal(currentState.text, "");
-  assert.equal(currentState.message, "Đã hủy trích xuất.");
+  assert.equal(currentState.message, "Đã hủy đọc tệp.");
   controller.dispose();
 });
 
@@ -208,7 +208,7 @@ test("a newly rendered session context rejects late extraction before effects ab
 
 test("reviewed extraction edits are what explicit append or replace actions apply", async () => {
   const controller = new StudyExerciseTextImportController(() => {}, async file => ({
-    name: file.name, text: "OCR output to review", status: "extracted", message: "Đã trích xuất nội dung từ tệp.",
+    name: file.name, text: "OCR output to review", status: "extracted", message: "Đã đọc nội dung tệp.",
   }));
 
   await controller.start({ name: "exercise.png" }, { plannedSessionId: "session-a", mode: "provided" });
@@ -233,7 +233,7 @@ test("file import controls send file, cancel, edit and apply interactions to the
         name: file.name,
         text: "OCR draft",
         status: "extracted",
-        message: "Đã trích xuất nội dung từ tệp.",
+        message: "Đã đọc nội dung tệp.",
       });
     });
   });
@@ -241,7 +241,7 @@ test("file import controls send file, cancel, edit and apply interactions to the
     state,
     disabled: false,
     onFileSelected: file => { pendingRequest = controller.start(file, { plannedSessionId: "session-a", mode: "provided" }); },
-    onCancel: () => controller.cancel("Đã hủy trích xuất."),
+    onCancel: () => controller.cancel("Đã hủy đọc tệp."),
     onEdit: text => controller.editText(text),
     onApply: action => applied.push(controller.apply("Existing prompt", action)),
   });
@@ -259,7 +259,7 @@ test("file import controls send file, cancel, edit and apply interactions to the
   const edit = findElement(renderPanel(), element => element.props.id === "study-exercise-extracted-text");
   edit.props.onChange({ target: { value: "Learner-reviewed prompt" } });
   const replace = findElement(renderPanel(), element => element.type === "button" &&
-    element.props.children === "Thay đề bằng nội dung đã trích xuất");
+    element.props.children === "Thay đề bằng nội dung đọc được");
   const append = findElement(renderPanel(), element => element.type === "button" &&
     element.props.children === "Nối vào cuối đề");
   replace.props.onClick();
@@ -278,7 +278,7 @@ test("file import controls send file, cancel, edit and apply interactions to the
     onFileSelected: file => {
       void originalStart(file, { plannedSessionId: "session-a", mode: "provided" });
     },
-    onCancel: () => cancelController.cancel("Đã hủy trích xuất."),
+    onCancel: () => cancelController.cancel("Đã hủy đọc tệp."),
     onEdit() {},
     onApply() {},
   });
@@ -465,7 +465,7 @@ test("solution presentation remains hidden during focus and until summary releas
   assert.match(focus, /Trắc nghiệm/u);
   assert.doesNotMatch(focus, /ANSWER_SECRET|EXPLANATION_SECRET/u);
   const lockedSummary = markup("summary", "locked");
-  assert.match(lockedSummary, /chỉ mở sau khi phiên đã được lưu/u);
+  assert.match(lockedSummary, /chỉ mở sau khi buổi học hoàn tất và đã đồng bộ/u);
   assert.doesNotMatch(lockedSummary, /ANSWER_SECRET|EXPLANATION_SECRET/u);
   const availableSummary = markup("summary", "available");
   assert.match(availableSummary, /Xem lời giải/u);
@@ -487,14 +487,14 @@ test("unauthenticated account preparation offers sign-in without exposing privat
     onPreparationChange() {},
     onInvalidate: async () => undefined,
   }));
-  assert.match(markup, /Đăng nhập để lưu bài tập riêng tư/u);
+  assert.match(markup, /Đăng nhập để lưu bài tập của riêng bạn/u);
   assert.doesNotMatch(markup, /Nội dung nguồn đã được xem lại|study-exercise-provided-text/u);
   assert.match(markup, /Giải bài tập bằng AI/u);
 });
 
 test("AI confirmation explains which private text is sent and when answers become available", () => {
-  assert.match(components.studyExerciseConfirmationCopy("provided"), /nguyên văn đề bài này cho AI.*sau khi phiên học hoàn tất/u);
-  assert.match(components.studyExerciseConfirmationCopy("generated"), /nguồn đã xem lại cho AI.*lời giải chỉ có sau khi phiên học hoàn tất/u);
+  assert.match(components.studyExerciseConfirmationCopy("provided"), /nguyên văn đề bài này cho AI.*sau khi học xong/u);
+  assert.match(components.studyExerciseConfirmationCopy("generated"), /tài liệu đã kiểm tra cho AI.*Lời giải chỉ có sau khi học xong/u);
 });
 
 test("API client uses owner-scoped preparation, session lookup, bind, invalidation and solution paths", async () => {

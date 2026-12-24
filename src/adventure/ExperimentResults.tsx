@@ -91,7 +91,7 @@ export function experimentRunHasCorrections(flags: ExperimentRun["correctionFlag
 
 function CorrectionBadge({ run }: { run: ExperimentRun }) {
   if (!experimentRunHasCorrections(run.correctionFlags)) return null;
-  return <span className="experiment-correction-badge" aria-label="Phiên có chỉ số đã hiệu chỉnh">Đã hiệu chỉnh</span>;
+  return <span className="experiment-correction-badge" aria-label="Buổi học có số liệu đã chỉnh sửa">Đã chỉnh sửa</span>;
 }
 
 function GoalSummary({ run }: { run: ExperimentRun }) {
@@ -131,22 +131,22 @@ function RunDetailsContent({ run, id }: { run: ExperimentRun; id: string }) {
   const startedDate = compactDateTime(run.startedAt, fullTimestampOptions);
   const endedDate = compactDateTime(run.endedAt, fullTimestampOptions);
   return <div id={id} className="experiment-details experiment-details-content">
-    <h3>Chi tiết chuyến</h3>
+    <h3>Chi tiết buổi học</h3>
     <div className="experiment-details-layout">
       <dl>
-      <div><dt>ID chuyến ẩn danh</dt><dd><code>{run.id}</code></dd></div>
-      <div><dt>Mã người thử</dt><dd><code>{run.testerCode}</code></dd></div>
+      <div><dt>Mã ẩn danh</dt><dd><code>{run.id}</code></dd></div>
+      <div><dt>Mã người học</dt><dd><code>{run.testerCode}</code></dd></div>
       <div><dt>Tóm tắt mục tiêu</dt><dd><GoalSummary run={run} /></dd></div>
       <div><dt>Thiết bị</dt><dd>{deviceLabel(run.deviceCategory)}</dd></div>
       <div><dt>Bắt đầu (giờ địa phương của bạn)</dt><dd><time dateTime={run.startedAt}>{startedDate}</time></dd></div>
       <div><dt>Kết thúc (giờ địa phương của bạn)</dt><dd><time dateTime={run.endedAt}>{endedDate}</time></dd></div>
-      <div><dt>Mục tiêu thời gian</dt><dd>{formatExperimentDuration(run.targetSeconds)}</dd></div>
-      <div><dt>Thời lượng chuyến</dt><dd>{formatExperimentDuration(run.elapsedSeconds)}</dd></div>
-      <div><dt>Khoảng học đã diễn ra (không tính nghỉ)</dt><dd>{run.studyElapsedSeconds == null
-        ? "Chưa ghi nhận khoảng học đã diễn ra"
+      <div><dt>Thời lượng đặt ra</dt><dd>{formatExperimentDuration(run.targetSeconds)}</dd></div>
+      <div><dt>Tổng thời lượng</dt><dd>{formatExperimentDuration(run.elapsedSeconds)}</dd></div>
+      <div><dt>Thời gian học (không tính nghỉ)</dt><dd>{run.studyElapsedSeconds == null
+        ? "Chưa ghi nhận"
         : formatExperimentDuration(run.studyElapsedSeconds)}</dd></div>
-      <div><dt>Thời gian thực học</dt><dd>{formatExperimentDuration(run.focusedSeconds)}</dd></div>
-      {run.correctionFlags?.elapsedSeconds && <div><dt>Ghi chú thời gian</dt><dd>Giờ bắt đầu và kết thúc giữ theo lúc đo; riêng thời lượng chuyến đã được chỉnh.</dd></div>}
+      <div><dt>Thời gian tập trung</dt><dd>{formatExperimentDuration(run.focusedSeconds)}</dd></div>
+      {run.correctionFlags?.elapsedSeconds && <div><dt>Ghi chú thời gian</dt><dd>Chỉ tổng thời lượng được chỉnh sửa; giờ bắt đầu và kết thúc giữ nguyên.</dd></div>}
       <div><dt>Xao nhãng</dt><dd>{run.distractions} lần</dd></div>
       <div><dt>Giải lao thực tế</dt><dd>{run.breakSeconds == null ? "Chưa có thời gian giải lao" : formatExperimentDuration(run.breakSeconds)}</dd></div>
       <div><dt>Giải lao dự kiến</dt><dd>{run.plannedBreakSeconds == null ? "Không ghi nhận lịch nghỉ" : formatExperimentDuration(run.plannedBreakSeconds)}</dd></div>
@@ -172,7 +172,7 @@ function RunDetailsToggle({
     type="button"
     aria-expanded={expanded}
     aria-controls={expanded ? detailsId : undefined}
-    aria-label={`${expanded ? "Ẩn" : "Xem"} chi tiết chuyến ${run.tripCode}`}
+    aria-label={`${expanded ? "Ẩn" : "Xem"} chi tiết buổi học ${run.tripCode}`}
     onClick={() => onToggle(run.id)}
   >{expanded ? "Ẩn chi tiết" : "Chi tiết"}</button>;
 }
@@ -181,15 +181,15 @@ function JourneyTime({ run }: { run: ExperimentRun }) {
   return <div className="experiment-time-summary">
     <strong>{formatExperimentDuration(run.focusedSeconds)}</strong>
     <span className="experiment-run-card__meta">Mục tiêu: {formatExperimentDuration(run.targetSeconds)} · {run.plannedBreakCount == null
-      ? "Chưa ghi nhận lượt nghỉ"
-      : `${run.plannedBreakCount} lượt nghỉ`}</span>
+      ? "Chưa ghi nhận số lần nghỉ"
+      : `${run.plannedBreakCount} lần nghỉ`}</span>
   </div>;
 }
 
 function EfficiencySummary({ run }: { run: ExperimentRun }) {
   const efficiency = experimentEfficiencyPercent(run);
   return <div className="experiment-efficiency-summary">
-    <strong>{efficiency === null ? "Chưa có dữ liệu hiệu suất" : `${efficiency}%`}</strong>
+    <strong>{efficiency === null ? "Chưa có dữ liệu" : `${efficiency}%`}</strong>
   </div>;
 }
 
@@ -203,17 +203,17 @@ export function ExperimentRunListView({
   onToggle: (runId: string) => void;
 }) {
   return <>
-    <div className="experiment-table-wrap" tabIndex={0} aria-label="Bảng lịch sử chuyến đi; cuộn ngang để xem thêm">
+    <div className="experiment-table-wrap" tabIndex={0} aria-label="Bảng lịch sử buổi học; cuộn ngang để xem thêm">
       <table className="experiment-table">
-      <caption>Lịch sử các phiên học đã lưu</caption>
+      <caption>Lịch sử các buổi học đã lưu</caption>
         <thead><tr>
           <th scope="col">Mã chuyến</th>
-          <th scope="col">Khởi hành</th>
+          <th scope="col">Bắt đầu</th>
           <th scope="col">Chủ đề</th>
-          <th scope="col">Thời gian học</th>
-          <th scope="col">Hiệu suất</th>
+          <th scope="col">Thời gian tập trung</th>
+          <th scope="col">Tỷ lệ tập trung</th>
           <th scope="col">Tóm tắt mục tiêu</th>
-          <th scope="col">Quiz</th>
+          <th scope="col">Điểm ôn tập</th>
         </tr></thead>
         <tbody>{runs.map((run) => {
           const expanded = openRunId === run.id;
@@ -245,7 +245,7 @@ export function ExperimentRunListView({
         })}</tbody>
       </table>
     </div>
-    <div className="experiment-run-cards" aria-label="Lịch sử chuyến đã lưu">
+    <div className="experiment-run-cards" aria-label="Lịch sử buổi học đã lưu">
       {runs.map((run) => {
         const expanded = openRunId === run.id;
         const detailsId = `experiment-details-card-${run.id}`;
@@ -260,10 +260,10 @@ export function ExperimentRunListView({
         <h2>{topicLabel(run.topic)}</h2>
         <CorrectionBadge run={run} />
         <div className="experiment-run-card__metrics">
-          <div><span className="experiment-run-card__metric-label">Thời gian học</span><JourneyTime run={run} /></div>
-          <div><span className="experiment-run-card__metric-label">Hiệu suất</span><EfficiencySummary run={run} /></div>
+          <div><span className="experiment-run-card__metric-label">Thời gian tập trung</span><JourneyTime run={run} /></div>
+          <div><span className="experiment-run-card__metric-label">Tỷ lệ tập trung</span><EfficiencySummary run={run} /></div>
           <div><span className="experiment-run-card__metric-label">Tóm tắt mục tiêu</span><GoalSummary run={run} /></div>
-          <div><span className="experiment-run-card__metric-label">Quiz</span><QuizBadge run={run} /></div>
+          <div><span className="experiment-run-card__metric-label">Điểm ôn tập</span><QuizBadge run={run} /></div>
         </div>
         <RunDetailsToggle run={run} expanded={expanded} detailsId={detailsId} onToggle={onToggle} />
         {expanded && <RunDetailsContent run={run} id={detailsId} />}
@@ -304,8 +304,8 @@ export function ExperimentResults() {
   return <section className="experiment-results">
     <header className="page-top">
       <div>
-        <h1>Lịch sử phiên học</h1>
-        <p>Các phiên đã lưu của mọi người học, không kèm tên hay tài khoản.</p>
+        <h1>Lịch sử chung</h1>
+        <p>Các buổi học đã lưu của mọi người học, không kèm tên hay tài khoản.</p>
       </div>
       <div className="page-top__actions">
         <button disabled={loading} onClick={refresh}>{loading ? "Đang tải…" : "Cập nhật lịch sử"}</button>
@@ -313,12 +313,12 @@ export function ExperimentResults() {
       </div>
     </header>
     {error && <p role="alert" className="info-box">{error}</p>}
-    {data && <><p className="experiment-results__count">{data.total} phiên đã lưu</p>
+    {data && <><p className="experiment-results__count">{data.total} buổi học đã lưu</p>
       {data.runs.length ? <ExperimentRunList runs={data.runs} />
-        : <div className="panel"><h2>Chưa có phiên học</h2><p>Phiên học đã lưu sẽ xuất hiện tự động tại đây.</p></div>}
+        : <div className="panel"><h2>Chưa có buổi học</h2><p>Buổi học đã lưu sẽ xuất hiện tự động tại đây.</p></div>}
       {(offset > 0 || data.total > 50) && <div className="choice-row"><button disabled={loading || offset === 0} onClick={() => { setLoading(true); setData(null); setOffset(Math.max(0, offset - 50)); }}>Trang trước</button>
         <button disabled={loading || offset + 50 >= data.total} onClick={() => { setLoading(true); setData(null); setOffset(offset + 50); }}>Trang sau</button></div>}</>}
-    <p className="page-fineprint">Phiên đã lưu tự động hiện trong lịch sử chung, mục tiêu rút gọn còn tối đa 200 ký tự. Tóm tắt tài liệu bạn chọn chia sẻ sẽ hiện dưới mục tiêu (CSV không có tóm tắt). Tránh ghi thông tin riêng tư vào mục tiêu. Lịch sử không có trường riêng cho email, mã tài khoản, tên tệp, nội dung nguồn hay câu trả lời chi tiết.</p>
-    <p className="page-fineprint">Khoảng học không tính giờ nghỉ; thời gian thực học không tính lúc xao nhãng. CSV có tối đa 10.000 phiên gần nhất.</p>
+    <p className="page-fineprint">Buổi học đã lưu sẽ tự hiện trong lịch sử chung, mục tiêu rút gọn còn tối đa 200 ký tự. Bản tóm tắt tài liệu bạn chọn chia sẻ sẽ hiện dưới mục tiêu (tệp CSV không có phần này). Đừng ghi thông tin riêng tư vào mục tiêu: ngoài những gì bạn tự viết hoặc chia sẻ, lịch sử không hiện email, mã tài khoản, tên tệp, nội dung tài liệu hay câu trả lời chi tiết.</p>
+    <p className="page-fineprint">Thời gian học không tính giờ nghỉ; thời gian tập trung trừ thêm lúc xao nhãng. Tệp CSV có tối đa 10.000 buổi học gần nhất.</p>
   </section>;
 }

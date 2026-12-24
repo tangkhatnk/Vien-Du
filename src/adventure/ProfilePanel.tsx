@@ -35,9 +35,9 @@ export type ProfilePanelProps = {
 };
 
 const adminDescriptions: Record<ProfileAdminState, string> = {
-  checking: "Đang kiểm tra quyền truy cập với máy chủ.",
-  available: "Quyền quản trị đã được máy chủ xác nhận cho tài khoản này.",
-  "not-confirmed": "Máy chủ chưa xác nhận quyền quản trị cho tài khoản này. Nếu cần quyền, hãy gửi mã tài khoản cho người phụ trách.",
+  checking: "Đang kiểm tra quyền truy cập.",
+  available: "Tài khoản này có quyền quản trị.",
+  "not-confirmed": "Tài khoản này chưa có quyền quản trị. Nếu cần quyền, hãy gửi mã tài khoản cho người phụ trách.",
   offline: "Kết nối lại máy chủ để kiểm tra quyền quản trị.",
   "login-required": "Đăng nhập bằng tài khoản được cấp quyền quản trị để mở khu vực này.",
 };
@@ -91,8 +91,8 @@ export function ProfilePanel({ account, connectionLabel, journey, stats, admin, 
       <div>
       <h1>{account ? `Xin chào, ${account.name}` : "Giữ hành trình bên mình"}</h1>
       <p>{account
-        ? "Hồ sơ, tiến độ và những chặng học gần đây của bạn."
-        : "Học một mình không cần tài khoản. Đăng nhập để đồng bộ và học cùng bạn bè."}</p>
+        ? "Hồ sơ, tiến độ và những buổi học gần đây của bạn."
+        : "Học một mình không cần tài khoản. Đăng nhập để đồng bộ giữa các thiết bị."}</p>
       </div>
     </header>
 
@@ -107,7 +107,7 @@ export function ProfilePanel({ account, connectionLabel, journey, stats, admin, 
         {connectionLabel && <span className="profile-connection-label">{connectionLabel}</span>}
       </div>
       {account && <div className="profile-account-id">
-        <label htmlFor="profile-account-id">Mã tài khoản riêng</label>
+        <label htmlFor="profile-account-id">Mã tài khoản</label>
         <div className="profile-id-row">
           <input
             id="profile-account-id"
@@ -138,22 +138,22 @@ export function ProfilePanel({ account, connectionLabel, journey, stats, admin, 
         {journey
           ? <>
             <h3 className="profile-carriage-name">{journey.carriageName}</h3>
-            <p className="profile-station-label">Đang ở trạm {journey.stationLabel}</p>
-            <p className="profile-station-count">Chặng {station} / {Math.max(1, journey.stationCount)}</p>
+            <p className="profile-station-label">Đang ở {journey.stationLabel}</p>
+            <p className="profile-station-count">Ga {station} / {Math.max(1, journey.stationCount)}</p>
           </>
-          : <p className="profile-empty">Hành trình đang chờ bạn bắt đầu chuyến học đầu tiên.</p>}
+          : <p className="profile-empty">Bắt đầu buổi học đầu tiên để mở hành trình.</p>}
       </section>
 
       <section className="profile-panel-card profile-study-stats" aria-labelledby="profile-stats-title">
         <div className="profile-section-heading">
           <div>
-            <h2 id="profile-stats-title">Nhịp học tập</h2>
+            <h2 id="profile-stats-title">Số liệu học tập</h2>
           </div>
           <span className="profile-card-icon" aria-hidden="true"><ClockIcon /></span>
         </div>
         <dl className="profile-stat-grid">
           <div>
-            <dt>Phiên đã lưu</dt>
+            <dt>Buổi học đã lưu</dt>
             <dd>{Math.max(0, Math.floor(stats.sessionCount))}</dd>
           </div>
           <div>
@@ -162,7 +162,7 @@ export function ProfilePanel({ account, connectionLabel, journey, stats, admin, 
           </div>
         </dl>
         {!!stats.correctedSessionCount && <p className="profile-correction-note" role="note">
-          Tổng thời gian tập trung dùng số liệu sau khi chỉnh; {stats.correctedSessionCount} phiên đã được hiệu chỉnh.
+          Tổng thời gian tập trung tính theo số liệu đã chỉnh sửa, gồm {stats.correctedSessionCount} buổi học được chỉnh.
         </p>}
       </section>
     </div>
@@ -172,36 +172,36 @@ export function ProfilePanel({ account, connectionLabel, journey, stats, admin, 
         <div>
           <h2 id="profile-recent-title">Học gần đây</h2>
         </div>
-        <span className="profile-recent-count">{recentStudies.length} phiên</span>
+        <span className="profile-recent-count">{recentStudies.length} buổi học</span>
       </div>
       {recentStudies.length
         ? <ol className="profile-recent-list">
           {recentStudies.map((study) => <li key={study.id}>
-            <div className="profile-study-date"><span>Kết thúc ghi nhận</span><time>{profileDate(study.studiedAt)}</time></div>
+            <div className="profile-study-date"><span>Kết thúc lúc</span><time>{profileDate(study.studiedAt)}</time></div>
             <div className="profile-study-copy">
               <h3>{study.goal}</h3>
               <p>{study.topic}</p>
-              {study.hasCorrections && <span className="profile-correction-badge">Đã hiệu chỉnh</span>}
+              {study.hasCorrections && <span className="profile-correction-badge">Đã chỉnh sửa</span>}
               {study.elapsedCorrected && <p className="profile-correction-note">Thời lượng đã được chỉnh; giờ kết thúc giữ nguyên.</p>}
             </div>
             <span className="profile-study-duration">{formatProfileDuration(study.focusedSeconds)}</span>
           </li>)}
         </ol>
-        : <p className="profile-empty">Chưa có chuyến nào. Bắt đầu học để lưu chặng đầu tiên.</p>}
-      <p className="profile-private-note">Chỉ hiển thị các chuyến của bạn; tài liệu và ghi chú không đưa vào hồ sơ.</p>
+        : <p className="profile-empty">Chưa có buổi học nào. Bắt đầu học để lưu buổi đầu tiên.</p>}
+      <p className="profile-private-note">Ở đây chỉ có các buổi học của bạn, không có tài liệu hay ghi chú.</p>
     </section>
 
     {account && <section className="profile-panel-card profile-account-actions" aria-label="Thao tác tài khoản">
       <div className="profile-account-actions-copy">
-        <h2>Giữ mọi thứ đồng bộ</h2>
+        <h2>Đồng bộ và dữ liệu</h2>
         <p>Tiến độ tài khoản và tiến độ khách được lưu riêng nên không bị cộng hai lần.</p>
       </div>
       <div className="profile-action-buttons">
         <button type="button" className="profile-primary-button" disabled={actions.syncDisabled} onClick={actions.onSync}>Đồng bộ tài khoản</button>
         <button type="button" className="profile-secondary-button" disabled={actions.logoutDisabled} onClick={actions.onLogout}>Đăng xuất</button>
-        <button type="button" className="profile-secondary-button" onClick={actions.onExport}>Xuất dữ liệu riêng</button>
+        <button type="button" className="profile-secondary-button" onClick={actions.onExport}>Xuất dữ liệu của bạn</button>
       </div>
-      <p className="profile-action-note">Hãy kết thúc phiên đang chạy trước khi đăng xuất. Phiên chưa đồng bộ được giữ trên thiết bị cho lần đăng nhập sau.</p>
+      <p className="profile-action-note">Hãy kết thúc buổi học đang chạy trước khi đăng xuất. Buổi học chưa đồng bộ được giữ trên thiết bị cho lần đăng nhập sau.</p>
     </section>}
 
     {privacyContent && <div className="profile-privacy-slot">{privacyContent}</div>}

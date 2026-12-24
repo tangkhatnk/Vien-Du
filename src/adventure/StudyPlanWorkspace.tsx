@@ -331,7 +331,7 @@ export function StudyPlanWorkspace({
       {(stepDraftDirty || editNotice) && <p role="status" className="study-plan-workspace__edit-notice">
         {editNotice || "Hãy lưu hoặc hủy thay đổi trước khi chuyển bước hoặc tạo lại lộ trình."}
       </p>}
-      {planStatus === "pending" && <p role="status" className="study-plan-workspace__status">Đang tạo bản nháp lộ trình…</p>}
+      {planStatus === "pending" && <p role="status" className="study-plan-workspace__status">Đang lập lộ trình…</p>}
       {planStatus === "error" && planError && <p role="alert" className="study-plan-workspace__error">{planError}</p>}
       {planStatus === "cancelled" && <p role="status" className="study-plan-workspace__status">Đã hủy yêu cầu lập kế hoạch.</p>}
       {sourceAvailable && onIncludeSourceChange && <label className="study-plan-workspace__source-consent">
@@ -352,7 +352,7 @@ export function StudyPlanWorkspace({
             if (editingSelectedStep) clearStepDraft();
             onGeneratePlan();
           }}>
-          {planStatus === "pending" ? "Đang chia mục tiêu…" : plan ? "Tạo lại bản nháp AI" : "Nhờ AI chia mục tiêu thành các bước"}
+          {planStatus === "pending" ? "Đang chia mục tiêu…" : plan ? "Nhờ AI lập lại lộ trình" : "Nhờ AI chia mục tiêu thành các bước"}
         </button>}
         {onEnterFreeStudy && <button className="study-plan-workspace__free-study" type="button"
           disabled={freeStudyDisabled || planStatus === "pending"}

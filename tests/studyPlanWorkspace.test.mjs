@@ -484,7 +484,7 @@ test("pending plan generation exposes a cancel action and cancelled confirmation
   const pending = render({ planStatus: "pending", onCancelPlan: () => {} });
   const cancelled = render({ planStatus: "cancelled" });
 
-  assert.match(pending, /role="status"[^>]*>Đang tạo bản nháp lộ trình/u);
+  assert.match(pending, /role="status"[^>]*>Đang lập lộ trình/u);
   assert.match(pending, /<button class="study-plan-workspace__cancel" type="button">Hủy yêu cầu<\/button>/u);
   assert.match(cancelled, /role="status"[^>]*>Đã hủy yêu cầu lập kế hoạch\./u);
   assert.doesNotMatch(cancelled, /study-plan-workspace__cancel/u);

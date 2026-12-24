@@ -13,8 +13,8 @@ test("AdventureApp gates pending exercise starts and keeps the focus viewer ques
 
   assert.match(adventure, /startStudyExerciseFocusIfAllowed\(/u);
   assert.match(adventure, /startResult === "needs-skip-choice"/u);
-  assert.match(adventure, /Hủy và chờ đề/u);
-  assert.match(adventure, /Bỏ qua bài tập và bắt đầu phiên học/u);
+  assert.match(adventure, /Chờ tạo xong đề/u);
+  assert.match(adventure, /Bỏ qua bài tập, học ngay/u);
   assert.match(adventure, /onStudyExerciseFocusStarted\(trip\.id\)/u);
   assert.match(flow, /bindStudyExercises\(sessionId, controller\.signal\)/u);
   assert.match(adventure, /<FocusSessionView[\s\S]*?studyExercisePreparation=\{studyExercisePreparation\}/u);

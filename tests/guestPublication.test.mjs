@@ -219,8 +219,8 @@ test("a removed guest trip keeps its explanation available when its summary is h
 
   assert.deepEqual(removedIds, ["trip-1"]);
   assert.equal(statuses.at(-1).status, "removed");
-  assert.match(globalNotices.at(-1), /gỡ phiên này khỏi lịch sử máy chủ/u);
-  assert.match(globalNotices.at(-1), /ngừng gửi lại/u);
+  assert.match(globalNotices.at(-1), /bị gỡ khỏi lịch sử chung/u);
+  assert.match(globalNotices.at(-1), /không được gửi lại/u);
   assert.doesNotMatch(globalNotices.at(-1), /được công khai|đã nhận/u);
 });
 
@@ -237,8 +237,8 @@ test("failed guest suppression remains a visible failure, never a publication su
   const status = statuses.at(-1);
   assert.equal(status.status, "suppression-failed");
   const notice = guestPublicationNotice(status);
-  assert.match(notice, /máy chủ đã gỡ chuyến này/iu);
-  assert.match(notice, /thiết bị chưa lưu trạng thái/u);
+  assert.match(notice, /bị gỡ khỏi lịch sử chung/iu);
+  assert.match(notice, /thiết bị chưa ghi nhận/u);
   assert.match(notice, /Hãy thử lại/u);
   assert.doesNotMatch(notice, /đã đồng bộ|đã nhận|đã công khai/u);
   assert.equal(guestPublicationNotice({ sessionId: "trip-1", status: "failed" }), null);

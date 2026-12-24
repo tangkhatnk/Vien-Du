@@ -254,7 +254,7 @@ test("private summary control sends clear notice and labels generated text as AI
     source: source(), summary: "Key ideas from the reviewed text.", onGenerate() {},
   }));
   assert.match(markup, /Tóm tắt tài liệu/u);
-  assert.match(markup, /nội dung đã kiểm tra.*gửi đến Gemini/u);
+  assert.match(markup, /nội dung đã kiểm tra.*gửi đến Google Gemini/u);
   assert.match(markup, /Tóm tắt do AI tạo/u);
   assert.match(markup, /Key ideas from the reviewed text\./u);
 });
@@ -267,7 +267,7 @@ test("unreviewed or legacy sources cannot request or display an AI summary", () 
   }));
   assert.doesNotMatch(markup, /<button/u);
   assert.doesNotMatch(markup, /STALE SUMMARY MUST STAY HIDDEN/u);
-  assert.match(markup, /Xác nhận nội dung nguồn trước/u);
+  assert.match(markup, /xác nhận nội dung tài liệu trước/u);
 });
 
 test("summary button is unavailable when authenticated AI access is unavailable", () => {

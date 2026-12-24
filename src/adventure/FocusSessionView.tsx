@@ -101,7 +101,7 @@ export function FocusSessionView({
             status={
               <>
                 {active.state === "away" && <p className="focus-away-status" role="status">
-                  Đang rời phiên · đồng hồ vẫn chạy, khoảng này tính là xao nhãng.
+                  Bạn đang rời màn hình học · đồng hồ vẫn chạy, khoảng này tính là xao nhãng.
                 </p>}
                 <p className="focus-phase-label">
                   {rest ? `Nghỉ giải lao ${rest.index}/${rest.count}` : `Lượt học ${(studyStage?.index ?? 0) + 1}/${studyStage?.count ?? 1}`}
@@ -114,7 +114,7 @@ export function FocusSessionView({
                     ? `Tự tiếp tục lượt học ${rest.index + 1}/${rest.count + 1} lúc ${new Date(rest.endsAt).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`
                     : studyStage && studyStage.index < studyStage.count - 1
                       ? `Tiếp theo: nghỉ ${clock(active.breakPlan?.seconds ?? 0)}`
-                      : "Lượt cuối · phiên học hoàn tất khi đồng hồ về 00:00"}
+                      : "Lượt cuối · buổi học hoàn tất khi đồng hồ về 00:00"}
                 </p>
                 {active.breakPlan && active.breakPlan.count > 0 && <p className="focus-plan-total">
                   {active.target / 60} phút học + {active.breakPlan.count * active.breakPlan.seconds / 60} phút nghỉ · tổng thời lượng {totalDuration(active) / 60} phút
@@ -124,13 +124,13 @@ export function FocusSessionView({
             warnings={deviceClockBehind || (active.syncClock && !synchronizedClockSupported) || studyExerciseFocusAvailabilityMessage
               ? <>
                 {deviceClockBehind && <div className="info-box">
-                  <p>Đồng hồ thiết bị bị lùi giờ. Hãy chỉnh lại giờ để tiếp tục; dữ liệu phiên vẫn được giữ.</p>
-                  <button onClick={exportData}>Xuất bản sao phiên học</button>
+                  <p>Giờ trên thiết bị đã bị chỉnh lùi. Hãy đặt lại đúng giờ để học tiếp; dữ liệu buổi học vẫn được giữ.</p>
+                  <button onClick={exportData}>Xuất bản sao buổi học</button>
                 </div>}
                 {active.syncClock && !synchronizedClockSupported && <div className="info-box" role="status">
                   <p>{clockSkewUnsupported
                     ? "Đồng hồ thiết bị lệch hơn 24 giờ so với máy chủ. Hãy bật giờ tự động rồi đồng bộ lại."
-                    : "Đang chờ máy chủ xác nhận giờ. Thời gian học sẽ tiếp tục sau đó."}</p>
+                    : "Đang khớp giờ với máy chủ. Khớp xong, thời gian học sẽ chạy tiếp."}</p>
                   <button disabled={!online || busy} onClick={onSync}>Cập nhật tiến độ</button>
                 </div>}
                 {studyExerciseFocusAvailabilityMessage && <p className="study-exercises__error" role="alert">{studyExerciseFocusAvailabilityMessage}</p>}
@@ -154,7 +154,7 @@ export function FocusSessionView({
                 </div>
                 <ThemeToggle />
                 <button className="focus-finish" disabled={deviceClockBehind} onClick={() => setConfirm("finish")}>
-                  <FlagIcon />Kết thúc và lưu phiên
+                  <FlagIcon />Kết thúc và lưu buổi học
                 </button>
                 {studyFullscreen.message && !studyFullscreen.restorePrompt && <span className="study-fullscreen-status" role="status">{studyFullscreen.message}</span>}
               </div>
@@ -168,17 +168,17 @@ export function FocusSessionView({
                   <MaterialSourceReader title="Nội dung ôn tập" text={active.document} />
                 </details>}
                 {active.sources?.map((source) => <details className="panel study-notes" key={source.id}>
-                  <summary>Nguồn tài liệu · {source.name}{!source.reviewed && " · chưa kiểm tra"}</summary>
+                  <summary>Tài liệu · {source.name}{!source.reviewed && " · chưa kiểm tra"}</summary>
                   <MaterialSourceReader title={source.name} text={source.text} aiGenerated={source.source === "ai-generated"} illustrations={source.illustrations} />
                 </details>)}
-                {!!active.materials?.length && <div className="panel material-list" aria-label="Tệp của phiên học">
+                {!!active.materials?.length && <div className="panel material-list" aria-label="Tệp của buổi học">
                   {active.materials.map((file, i) => <p key={`${i}:${file.name}`}><strong>{file.name}</strong> · {file.message}</p>)}
                 </div>}
               </>
               : undefined}
             details={
               <>
-                {ticketCode?.id === active.id && <p className="focus-plan-total">Mã phiên {ticketCode.value}</p>}
+                {ticketCode?.id === active.id && <p className="focus-plan-total">Mã buổi học {ticketCode.value}</p>}
                 <FocusStudyCompanion
                   state={active.state}
                   resting={Boolean(rest)}
@@ -186,7 +186,7 @@ export function FocusSessionView({
                   targetSeconds={active.target}
                   distractions={active.distractions ?? 0}
                 />
-                {active.groupId && <p className="overhead-hint">Tiến độ nhóm cập nhật sau khi máy chủ xác nhận thời gian học của từng người.</p>}
+                {active.groupId && <p className="overhead-hint">Tiến độ nhóm cập nhật sau khi buổi học của từng người đồng bộ xong.</p>}
               </>
             }
           />

@@ -123,7 +123,7 @@ export function PublicReportContent({
     <header className="page-top">
       <div>
         <h1 id="public-report-title">Báo cáo tổng hợp</h1>
-        <p>Thống kê chung các chuyến học đã lưu và kết quả theo chủ đề.</p>
+        <p>Thống kê chung các buổi học đã lưu và kết quả theo chủ đề.</p>
       </div>
       <div className="page-top__actions">
         <label className="public-report__period" htmlFor="public-report-period">
@@ -145,18 +145,18 @@ export function PublicReportContent({
     </div>}
 
     {!loading && !error && report?.truncated && <p className="public-report__truncated" role="status">
-      Đã phân tích {numberFormat.format(report.recordsAnalyzed)} trên {numberFormat.format(report.matchingSessionCount)} phiên khớp trong {report.days} ngày gần nhất. Phân tích tối đa {numberFormat.format(report.analysisLimit)} phiên; số liệu, biểu đồ, bảng và CSV chỉ tính phần này.
+      Báo cáo tính {numberFormat.format(report.recordsAnalyzed)} trên {numberFormat.format(report.matchingSessionCount)} buổi học trong {report.days} ngày gần nhất, tối đa {numberFormat.format(report.analysisLimit)} buổi. Số liệu, biểu đồ, bảng và tệp CSV chỉ tính phần này.
     </p>}
 
     {!loading && !error && empty && <div className="public-report__empty" role="status">
-      <h2>Chưa có chuyến học nào trong {days} ngày qua</h2>
-      <p>Khi có phiên học được lưu, số liệu và biểu đồ sẽ hiện ở đây.</p>
-      {onStart && <button type="button" className="primary" onClick={onStart}>Bắt đầu chuyến học</button>}
+      <h2>Chưa có buổi học nào trong {days} ngày qua</h2>
+      <p>Khi có buổi học được lưu, số liệu và biểu đồ sẽ hiện ở đây.</p>
+      {onStart && <button type="button" className="primary" onClick={onStart}>Bắt đầu học</button>}
     </div>}
 
     {!loading && !error && report && !empty && <>
       <dl className="public-report__stats" aria-label="Số liệu tổng quan">
-        <div><dt>Số chuyến học</dt><dd>{numberFormat.format(report.totals.sessionCount)}</dd></div>
+        <div><dt>Số buổi học</dt><dd>{numberFormat.format(report.totals.sessionCount)}</dd></div>
         <div><dt>Thời gian học</dt><dd>{formatSeconds(report.totals.actualStudySeconds)}</dd></div>
         <div><dt>Thời gian tập trung</dt><dd>{formatSeconds(report.totals.focusedSeconds)}</dd></div>
         <div><dt>Đạt thời lượng mục tiêu</dt><dd>{formatPercent(report.totals.completionPercent)}</dd></div>
@@ -171,21 +171,21 @@ export function PublicReportContent({
         </div>
         <div className="public-report__chart-grid">
           <DailyTrendChart chartId="public-focus-trend" title="Thời gian tập trung" description="Tổng thời gian tập trung và ôn tài liệu đã lưu mỗi ngày." rows={report.daily} value={(row) => row.focusedSeconds} duration formatValue={formatSeconds} />
-          <DailyTrendChart chartId="public-session-trend" title="Số chuyến mỗi ngày" description="Số phiên bắt đầu mỗi ngày." rows={report.daily} value={(row) => row.sessionCount} />
-          <DailyTrendChart chartId="public-completion-trend" title="Hoàn tất / phiên" description="Tỷ lệ phiên đạt mục tiêu trong tổng số phiên của ngày." rows={report.daily} value={(row) => row.sessionCount ? row.completionPercent : null} maximum={100} formatValue={formatPercent} />
-          <DailyTrendChart chartId="public-quiz-coverage-trend" title="Độ phủ quiz theo ngày" description="Phiên có quiz đã chấm trên tổng số phiên của ngày." rows={report.daily} value={(row) => row.sessionCount ? row.quizCoveragePercent : null} maximum={100} formatValue={formatPercent} />
-          <DailyTrendChart chartId="public-quiz-score-trend" title="Điểm quiz theo ngày" description="Điểm đạt trên tổng điểm ở các quiz đã chấm." rows={report.daily} value={(row) => row.quizScorePercent} maximum={100} formatValue={formatPercent} />
+          <DailyTrendChart chartId="public-session-trend" title="Số buổi học mỗi ngày" description="Số buổi học bắt đầu mỗi ngày." rows={report.daily} value={(row) => row.sessionCount} />
+          <DailyTrendChart chartId="public-completion-trend" title="Tỷ lệ hoàn tất" description="Tỷ lệ buổi học đạt mục tiêu trong tổng số buổi học của ngày." rows={report.daily} value={(row) => row.sessionCount ? row.completionPercent : null} maximum={100} formatValue={formatPercent} />
+          <DailyTrendChart chartId="public-quiz-coverage-trend" title="Tỷ lệ có làm câu hỏi ôn tập" description="Số buổi học có câu hỏi ôn tập đã chấm trên tổng số buổi học của ngày." rows={report.daily} value={(row) => row.sessionCount ? row.quizCoveragePercent : null} maximum={100} formatValue={formatPercent} />
+          <DailyTrendChart chartId="public-quiz-score-trend" title="Điểm ôn tập theo ngày" description="Điểm đạt được trên tổng điểm của các bài ôn tập đã chấm." rows={report.daily} value={(row) => row.quizScorePercent} maximum={100} formatValue={formatPercent} />
         </div>
         <div className="public-report__daily-table-wrap" role="region" aria-label="Bảng xu hướng hàng ngày UTC" tabIndex={0}>
           <table>
             <caption>Số liệu tổng hợp theo ngày UTC</caption>
             <thead><tr>
               <th scope="col">Ngày UTC</th>
-              <th scope="col">Số chuyến</th>
+              <th scope="col">Số buổi học</th>
               <th scope="col">Thời gian tập trung</th>
-              <th scope="col">Hoàn tất / phiên</th>
-              <th scope="col">Độ phủ quiz</th>
-              <th scope="col">Điểm quiz</th>
+              <th scope="col">Tỷ lệ hoàn tất</th>
+              <th scope="col">Có ôn tập</th>
+              <th scope="col">Điểm ôn tập</th>
             </tr></thead>
             <tbody>{report.daily.map((day) => <tr key={day.dateUtc}>
               <th scope="row"><time dateTime={day.dateUtc}>{day.dateUtc}</time></th>
@@ -208,10 +208,10 @@ export function PublicReportContent({
         </div>
         <div className="public-report__table-wrap">
           <table>
-            <caption>Số chuyến, thời gian tập trung và tỷ lệ đạt mục tiêu theo chủ đề</caption>
+            <caption>Số buổi học, thời gian tập trung và tỷ lệ đạt mục tiêu theo chủ đề</caption>
             <thead><tr>
               <th scope="col">Chủ đề</th>
-              <th scope="col">Số chuyến</th>
+              <th scope="col">Số buổi học</th>
               <th scope="col">Thời gian tập trung</th>
               <th scope="col">Đạt mục tiêu</th>
             </tr></thead>

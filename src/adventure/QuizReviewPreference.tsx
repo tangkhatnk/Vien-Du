@@ -44,26 +44,26 @@ export function QuizReviewPreference({
       </label>
       <small id="departure-quiz-hint" className="departure-quiz-hint">
         {isQuizCount(Number(count))
-          ? "Quiz AI là tùy chọn và không cần tài khoản. Câu hỏi chỉ được chuẩn bị sẵn nếu bạn bật tùy chọn bên dưới."
-          : "Chọn số câu hỏi là số nguyên từ 1 đến 30."}
+          ? "Bạn có thể làm hoặc bỏ qua câu hỏi, không cần tài khoản. Câu hỏi chỉ được tạo sẵn nếu bạn bật tùy chọn bên dưới."
+          : "Nhập số nguyên từ 1 đến 30."}
       </small>
     </>}
     <fieldset className="quiz-prefetch-options">
-      <legend>Chuẩn bị Quiz AI</legend>
+      <legend>Câu hỏi do AI tạo</legend>
       <label>
         <input type="checkbox" checked={prefetchEnabled} disabled={disabled || skipped}
           onChange={(event) => onPrefetchChange(event.currentTarget.checked)} />
-        <span>Chuẩn bị câu hỏi trong lúc học (tùy chọn)</span>
+        <span>Tạo sẵn câu hỏi trong lúc học (tùy chọn)</span>
       </label>
       {prefetchEnabled && sourcePresent && sourceReviewed && <label>
         <input type="checkbox" checked={sourceConsent} disabled={disabled || skipped}
           onChange={(event) => onSourceConsentChange(event.currentTarget.checked)} />
-        <span>Cho phép gửi nội dung đã kiểm tra để chuẩn bị Quiz AI</span>
+        <span>Cho phép gửi nội dung đã kiểm tra cho AI để tạo câu hỏi</span>
       </label>}
       {prefetchEnabled && sourcePresent && !sourceReviewed && <small role="status">
-        Câu hỏi chỉ được chuẩn bị sau khi bạn xác nhận nguồn và cho phép gửi.
+        Câu hỏi chỉ được tạo sau khi bạn xác nhận tài liệu và cho phép gửi.
       </small>}
-      {!prefetchEnabled && <small>Khi tắt, ứng dụng không gửi nội dung và không chuẩn bị câu hỏi.</small>}
+      {!prefetchEnabled && <small>Khi tắt, ứng dụng không gửi nội dung và không tạo sẵn câu hỏi.</small>}
     </fieldset>
     <button
       type="button"
@@ -75,7 +75,7 @@ export function QuizReviewPreference({
       {skipped ? "Bật ôn tập" : "Bỏ qua ôn tập"}
     </button>
     {skipped && <small id="departure-quiz-hint" className="departure-quiz-hint">
-      Không chuẩn bị câu hỏi trong lúc học. Sau phiên, bạn vẫn có thể tạo Quiz AI, không cần tài khoản.
+      Ứng dụng sẽ không tạo câu hỏi trong lúc học. Học xong, bạn vẫn có thể tạo câu hỏi bằng AI, không cần tài khoản.
     </small>}
   </div>;
 }

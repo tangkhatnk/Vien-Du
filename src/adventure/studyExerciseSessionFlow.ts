@@ -167,7 +167,7 @@ export async function acceptStudyExercisePreparationResult<T>(input: {
 }): Promise<T> {
   if (input.signal.aborted || !input.isCurrent()) {
     await input.invalidate().catch(() => {});
-    throw new DOMException("Bộ bài tập không còn thuộc phiên đang mở.", "AbortError");
+    throw new DOMException("Bộ bài tập không còn thuộc buổi học đang mở.", "AbortError");
   }
   return input.result;
 }

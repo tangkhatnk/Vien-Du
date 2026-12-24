@@ -62,13 +62,13 @@ function JournalPage({
           <dd>{entry.quizResult.label}{hasQuizResult && <span> · {entry.quizResult.correct}/{entry.quizResult.total}</span>}</dd>
         </div>
       </dl>
-      {entry.corrected && <p className="study-journal-page__corrected" role="note">Đã hiệu chỉnh</p>}
+      {entry.corrected && <p className="study-journal-page__corrected" role="note">Đã chỉnh sửa</p>}
     </div>
     <footer className="study-journal-page__footer">
       <button
         type="button"
         className="study-journal-page__open"
-        aria-label="Mở chi tiết phiên học"
+        aria-label="Mở chi tiết buổi học"
         onClick={() => onOpenSession(entry.id)}
       >Mở chi tiết <ArrowIcon /></button>
     </footer>
@@ -184,7 +184,7 @@ export function StudyJournal({ entries, onOpenSession, actions }: StudyJournalPr
     <header className="page-top">
       <div>
         <h1 id="study-journal-title">Nhật ký học tập</h1>
-        <p>Mỗi trang ghi lại mục tiêu, thời gian tập trung và kết quả ôn tập của một phiên.</p>
+        <p>Mỗi trang ghi lại mục tiêu, thời gian tập trung và kết quả ôn tập của một buổi học.</p>
       </div>
       {actions && <div className="page-top__actions">{actions}</div>}
     </header>
@@ -192,8 +192,8 @@ export function StudyJournal({ entries, onOpenSession, actions }: StudyJournalPr
     {entries.length === 0
       ? <div className="study-journal-empty" role="status">
         <div className="study-journal-empty__label">
-          <h2>Chưa có phiên học nào</h2>
-          <p>Phiên học sẽ hiện ở đây sau khi kết thúc.</p>
+          <h2>Chưa có buổi học nào</h2>
+          <p>Buổi học sẽ hiện ở đây sau khi kết thúc.</p>
         </div>
       </div>
       : <>

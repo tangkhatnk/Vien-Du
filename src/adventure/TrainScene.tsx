@@ -321,7 +321,7 @@ export function TrainScene({
             ? "Tàu nghỉ tại trạm " + restStop.index + " / " + restStop.count + "."
             : running
               ? "Mỗi phút học mở thêm một vùng đất."
-              : "Cảnh dừng · tiến độ đã học được giữ.";
+              : "Tàu đang dừng · tiến độ đã học vẫn được giữ.";
   return (
     <section
       ref={element}

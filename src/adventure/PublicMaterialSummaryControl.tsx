@@ -275,7 +275,7 @@ export function PublicMaterialSummaryControl({
   if (!isScopeCurrent(scope)) return null;
   return <section className="public-material-summary" aria-labelledby={`public-summary-title-${scope.sessionId}`}>
     <h3 id={`public-summary-title-${scope.sessionId}`}>Chia sẻ tóm tắt tài liệu</h3>
-    <p className="material-hint">Chỉ bản tóm tắt bạn duyệt mới hiện dưới mục tiêu trong lịch sử chung. Tên tệp và nội dung nguồn vẫn riêng tư.</p>
+    <p className="material-hint">Chỉ bản tóm tắt bạn duyệt mới hiện dưới mục tiêu trong lịch sử chung. Người khác không thấy tên tệp và nội dung tài liệu.</p>
     {loading && <p role="status">Đang tải trạng thái chia sẻ…</p>}
     {!loading && status === null && error && <button type="button" disabled={!canManage} onClick={() => {
       setError(""); setLoading(true); setReloadGeneration((value) => value + 1);
@@ -284,7 +284,7 @@ export function PublicMaterialSummaryControl({
       <h4>Đang chia sẻ</h4>
       <blockquote>{activeSummary}</blockquote>
       {mode === null && !confirmWithdraw ? <div className="choice-row">
-        <button type="button" disabled={!canManage || busy} onClick={startReplace}>Chuẩn bị thay thế</button>
+        <button type="button" disabled={!canManage || busy} onClick={startReplace}>Thay bằng bản khác</button>
         <button type="button" className="public-material-summary__withdraw" disabled={!canManage || busy}
           onClick={startWithdrawConfirmation}>Thu hồi</button>
       </div> : confirmWithdraw ? <div className="public-material-summary__confirm">
@@ -301,14 +301,14 @@ export function PublicMaterialSummaryControl({
     {!loading && status && mode !== null && <div className="public-material-summary__composer">
       <h4>{mode === "replace" ? "Soạn bản thay thế" : "Soạn tóm tắt để chia sẻ"}</h4>
       {candidates.length ? <fieldset>
-        <legend>Chọn tóm tắt riêng tư đã tạo từ nguồn đã kiểm tra</legend>
+        <legend>Chọn bản tóm tắt đã tạo từ tài liệu đã kiểm tra</legend>
         {candidates.map((candidate) => <label key={candidate.sourceId}>
           <input type="checkbox" checked={selected.includes(candidate.sourceId)} disabled={busy}
             onChange={(event) => selectSource(candidate.sourceId, event.currentTarget.checked)} />
           <span>{candidate.sourceName}</span>
         </label>)}
-      </fieldset> : <p className="material-hint">Chưa có tóm tắt phù hợp. Hãy kiểm tra nguồn và tạo tóm tắt trước.</p>}
-      <label htmlFor={`public-summary-draft-${scope.sessionId}`}>Bản nháp công khai</label>
+      </fieldset> : <p className="material-hint">Chưa có bản tóm tắt phù hợp. Hãy kiểm tra tài liệu và tạo tóm tắt trước.</p>}
+      <label htmlFor={`public-summary-draft-${scope.sessionId}`}>Nội dung sẽ chia sẻ</label>
       <textarea id={`public-summary-draft-${scope.sessionId}`} value={draft} disabled={busy} rows={5}
         onChange={(event) => { setDraft(event.currentTarget.value); setPreview(null); }} />
       <p className={length > 500 ? "public-material-summary__count public-material-summary__count--error" : "public-material-summary__count"}>
@@ -330,7 +330,7 @@ export function PublicMaterialSummaryControl({
       {currentPreview !== null && <div className="public-material-summary__preview">
         <h4>{mode === "replace" ? "Xác nhận nội dung thay thế" : "Xác nhận nội dung công khai"}</h4>
         <blockquote>{currentPreview}</blockquote>
-        <p>Bản xem trước này sẽ hiển thị với mọi người trong lịch sử chuyến đi.</p>
+        <p>Mọi người sẽ thấy nội dung này trong lịch sử chung.</p>
         <button type="button" className="primary" disabled={busy || !canManage || !isScopeCurrent(scope)} onClick={() => void submit()}>
           {busy ? "Đang lưu…" : mode === "replace" ? "Xác nhận thay thế" : "Xác nhận chia sẻ"}
         </button>

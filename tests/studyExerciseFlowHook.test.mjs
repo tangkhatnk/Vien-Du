@@ -392,7 +392,7 @@ test("an expired GuestAI credential gives a next-session recovery path without r
   await new Promise(resolveState => setImmediate(resolveState));
   const result = runtime.render(() => flow.useStudyExerciseFlow(options));
 
-  assert.match(result.summaryAvailabilityMessage, /Phiên AI riêng tư đã hết hạn.*kết quả đã lưu.*mở vé/iu);
+  assert.match(result.summaryAvailabilityMessage, /Bộ bài tập AI đã hết hạn.*kết quả đã lưu.*mở vé/iu);
   assert.deepEqual(calls, [{
     path: "/api/v1/ai/guest/study-exercises/session/session-a",
     authorization: "GuestAI expired-guest-token",

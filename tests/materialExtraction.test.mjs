@@ -266,12 +266,12 @@ test('preserves metadata and returns a clear status for unsupported, oversized, 
   });
   assert.equal(acceptedLargePdfRead, true, 'a 21.3 MB scan should pass the file-size gate');
   assert.equal(largerScan.status, 'empty');
-  assert.match(largerScan.message, /không tìm thấy văn bản/iu);
+  assert.match(largerScan.message, /không tìm thấy chữ/iu);
 
   const empty = await extractMaterialFile(file('blank.txt', new Uint8Array()));
   assert.equal(empty.status, 'empty');
   assert.equal(empty.text, '');
-  assert.match(empty.message, /không có văn bản có thể đọc/iu);
+  assert.match(empty.message, /không có chữ đọc được/iu);
   assert.doesNotMatch(empty.message, /PDF|OCR/iu);
 });
 

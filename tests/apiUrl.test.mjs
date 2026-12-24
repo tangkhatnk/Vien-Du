@@ -79,6 +79,6 @@ test('distinguishes API timeouts from an unavailable API server', () => {
   });
   assert.deepEqual(apiConnectionFailure(false), {
     status: 0,
-    message: 'Không kết nối được máy chủ Viễn Du. Hãy kiểm tra mạng và địa chỉ API.',
+    message: 'Không kết nối được máy chủ Viễn Du. Hãy kiểm tra mạng rồi thử lại.',
   });
 });

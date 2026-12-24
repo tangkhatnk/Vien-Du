@@ -36,9 +36,9 @@ export function MaterialSourceReader({
   maxLength = 50000,
   aiGenerated = false,
   illustrations,
-  textareaLabel = "Bản chép tài liệu",
+  textareaLabel = "Nội dung tài liệu",
   placeholder,
-  emptyMessage = "Chưa đọc được nội dung nguồn.",
+  emptyMessage = "Chưa đọc được nội dung tài liệu.",
 }: MaterialSourceReaderProps) {
   const [editing, setEditing] = useState(false);
   const canEdit = typeof onChange === "function";
@@ -50,13 +50,13 @@ export function MaterialSourceReader({
         "aria-pressed": !editing,
         disabled,
         onClick: () => setEditing(false),
-      }, "Đọc dễ xem"),
+      }, "Bản dễ đọc"),
       createElement("button", {
         type: "button",
         "aria-pressed": editing,
         disabled,
         onClick: () => setEditing(true),
-      }, "Sửa bản chép")) : null,
+      }, "Sửa nội dung")) : null,
     editing && canEdit
       ? createElement("div", { className: "material-reader__editor" },
         createElement("label", null, textareaLabel,
@@ -68,7 +68,7 @@ export function MaterialSourceReader({
             placeholder,
             onChange: (event: { currentTarget: { value: string } }) => onChange(event.currentTarget.value),
           })),
-        createElement("p", { className: "material-hint" }, "Đây là bản chép gốc. Sau khi sửa, hãy xác nhận lại trước khi dùng để tạo câu hỏi."))
+        createElement("p", { className: "material-hint" }, "Đây là văn bản gốc của tài liệu. Sửa xong, hãy xác nhận lại trước khi dùng để tạo câu hỏi."))
       : createElement(StudyGuideArticle, { title, text: text || emptyMessage, label: "Nội dung tài liệu", aiGenerated,
         ...(aiGenerated && illustrations ? { illustrations } : {}) }));
 }

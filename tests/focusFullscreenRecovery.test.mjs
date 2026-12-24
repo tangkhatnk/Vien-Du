@@ -35,10 +35,10 @@ test("pending recovery keeps the windowed option while disabling duplicate fulls
   }));
 
   assert.match(markup, /<section class="focus-fullscreen-recovery"[^>]*aria-labelledby="focus-fullscreen-recovery-title"/u);
-  assert.match(markup, /<h2 id="focus-fullscreen-recovery-title">Phiên học đang mở lại<\/h2>/u);
+  assert.match(markup, /<h2 id="focus-fullscreen-recovery-title">Buổi học đã mở lại<\/h2>/u);
   assert.match(markup, /<button class="primary" type="button" disabled="">Đang bật toàn màn hình…<\/button>/u);
   assert.match(markup, /<p class="focus-fullscreen-recovery__status" role="status">Đang bật toàn màn hình…<\/p>/u);
-  assert.match(markup, /<button type="button">Tiếp tục ở cửa sổ<\/button>/u);
+  assert.match(markup, /<button type="button">Học trong cửa sổ<\/button>/u);
 });
 
 test("a rejected recovery keeps a visible, retryable fullscreen action", () => {
@@ -49,9 +49,9 @@ test("a rejected recovery keeps a visible, retryable fullscreen action", () => {
     onDismiss() {},
   }));
 
-  assert.match(markup, /<button class="primary" type="button">Tiếp tục toàn màn hình<\/button>/u);
+  assert.match(markup, /<button class="primary" type="button">Bật lại toàn màn hình<\/button>/u);
   assert.match(markup, /role="status">Không bật được toàn màn hình\. Bạn vẫn có thể học và thử lại\.<\/p>/u);
-  assert.match(markup, /<button type="button">Tiếp tục ở cửa sổ<\/button>/u);
+  assert.match(markup, /<button type="button">Học trong cửa sổ<\/button>/u);
 });
 
 test("initial fullscreen failure uses a native modal with retry and windowed continuation", () => {
@@ -66,7 +66,7 @@ test("initial fullscreen failure uses a native modal with retry and windowed con
   assert.match(markup, /<dialog[^>]*aria-labelledby="focus-fullscreen-initial-title"/u);
   assert.match(markup, /<h2 id="focus-fullscreen-initial-title">Bật toàn màn hình\?<\/h2>/u);
   assert.match(markup, /<button class="primary" type="button">Bật toàn màn hình<\/button>/u);
-  assert.match(markup, /<button type="button">Tiếp tục trong cửa sổ<\/button>/u);
+  assert.match(markup, /<button type="button">Học trong cửa sổ<\/button>/u);
   assert.match(markup, /role="status">Không bật được toàn màn hình/u);
 });
 
@@ -74,11 +74,11 @@ test("unsupported initial fullscreen keeps the windowed choice available", () =>
   const markup = renderToStaticMarkup(React.createElement(FocusFullscreenRecovery, {
     variant: "initial",
     status: "unsupported",
-    message: "Toàn màn hình không khả dụng trên trình duyệt này.",
+    message: "Trình duyệt này không hỗ trợ toàn màn hình.",
     onRequest() {},
     onDismiss() {},
   }));
 
-  assert.match(markup, /<button class="primary" type="button" disabled="">Toàn màn hình không khả dụng<\/button>/u);
-  assert.match(markup, /<button type="button">Tiếp tục trong cửa sổ<\/button>/u);
+  assert.match(markup, /<button class="primary" type="button" disabled="">Không hỗ trợ toàn màn hình<\/button>/u);
+  assert.match(markup, /<button type="button">Học trong cửa sổ<\/button>/u);
 });
