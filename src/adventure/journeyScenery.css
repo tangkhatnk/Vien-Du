@@ -1,0 +1,70 @@
+/* Paints for the side-on countryside. Shapes live in JourneyScenery.tsx; day and
+   night come from the --art-* tokens, so nothing here knows which theme is on. */
+.scenery-sky-high { stop-color: var(--art-sky-high); }
+.scenery-sky-low { stop-color: var(--art-sky-low); }
+.scenery-sky-cap { fill: var(--art-sky-high); }
+.scenery-sun { fill: var(--art-sun); }
+.scenery-cloud { fill: var(--art-cloud); opacity: .85; }
+.scenery-hill--far { fill: var(--art-hill-far); }
+.scenery-hill--mid { fill: var(--art-hill-mid); }
+.scenery-field { fill: var(--art-land); }
+.scenery-sea { fill: var(--art-water-deep); }
+
+.scenery-field-strip,
+.scenery-beach { fill: var(--art-land-deep); }
+.scenery-beach { fill: var(--art-cream); opacity: .9; }
+.scenery-pond { fill: var(--art-water-deep); }
+.scenery-glint {
+  fill: none;
+  stroke: var(--art-glint);
+  stroke-width: 2;
+  stroke-linecap: round;
+  opacity: .7;
+}
+
+.scenery-trunk { fill: none; stroke: var(--art-tree-deep); stroke-width: 3; stroke-linecap: round; }
+.scenery-crown { fill: var(--art-tree); }
+.scenery-crown-lit { fill: var(--art-tree-lit); }
+.scenery-frond { fill: var(--art-tree); }
+.scenery-wall { fill: var(--art-wall); }
+.scenery-roof { fill: var(--art-roof); }
+.scenery-door { fill: var(--art-ink); opacity: .55; }
+.scenery-pane { fill: var(--art-glass); }
+.scenery-sail { fill: var(--art-cream); }
+.scenery-hull { fill: var(--art-ink); }
+
+.scenery-poles { fill: none; stroke: var(--art-ink); stroke-width: 2.5; opacity: .42; }
+.scenery-wire { stroke-width: 1; }
+
+.scenery-ballast { fill: var(--art-ballast); }
+.scenery-sleepers { fill: none; stroke: var(--art-sleeper); stroke-width: 4; }
+.scenery-rail { fill: none; stroke: var(--art-rail); stroke-width: 3; }
+.scenery-bank { fill: var(--art-land-dark); }
+.scenery-paddy--0 { fill: var(--art-water); }
+.scenery-paddy--1 { fill: var(--art-land); }
+.scenery-shoots { fill: none; stroke: var(--art-tree); stroke-width: 1.6; stroke-linecap: round; }
+.scenery-shoots--near { stroke-width: 2.4; }
+.scenery-verge { fill: var(--art-land-dark); }
+
+/* Tiles overlap by half a unit, so no hairline of sky shows where two meet. */
+.scenery-field-strip { stroke: var(--art-land-deep); }
+.scenery-ballast { stroke: var(--art-ballast); }
+.scenery-bank,
+.scenery-verge { stroke: var(--art-land-dark); }
+
+.station-halt__wall { fill: var(--art-wall); }
+.station-halt__posts { fill: none; stroke: var(--art-ink); stroke-width: 4; opacity: .7; }
+.station-halt__roof { fill: var(--art-roof); }
+.station-halt--rest .station-halt__roof { fill: var(--art-tree-deep); }
+.station-halt__platform { fill: var(--art-cream); }
+.station-halt__board path { fill: none; stroke: var(--art-ink); stroke-width: 3; }
+.station-halt__board rect { fill: var(--ticket-stub); }
+.station-halt__title {
+  fill: var(--ticket-stub-ink);
+  font: 650 15px var(--font-sans);
+  letter-spacing: .02em;
+}
+.station-halt__detail {
+  fill: var(--ticket-stub-muted);
+  font: 500 11px var(--font-sans);
+}

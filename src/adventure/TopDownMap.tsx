@@ -15,7 +15,6 @@ const names = [
   "Đèo Ánh sao",
   "Thành phố Bình minh",
 ];
-const stationRoofColors = ["#4f6f8f", "#5f7f6a", "#6b6a58", "#8a5a4a", "#9c7a45"];
 
 export const TopDownMap = memo(function TopDownMap({
   journey,
@@ -136,33 +135,33 @@ export const TopDownMap = memo(function TopDownMap({
           aria-label={`Bản đồ khám phá: tàu có ${carriages.length} toa, đang ở ${names[stage]}; vùng chưa tới được phủ sương`}
         >
           <defs>
-            {/* A survey graticule: the map reads as a night rail chart. */}
+            {/* A survey graticule: the map reads as a printed rail chart. */}
             <pattern id={`${id}-graticule`} width="55" height="55" patternUnits="userSpaceOnUse">
-              <path d="M55 0H0V55" fill="none" stroke="#c9d6e6" strokeWidth="1" />
+              <path d="M55 0H0V55" fill="none" stroke="var(--art-ink)" strokeWidth="1" />
             </pattern>
           </defs>
-          <rect className="map-paper" width="1100" height="650" rx="24" fill="#13233a" />
-          <path d="M-20 62 Q150 -24 324 45 T657 38 Q845 5 1120 52 V650 H-20Z" fill="#1d3b4c" />
-          <path d="M-20 155 Q172 92 339 143 T682 130 Q894 95 1120 156 V650 H-20Z" fill="#22444f" opacity=".55" />
-          <path d="M-20 462 Q197 398 367 458 T718 438 Q930 393 1120 450 V650 H-20Z" fill="#183449" opacity=".55" />
+          <rect className="map-paper" width="1100" height="650" rx="24" fill="var(--art-hill-far)" />
+          <path d="M-20 62 Q150 -24 324 45 T657 38 Q845 5 1120 52 V650 H-20Z" fill="var(--art-land)" />
+          <path d="M-20 155 Q172 92 339 143 T682 130 Q894 95 1120 156 V650 H-20Z" fill="var(--art-land-deep)" opacity=".55" />
+          <path d="M-20 462 Q197 398 367 458 T718 438 Q930 393 1120 450 V650 H-20Z" fill="var(--art-land-deep)" opacity=".55" />
           {coast ? (
             <g className="map-coast" aria-hidden="true">
-              <path d="M930 -15 Q820 71 884 154 Q922 204 984 234 Q1040 266 1003 352 Q966 441 1029 510 Q1058 545 1120 554 V-15Z" fill="#0f2236" />
-              <path d="M920 -12 Q811 73 875 158 Q915 210 976 239 Q1028 267 992 355 Q956 443 1019 515" fill="none" stroke="#4b5f6d" strokeWidth="29" strokeLinecap="round" />
-              <path d="M930 -12 Q821 72 886 154 Q926 205 986 232 Q1037 262 1002 352 Q965 439 1027 511" fill="none" stroke="#c9d6e6" strokeWidth="3" strokeLinecap="round" opacity=".55" />
-              <path d="M1034 112q24 10 46 0M1033 126q17 7 34 0M1036 417q24 10 47 0M1043 433q17 7 34 0" fill="none" stroke="#5d86a8" strokeWidth="2.5" strokeLinecap="round" opacity=".8" />
-              <path d="M978 514q25-12 43-2t32 2v24q-35 17-77-2Z" fill="#4b5f6d" opacity=".9" />
+              <path d="M930 -15 Q820 71 884 154 Q922 204 984 234 Q1040 266 1003 352 Q966 441 1029 510 Q1058 545 1120 554 V-15Z" fill="var(--art-water-deep)" />
+              <path d="M920 -12 Q811 73 875 158 Q915 210 976 239 Q1028 267 992 355 Q956 443 1019 515" fill="none" stroke="var(--art-cream)" strokeWidth="29" strokeLinecap="round" />
+              <path d="M930 -12 Q821 72 886 154 Q926 205 986 232 Q1037 262 1002 352 Q965 439 1027 511" fill="none" stroke="var(--art-glint)" strokeWidth="3" strokeLinecap="round" opacity=".55" />
+              <path d="M1034 112q24 10 46 0M1033 126q17 7 34 0M1036 417q24 10 47 0M1043 433q17 7 34 0" fill="none" stroke="var(--art-glint)" strokeWidth="2.5" strokeLinecap="round" opacity=".8" />
+              <path d="M978 514q25-12 43-2t32 2v24q-35 17-77-2Z" fill="var(--art-cream)" opacity=".9" />
             </g>
           ) : (
             <g className="map-lakes" aria-hidden="true">
-              <path d="M394 399 Q424 354 491 367 Q545 351 592 389 Q622 417 574 438 Q521 459 453 439 Q398 433 394 399Z" fill="#2c5266" />
-              <path d="M410 394 Q441 367 494 377 Q545 364 579 391 Q601 409 564 425 Q514 441 460 426 Q421 423 410 394Z" fill="#10263d" />
-              <path d="M432 392q36-13 69-4M483 418q30 7 52 0" fill="none" stroke="#c9d6e6" strokeWidth="2" strokeLinecap="round" opacity=".5" />
-              <path d="M287 426 Q337 402 384 413 T431 404" fill="none" stroke="#10263d" strokeWidth="7" strokeLinecap="round" />
-              <path d="M287 423 Q337 399 384 410 T431 401" fill="none" stroke="#5d86a8" strokeWidth="1.5" strokeLinecap="round" opacity=".7" />
+              <path d="M394 399 Q424 354 491 367 Q545 351 592 389 Q622 417 574 438 Q521 459 453 439 Q398 433 394 399Z" fill="var(--art-land-dark)" />
+              <path d="M410 394 Q441 367 494 377 Q545 364 579 391 Q601 409 564 425 Q514 441 460 426 Q421 423 410 394Z" fill="var(--art-water-deep)" />
+              <path d="M432 392q36-13 69-4M483 418q30 7 52 0" fill="none" stroke="var(--art-glint)" strokeWidth="2" strokeLinecap="round" opacity=".5" />
+              <path d="M287 426 Q337 402 384 413 T431 404" fill="none" stroke="var(--art-water-deep)" strokeWidth="7" strokeLinecap="round" />
+              <path d="M287 423 Q337 399 384 410 T431 401" fill="none" stroke="var(--art-glint)" strokeWidth="1.5" strokeLinecap="round" opacity=".7" />
             </g>
           )}
-          <MapScenery kind="overview" coast={coast} />
+          <MapScenery coast={coast} />
           <rect width="1100" height="650" rx="24" fill={`url(#${id}-graticule)`} opacity=".07" pointerEvents="none" />
           <g aria-hidden="true">
             {stage >= 4 && (
@@ -196,8 +195,8 @@ export const TopDownMap = memo(function TopDownMap({
             d={path}
             pathLength={total}
             fill="none"
-            stroke="#0b1520"
-            strokeWidth="34"
+            stroke="var(--art-ballast)"
+            strokeWidth="26"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
@@ -206,10 +205,9 @@ export const TopDownMap = memo(function TopDownMap({
             d={path}
             pathLength={total}
             fill="none"
-            stroke="#3a5d86"
-            strokeWidth="28"
-            strokeDasharray="2 13"
-            strokeLinecap="round"
+            stroke="var(--art-sleeper)"
+            strokeWidth="20"
+            strokeDasharray="4 9"
             strokeLinejoin="round"
           />
           <path
@@ -217,8 +215,8 @@ export const TopDownMap = memo(function TopDownMap({
             d={path}
             pathLength={total}
             fill="none"
-            stroke="#2a3a4c"
-            strokeWidth="13"
+            stroke="var(--art-rail)"
+            strokeWidth="9"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
@@ -227,8 +225,8 @@ export const TopDownMap = memo(function TopDownMap({
             d={path}
             pathLength={total}
             fill="none"
-            stroke="#f2b544"
-            strokeWidth="7"
+            stroke="var(--art-train)"
+            strokeWidth="9"
             strokeDasharray={`${Math.min(total, distance)} ${total}`}
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -249,14 +247,12 @@ export const TopDownMap = memo(function TopDownMap({
                   x={x + 55}
                   y={y - 35}
                   scale={0.52}
-                  roofColor={stationRoofColors[i]}
                 />
-                <circle cx={x} cy={y} r="22" fill="#13233a" stroke="#f2b544" strokeWidth="3" />
-                <circle cx={x} cy={y} r="15" fill="#1e3a5f" />
+                <circle cx={x} cy={y} r="20" fill="var(--surface)" stroke="var(--art-train)" strokeWidth="5" />
                 <text x={x} y={y + 5} textAnchor="middle" className="map-station-number">
                   {i + 1}
                 </text>
-                <rect x={x - 86} y={y + 27} width="172" height="32" rx="6" fill="#13233a" stroke="#3a5d86" strokeWidth="1.5" />
+                <rect x={x - 86} y={y + 27} width="172" height="32" rx="8" fill="var(--ticket-stub)" />
                 <text x={x} y={y + 49} textAnchor="middle" className="map-station-name">{names[i]}</text>
               </g>
             );
@@ -266,17 +262,10 @@ export const TopDownMap = memo(function TopDownMap({
             transform={`translate(${engine.x} ${engine.y}) rotate(${engine.angle})`}
             aria-label="Đầu tàu"
           >
-            <ellipse cx="3" cy="15" rx="30" ry="18" fill="#050b14" opacity=".4" />
-            <circle cx="-15" cy="12" r="7" fill="#0b1520" stroke="#6d87a0" strokeWidth="2" />
-            <circle cx="15" cy="12" r="7" fill="#0b1520" stroke="#6d87a0" strokeWidth="2" />
-            <rect x="-27" y="-18" width="54" height="34" rx="11" fill="#274a74" stroke="#efe6d2" strokeWidth="2.5" />
-            <rect x="-21" y="-12" width="21" height="24" rx="6" fill="#1e3a5f" />
-            <path d="M-18-15h14M-18 13h14" stroke="#f2b544" strokeWidth="2" strokeLinecap="round" opacity=".75" />
-            <rect x="4" y="-11" width="19" height="21" rx="9" fill="#3a5d86" stroke="#1e3a5f" strokeWidth="1.5" />
-            <circle cx="13.5" cy="-0.5" r="4" fill="#0b1520" stroke="#8fa6c0" strokeWidth="1.2" />
-            <path d="M26-9 Q37 0 26 9Z" fill="#1e3a5f" stroke="#efe6d2" strokeWidth="2" />
-            <circle cx="29" cy="0" r="5" fill="#f2b544" opacity=".3" />
-            <circle cx="29" cy="0" r="3" fill="#f2b544" />
+            <rect x="-28" y="-14" width="58" height="30" rx="11" fill="var(--art-ink)" opacity=".2" />
+            <path d="M-27-10q0-7 7-7H14Q30-14 30 0T14 17H-20q-7 0-7-7Z" fill="var(--art-train)" />
+            <path d="M-27-3H26v6H-27Z" fill="var(--art-cream)" />
+            <path d="M15-11q8 3 8 11t-8 11Z" fill="var(--art-glass)" />
           </g>
           {carriages.map((car, i) => {
             const p = position(distance - (i + 1) * 49);
@@ -297,35 +286,30 @@ export const TopDownMap = memo(function TopDownMap({
                 }}
                 className="overhead-car"
               >
-                <ellipse cx="1" cy="14" rx="27" ry="15" fill="#050b14" opacity=".38" />
-                <circle cx="-14" cy="12" r="6" fill="#0b1520" stroke="#6d87a0" strokeWidth="2" />
-                <circle cx="14" cy="12" r="6" fill="#0b1520" stroke="#6d87a0" strokeWidth="2" />
+                <rect x="-22" y="-12" width="45" height="29" rx="8" fill="var(--art-ink)" opacity=".2" />
+                <path d="M-28 0h8M20 0h8" stroke="var(--art-ink)" strokeWidth="4" />
                 <rect
                   className="overhead-car-body"
                   x="-22"
-                  y="-17"
+                  y="-15"
                   width="44"
-                  height="33"
-                  rx="10"
+                  height="30"
+                  rx="7"
                   fill={car.color}
-                  stroke={current?.id === car.id ? "#f2b544" : "#efe6d2"}
+                  stroke={current?.id === car.id ? "var(--art-train)" : "var(--art-cream)"}
                   strokeWidth={current?.id === car.id ? 3.5 : 2}
                 />
-                <rect x="-16" y="-11" width="32" height="22" rx="6" fill="#050b14" opacity=".22" />
-                <path d="M-15-13.5h5m4 0h5m4 0h5M-15 12.5h5m4 0h5m4 0h5" stroke="#f2b544" strokeWidth="1.8" strokeLinecap="round" opacity=".7" />
-                <circle cx="0" cy="-0.5" r="8" fill="#13233a" stroke="#efe6d2" strokeWidth="1" />
-                <text y="3.5" textAnchor="middle" className="map-car-number">
+                <circle cx="0" cy="0" r="8.5" fill="var(--art-cream)" />
+                <text y="3.5" textAnchor="middle" className="map-car-number" transform={`rotate(${-p.angle})`}>
                   {i + 1}
                 </text>
               </g>
             );
           })}
           <g transform="translate(1034 555)" aria-hidden="true">
-            <circle r="29" fill="#13233a" stroke="#3a5d86" strokeWidth="1.5" />
-            <path d="M0 -18 L8 10 L0 5 L-8 10Z" fill="#f4efe2" />
-            <text y="-34" textAnchor="middle" fontSize="13" fill="#bccada">
-              BẮC
-            </text>
+            <circle r="26" fill="var(--surface)" />
+            <path d="M0 -17 L7 10 L0 5 L-7 10Z" fill="var(--art-ink)" className="map-compass" />
+            <text y="-34" textAnchor="middle" className="overhead-region">Bắc</text>
           </g>
         </svg>
       </div>

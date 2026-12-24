@@ -1,35 +1,31 @@
-/* The scene is night in both themes: the train is the only warm light in it. */
-.travel-world {
-  --scene-ground: #1d3b4c;
-  background: var(--scene-ground);
-}
+/* The train and the sliding world. Colours are --art-* tokens, so the same drawing
+   is a sunny afternoon in light and a lamplit evening in dark. */
+.travel-world { background: var(--art-land); }
 
-.travel-meadow { shape-rendering: crispEdges; }
-
-.travel-scene .train-headlamp-beam { pointer-events: none; }
-.travel-scene .train-headlamp-halo { fill: #f2b544; opacity: .3; }
-.travel-scene .train-window-light {
-  fill: none;
-  stroke: #f2b544;
-  stroke-width: 2;
-  stroke-linecap: round;
-  opacity: .7;
-}
-/* Lit windows throw a faint warm strip onto the ballast beside each car. */
-.travel-scene .train-window-spill { fill: #f2b544; opacity: .13; }
-.travel-scene .train-car-number {
-  fill: #f4efe2;
-  font-family: var(--font-sans);
-  font-size: 12px;
-  font-weight: 700;
-}
+.travel-scene .train-bogie,
+.travel-scene .train-frame { fill: var(--art-ink); stroke: var(--art-ink); }
+.travel-scene .train-wheel { fill: var(--art-ink); stroke: var(--art-rail); stroke-width: 2; }
+.travel-scene .train-spoke { fill: none; stroke: var(--art-rail); stroke-width: 1.5; }
+.travel-scene .train-engine-body { fill: var(--art-train); }
+.travel-scene .train-engine-shade { fill: var(--art-train-deep); }
+.travel-scene .train-engine-stripe { fill: var(--art-cream); }
+.travel-scene .train-engine-vents { fill: none; stroke: var(--art-train-deep); stroke-width: 3; stroke-linecap: round; }
+.travel-scene .train-glass { fill: var(--art-glass); }
+.travel-scene .train-headlamp { fill: var(--art-lamp); }
+.travel-scene .train-beam-stop { stop-color: var(--art-lamp); }
+.travel-scene .train-headlamp-beam { opacity: var(--art-beam); pointer-events: none; }
+.travel-scene .train-car-roof { fill: var(--art-ink); opacity: .28; }
+.travel-scene .train-car-stripe { fill: none; stroke: var(--art-cream); stroke-width: 4; }
+.travel-scene .train-car-badge { fill: var(--art-cream); }
+.travel-scene .train-car-number { fill: #123d44; font: 700 12px var(--font-sans); }
+.travel-scene .train-pennant { fill: var(--art-train); stroke: var(--art-ink); stroke-width: 2; stroke-linejoin: round; }
 
 .travel-scene .travel-world {
   position: relative;
   isolation: isolate;
   overflow: hidden;
   aspect-ratio: 900 / 420;
-  background: var(--scene-ground);
+  background: var(--art-land);
 }
 
 .travel-scene .travel-world-motion {
@@ -79,16 +75,6 @@
   background: transparent;
 }
 
-.travel-scene .travel-periodic-world,
-.travel-scene .travel-rail-ties {
-  animation: none !important;
-  transition: none !important;
-}
-
-.travel-scene .map-scenery--travel {
-  animation: none !important;
-}
-
 .travel-scene .travel-train-position {
   transform-box: view-box;
   transform-origin: 0 0;
@@ -102,8 +88,7 @@
 
 .travel-scene[data-moving="false"] .travel-train-motion,
 .travel-scene[data-stop-motion="false"] .travel-train-position,
-.travel-scene[data-stop-motion="false"] .travel-wheel,
-.travel-scene[data-stop-motion="false"] .train-steam-puff {
+.travel-scene[data-stop-motion="false"] .travel-wheel {
   animation-play-state: paused;
 }
 
@@ -111,8 +96,7 @@
   .travel-scene .travel-world-motion,
   .travel-scene .travel-train-position,
   .travel-scene .travel-train-motion,
-  .travel-scene .travel-wheel,
-  .travel-scene .train-steam-puff {
+  .travel-scene .travel-wheel {
     animation: none !important;
     transition: none !important;
   }
@@ -123,7 +107,7 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: radial-gradient(ellipse 62% 58% at 46% 52%, #8fa6c040, #4a6683e6 78%);
+  background: radial-gradient(ellipse 62% 58% at 46% 60%, color-mix(in srgb, var(--art-fog) 45%, transparent), var(--art-fog) 78%);
   transition: opacity 1s linear;
 }
 

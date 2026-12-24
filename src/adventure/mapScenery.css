@@ -1,138 +1,60 @@
-/*
- * Night countryside, shared by the moving scene and the overview map. The land
- * sleeps in blue-green; moonlight from the upper left is the only cool light.
- * Amber belongs to the train alone, so nothing here uses it. The scenery is
- * night in both themes, like the rest of the rail chrome.
- */
-.map-scenery--overview,
-.map-scenery--travel {
-  --scenery-meadow: #1d3b4c;
-  --scenery-field: #22444f;
-  --scenery-field-soft: #24475a;
-  --scenery-hill: #2c5266;
-  --scenery-hill-light: #2f5a5e;
-  --scenery-outline: #3f6a78;
-  --scenery-leaf: #2b5a5a;
-  --scenery-leaf-light: #3b6e68;
-  --scenery-leaf-deep: #1f4447;
-  --scenery-moon: #c9d6e6;
-  --scenery-water: #10263d;
-  --scenery-water-edge: #5d86a8;
-  --scenery-paddy: #183449;
-  --scenery-road-bed: #2f4d63;
-  --scenery-road: #4a6580;
-  --scenery-soil: #3a3f3c;
-  --scenery-crop: #4c7a6c;
-  --scenery-fence: #6f8698;
-  --scenery-lamp: #e8dcc0;
-  pointer-events: none;
-}
+/* The overview map as a printed route chart. Every paint is an --art-* token, so
+   the chart shares its countryside with the scene, by day and after sunset. */
+.map-scenery { pointer-events: none; }
 
-.travel-land-tile { isolation: isolate; }
-.travel-meadow { fill: var(--scenery-meadow); }
-.travel-north-meadow { fill: var(--scenery-field-soft); opacity: .6; }
-.travel-south-meadow { fill: var(--scenery-field); }
-.travel-field-row { fill: none; stroke: var(--scenery-crop); stroke-width: 1.5; stroke-linecap: butt; opacity: .7; }
-.travel-paddy { fill: var(--scenery-paddy); }
-.travel-paddy--1 { fill: #1c3d55; }
-.travel-paddy-dyke { fill: none; stroke: var(--scenery-crop); stroke-width: 1.5; opacity: .55; }
-.travel-paddy-glint { fill: none; stroke: var(--scenery-moon); stroke-width: 1.5; stroke-linecap: round; opacity: .5; }
-.travel-station-tufts { fill: none; stroke: var(--scenery-outline); stroke-width: 1.5; stroke-linecap: round; opacity: .25; }
-.travel-field-flowers .flower { fill: var(--scenery-moon); opacity: .32; }
-.travel-field-flowers .flower--rose { fill: #9fb6cf; opacity: .4; }
+.overhead-field-patch { stroke: none; }
+.overhead-field-patch--sage { fill: var(--art-land-deep); }
+.overhead-field-patch--mint { fill: var(--art-land-deep); }
+.overhead-field-patch--gold { fill: var(--art-land-dark); opacity: .45; }
+.overhead-ridge-contour { fill: none; stroke: var(--art-tree); stroke-width: 1.4; stroke-linecap: round; opacity: .5; }
+.overhead-road-bed { fill: none; stroke: var(--art-wall); stroke-width: 15; stroke-linecap: round; stroke-linejoin: round; }
+.overhead-road-center,
+.overhead-road-inlay { fill: none; stroke: var(--art-ballast); stroke-width: 1.4; stroke-dasharray: 10 14; stroke-linecap: round; }
+.overhead-road-inlay { display: none; }
 
-.travel-stream-bank,
-.travel-stream-water,
-.travel-stream-highlight,
-.travel-road-bed,
-.travel-road-surface,
-.travel-road-inlay,
-.travel-road-shoulder,
-.travel-coast-edge {
-  fill: none;
-  stroke-linecap: butt;
-  stroke-linejoin: round;
-}
-.travel-stream-bank { stroke: #2a4d55; stroke-width: 40; }
-.travel-stream-water { stroke: var(--scenery-water); stroke-width: 32; }
-.travel-stream-highlight { stroke: var(--scenery-water-edge); stroke-width: 1.5; opacity: .7; }
-.travel-stream-shimmer { fill: none; stroke: var(--scenery-moon); stroke-width: 2; stroke-linecap: round; opacity: .55; }
-.travel-stream-shimmer circle { fill: var(--scenery-moon); stroke: none; opacity: .8; }
+.overhead-tree-shadow { fill: var(--art-ink); opacity: .12; }
+.overhead-tree-canopy,
+.overhead-tree-leaf--deep { fill: var(--art-tree-deep); }
+.overhead-tree-leaf { fill: var(--art-tree); }
+.overhead-tree-leaf.overhead-tree-leaf--deep { fill: var(--art-tree-deep); }
+.overhead-tree-leaf--light { fill: var(--art-tree-lit); }
+.overhead-tree-rim { fill: none; stroke: var(--art-tree-lit); stroke-width: 2; stroke-linecap: round; opacity: .7; }
+.overhead-tree-crown { fill: none; stroke: var(--art-tree-deep); stroke-width: 1.5; stroke-linecap: round; opacity: .5; }
+.overhead-tree-bloom { fill: var(--art-lamp); }
 
-.travel-road-bed { stroke: var(--scenery-road-bed); stroke-width: 24; }
-.travel-road-surface { stroke: var(--scenery-road); stroke-width: 16; opacity: .75; }
-.travel-road-inlay { stroke: var(--scenery-moon); stroke-width: 1.2; opacity: .3; stroke-dasharray: 10 14; }
-.travel-road-shoulder { stroke: #6d87a0; stroke-width: 1; opacity: .4; }
-.travel-road-stones { fill: #6d87a0; stroke: none; opacity: .6; }
-.travel-coast-beach { fill: #4b5f6d; }
-.travel-coast-water { fill: #0f2236; }
-.travel-coast-edge { stroke: var(--scenery-moon); stroke-width: 3; opacity: .55; }
-.travel-coast-shells { fill: none; stroke: var(--scenery-moon); stroke-width: 1.6; stroke-linecap: round; opacity: .45; }
-.travel-ridge-contour { fill: none; stroke: var(--scenery-hill); stroke-width: 2.5; stroke-linecap: butt; opacity: .9; }
+.overhead-yard { fill: var(--art-land-dark); opacity: .55; }
+.overhead-yard-path { fill: none; stroke: var(--art-ballast); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+.overhead-fence { fill: none; stroke: var(--art-sleeper); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; opacity: .6; }
+.overhead-fence-post { fill: var(--art-sleeper); opacity: .6; }
+.overhead-garden-bed { fill: var(--art-sleeper); opacity: .6; }
+.overhead-crop-row { fill: none; stroke: var(--art-tree-lit); stroke-width: 1.6; stroke-linecap: round; }
+.overhead-crop-leaf { fill: var(--art-tree-lit); }
+.overhead-crop-leaf--light { fill: var(--art-land); }
+.overhead-well { fill: var(--art-water-deep); stroke: var(--art-wall); stroke-width: 1; }
 
-.overhead-field-patch { stroke: var(--scenery-outline); stroke-width: 2; stroke-linejoin: round; }
-.overhead-field-patch--sage { fill: var(--scenery-hill); }
-.overhead-field-patch--mint { fill: var(--scenery-hill-light); }
-.overhead-field-patch--gold { fill: #2e4f4a; opacity: .9; }
-.overhead-ridge-contour { fill: none; stroke: #4d7684; stroke-width: 1.6; stroke-linecap: round; opacity: .8; }
-.overhead-road-bed { fill: none; stroke: var(--scenery-road-bed); stroke-width: 17; stroke-linecap: round; stroke-linejoin: round; }
-.overhead-road-center { fill: none; stroke: var(--scenery-road); stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; opacity: .75; }
-.overhead-road-inlay { fill: none; stroke: var(--scenery-moon); stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 10 14; opacity: .3; }
+.overhead-roof-base { fill: var(--art-ink); opacity: .3; }
+.overhead-roof-eave,
+.overhead-roof-tiles { fill: none; stroke: var(--art-ink); stroke-width: 1.2; opacity: .25; }
+.overhead-roof-ridge { fill: none; stroke: var(--art-cream); stroke-width: 1.8; opacity: .7; }
+.overhead-roof-skylight { fill: var(--art-glass); }
+.overhead-roof-solar { fill: var(--art-hill-near); }
+.overhead-roof-chimney { fill: var(--art-ink); opacity: .6; }
 
-.overhead-tree-shadow { fill: #050b14; opacity: .35; }
-.overhead-tree-canopy { fill: var(--scenery-leaf-deep); stroke: #173538; stroke-width: 2; }
-.overhead-tree-leaf { fill: var(--scenery-leaf); stroke: #1c3e40; stroke-width: 1.5; }
-.overhead-tree-leaf--deep { fill: var(--scenery-leaf-deep); }
-.overhead-tree-leaf--light { fill: var(--scenery-leaf-light); }
-.overhead-tree-cluster--1 .overhead-tree-leaf { fill: #2f5f55; }
-.overhead-tree-cluster--1 .overhead-tree-leaf--deep { fill: #21463f; }
-.overhead-tree-cluster--2 .overhead-tree-leaf { fill: #285560; }
-.overhead-tree-cluster--2 .overhead-tree-leaf--deep { fill: #1d404a; }
-.overhead-tree-rim { fill: none; stroke: var(--scenery-moon); stroke-width: 2; stroke-linecap: round; opacity: .38; }
-.overhead-tree-crown { fill: none; stroke: #4f8077; stroke-width: 1.5; stroke-linecap: round; opacity: .7; }
-.overhead-tree-bloom { fill: var(--scenery-moon); opacity: .5; }
+.overview-flower-meadow .flower { fill: var(--art-lamp); opacity: .8; }
+.overview-flower-meadow .flower--rose { fill: var(--art-cream); }
 
-.overhead-yard { fill: #213f4c; stroke: none; }
-.overhead-yard-light { fill: var(--scenery-lamp); opacity: .16; }
-.overhead-yard-path { fill: none; stroke: #3e5a6e; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
-.overhead-fence { fill: none; stroke: var(--scenery-fence); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; opacity: .35; }
-.overhead-fence-post { fill: var(--scenery-fence); stroke: none; opacity: .35; }
-.overhead-garden-bed { fill: var(--scenery-soil); stroke: #2a312f; stroke-width: 1; }
-.overhead-crop-row { fill: none; stroke: var(--scenery-crop); stroke-width: 1.6; stroke-linecap: round; }
-.overhead-crop-leaf { fill: #5f8f7d; stroke: none; }
-.overhead-crop-leaf--light { fill: #7aa391; }
-.overhead-well { fill: var(--scenery-water); stroke: var(--scenery-moon); stroke-width: 1; }
-
-.overhead-roof-base { fill: #12202f; stroke: #0b1520; stroke-width: 2.5; }
-.overhead-roof-eave { fill: none; stroke: #0b1520; stroke-width: 1.5; }
-.overhead-roof-ridge { fill: none; stroke: var(--scenery-moon); stroke-width: 1.8; opacity: .45; }
-.overhead-roof-tiles { fill: none; stroke: #0b1520; stroke-width: 1.2; opacity: .45; }
-.overhead-roof-skylight { fill: var(--scenery-lamp); stroke: none; opacity: .55; }
-.overhead-roof-solar { fill: #23384c; stroke: #4f6f8f; stroke-width: 1; }
-.overhead-roof-chimney { fill: #2a2a2a; stroke: #6f8698; stroke-width: 1; }
-
-.overview-flower-meadow .flower { fill: var(--scenery-moon); stroke: none; opacity: .3; }
-.overview-flower-meadow .flower--rose { fill: #9fb6cf; }
-
-/* Station: pale stone platform under a canopy, lit by two cool lamps. */
-.overhead-station-footprint .station-platform { fill: #47627d; stroke: #2a425c; stroke-width: 2; }
-.overhead-station-footprint .station-platform-inset { fill: #56708e; stroke: #6d87a0; stroke-width: 1; }
-.overhead-station-footprint .station-platform-edge { fill: none; stroke: var(--scenery-moon, #c9d6e6); stroke-width: 1.2; stroke-linecap: round; opacity: .55; }
-.overhead-station-footprint .station-tactile { fill: none; stroke: #8fa6c0; stroke-width: 1.6; stroke-linecap: round; opacity: .7; }
-.overhead-station-footprint .station-roof-base { fill: #12202f; stroke: #0b1520; stroke-width: 2; }
-.overhead-station-footprint .station-roof { stroke: #0b1520; stroke-width: 2; }
-.overhead-station-footprint .station-roof-shade { fill: #050b14; opacity: .22; pointer-events: none; }
-.overhead-station-footprint .station-roof-seam { fill: none; stroke: #c9d6e6; stroke-width: 1.5; stroke-linecap: round; opacity: .45; }
-.overhead-station-footprint .station-roof-tiles { fill: none; stroke: #0b1520; stroke-width: 1.2; stroke-linecap: round; opacity: .35; }
-.overhead-station-footprint .station-columns { fill: none; stroke: #12202f; stroke-width: 2.5; stroke-linecap: round; }
-.overhead-station-footprint .station-bench { fill: #3a4a58; stroke: #12202f; stroke-width: 1; }
-.overhead-station-footprint .station-bench-legs { fill: none; stroke: #12202f; stroke-width: 1.5; stroke-linecap: round; }
-.overhead-station-footprint .station-planter { fill: #2a3a44; stroke: #12202f; stroke-width: 1; }
-.overhead-station-footprint .station-planter-leaves { fill: none; stroke: #5f8f7d; stroke-width: 2; stroke-linecap: round; }
-.overhead-station-footprint .station-lamp-glow { fill: #e8dcc0; opacity: .14; }
-.overhead-station-footprint .station-lamp-post { fill: none; stroke: #12202f; stroke-width: 2; }
-.overhead-station-footprint .station-lamp { fill: #f4efe2; stroke: #12202f; stroke-width: 1; }
-.overhead-station-footprint .station-caption { fill: #13233a; stroke: #3a5d86; stroke-width: 1.5; }
-/* Station names are platform signage, so they wear the signage face. */
-.overhead-station-footprint .station-title { font-family: var(--font-sign); fill: #f4efe2; font-size: 12px; font-weight: 800; letter-spacing: .6px; }
-.overhead-station-footprint .station-detail { font-family: var(--font-sans); fill: #bccada; font-size: 7.5px; font-weight: 600; letter-spacing: .3px; }
+.station-platform { fill: var(--art-ballast); }
+.station-platform-inset { fill: var(--art-cream); }
+.station-platform-edge { fill: none; stroke: var(--art-ballast); stroke-width: 1.2; stroke-linecap: round; }
+.station-tactile { fill: none; stroke: var(--art-lamp); stroke-width: 1.8; stroke-linecap: round; }
+.station-roof-base { fill: var(--art-ink); opacity: .3; }
+.station-roof-shade { fill: var(--art-ink); opacity: .1; pointer-events: none; }
+.station-roof-seam { fill: none; stroke: var(--art-cream); stroke-width: 1.5; stroke-linecap: round; opacity: .7; }
+.station-roof-tiles,
+.station-columns,
+.station-bench-legs,
+.station-lamp-post { fill: none; stroke: var(--art-ink); stroke-width: 1.5; stroke-linecap: round; opacity: .35; }
+.station-bench { fill: var(--art-sleeper); }
+.station-planter { fill: var(--art-roof); }
+.station-planter-leaves { fill: none; stroke: var(--art-tree); stroke-width: 2; stroke-linecap: round; }
+.station-lamp { fill: var(--art-lamp); }

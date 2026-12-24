@@ -2,6 +2,8 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import {
   SCENE_ENGINE_CENTER_X,
+  SCENE_RAIL_Y,
+  SCENE_TRAIN_CARRIAGE_STEP,
   SCENE_WORLD_LAYER_VIEWPORTS,
   SCENE_WORLD_TILE_WIDTH,
   sceneMotionCanInterpolate,
@@ -18,7 +20,7 @@ import {
   sceneWorldLayerOffsetPercent,
   sceneWorldSpeedForSchedule,
 } from "./sceneMotion";
-import { MapScenery, OverheadStationFootprint } from "./mapScenery";
+import { JourneyBackdrop, JourneyScenery, StationHalt } from "./JourneyScenery";
 import "./fog.css";
 import "./travelScene.css";
 
@@ -41,36 +43,20 @@ export type SceneSessionTiming = {
   restAnchors: SceneRestAnchor[];
 };
 
-function SceneStation({
-  kind,
-  title,
-  detail,
-  accessibleLabel,
-}: {
-  kind: "rest" | "arrival" | "departure";
-  title: string;
-  detail: string;
-  accessibleLabel: string;
-}) {
-  const className = kind === "rest"
-    ? "travel-rest-stop"
-    : kind === "arrival"
-      ? "travel-arrival-stop"
-      : "travel-departure-stop";
-  return (
-    <g className={className} role="img" aria-label={accessibleLabel}>
-      <OverheadStationFootprint
-        x={0}
-        y={251}
-        roofColor={kind === "arrival" ? "#9c7a45" : kind === "departure" ? "#4f6f8f" : "#8a5a4a"}
-        title={title}
-        detail={detail}
-      />
-    </g>
-  );
+/** Bogies, drawn once and shared by the engine and every carriage. */
+function Bogie({ x }: { x: number }) {
+  return <g transform={`translate(${x} -8)`}>
+    <path className="train-bogie" d="M-20-3H20L16 3H-16Z" />
+    {[-11, 11].map((wheel) => <g key={wheel} transform={`translate(${wheel} 0)`}>
+      <g className="travel-wheel">
+        <circle className="train-wheel" r="7" />
+        <path className="train-spoke" d="M-4 0h8M0-4v8" />
+      </g>
+    </g>)}
+  </g>;
 }
 
-export function TopDownScene({
+export function TrainScene({
   carriages,
   ownId,
   running,
@@ -347,8 +333,8 @@ export function TopDownScene({
   return (
     <section
       ref={element}
-      className="travel-scene night-surface"
-      aria-label={arrival ? `Cảnh kết thúc: ${arrivalLabel}` : "Cảnh tàu 2D nhìn thẳng từ trên xuống"}
+      className="travel-scene journey-surface"
+      aria-label={arrival ? `Cảnh kết thúc: ${arrivalLabel}` : "Cảnh đoàn tàu chạy qua đồng quê"}
       data-moving={moving}
       data-stop-phase={renderedStopPhase}
       data-rest-index={arrival ? undefined : restStop?.index}
@@ -374,6 +360,9 @@ export function TopDownScene({
         </div>
       </div>
       <div className="travel-world">
+        <svg className="travel-world-map" viewBox={worldViewBox} aria-hidden="true">
+          <JourneyBackdrop coast={coast} />
+        </svg>
         <div
           className="travel-world-motion"
           data-world-motion={worldMotion}
@@ -393,38 +382,24 @@ export function TopDownScene({
               ? `Điểm kết thúc ${arrival.completed ? "ga cuối" : "điểm dừng"}: ${arrivalLabel}`
               : `Cảnh vật quanh tàu, ${sceneStatus}`}
           >
-            <defs>
-              <pattern id={`${id}-sleepers`} width="30" height="50" patternUnits="userSpaceOnUse">
-                <rect x="3" y="2" width="8" height="46" rx="2" fill="#1a2735" />
-              </pattern>
-            </defs>
-            <g
-              className="travel-periodic-world"
-              aria-hidden="true"
-            >
-              <MapScenery kind="travel" coast={coast} />
-              <rect x="-900" y="183" width="2700" height="54" fill="#0b1520" opacity=".55" />
-              <rect x="-900" y="188" width="2700" height="44" fill="#2a3a4c" />
-              <g className="travel-rail-ties">
-                <rect x="-900" y="188" width="2700" height="44" fill={"url(#" + id + "-sleepers)"} />
-              </g>
-              <path d="M-900 194 H1800 M-900 226 H1800" stroke="#0b1520" strokeWidth="6" />
-              <path d="M-900 193 H1800 M-900 227 H1800" stroke="#8fa6c0" strokeWidth="2" />
+            <g className="travel-periodic-world" aria-hidden="true">
+              <JourneyScenery coast={coast} />
             </g>
             {arrival ? (
               <g
                 className="travel-station-position"
-                transform={"translate(" + SCENE_ENGINE_CENTER_X + " 18)"}
+                transform={"translate(" + SCENE_ENGINE_CENTER_X + " 0)"}
                 data-station-id="arrival"
                 data-station-world-x={SCENE_ENGINE_CENTER_X}
                 data-station-screen-x={SCENE_ENGINE_CENTER_X}
               >
-                <SceneStation
-                  kind="arrival"
-                  title={arrival.completed ? "GA CUỐI" : "ĐIỂM DỪNG"}
-                  detail={arrival.completed ? "ĐÃ HOÀN THÀNH" : "KẾT THÚC SỚM"}
-                  accessibleLabel={(arrival.completed ? "Ga cuối" : "Điểm dừng cuối") + ": " + arrivalLabel}
-                />
+                <g role="img" aria-label={(arrival.completed ? "Ga cuối" : "Điểm dừng cuối") + ": " + arrivalLabel}>
+                  <StationHalt
+                    kind="arrival"
+                    title={arrival.completed ? "GA CUỐI" : "ĐIỂM DỪNG"}
+                    detail={arrival.completed ? "ĐÃ HOÀN THÀNH" : "KẾT THÚC SỚM"}
+                  />
+                </g>
               </g>
             ) : stationAnchors.map((station) => {
               const screenX = sceneStationScreenX(station.anchor, elapsedStudySeconds, worldSpeed);
@@ -433,28 +408,25 @@ export function TopDownScene({
                 <g
                   key={station.id}
                   className="travel-station-position"
-                  transform={"translate(" + (worldX - periodicOrigin) + " 18)"}
+                  transform={"translate(" + (worldX - periodicOrigin) + " 0)"}
                   data-station-id={station.id}
                   data-station-world-x={worldX}
                   data-station-screen-x={screenX}
                   data-station-anchor-study-seconds={station.anchor}
                 >
-                  <SceneStation
-                    kind={station.kind}
-                    title={station.title}
-                    detail={station.detail}
-                    accessibleLabel={station.label}
-                  />
+                  <g role="img" aria-label={station.label}>
+                    <StationHalt kind={station.kind} title={station.title} detail={station.detail} />
+                  </g>
                 </g>
               );
             })}
           </svg>
         </div>
-        <svg className="travel-train-overlay" viewBox={viewBox} role="group" aria-label="Đoàn tàu nhìn từ trên xuống">
+        <svg className="travel-train-overlay" viewBox={viewBox} role="group" aria-label="Đoàn tàu nhìn ngang">
           <defs>
-            <linearGradient id={`${id}-beam`} x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0" stopColor="#f2b544" stopOpacity=".42" />
-              <stop offset="1" stopColor="#f2b544" stopOpacity="0" />
+            <linearGradient id={`${id}-beam`}>
+              <stop className="train-beam-stop" stopOpacity=".5" />
+              <stop className="train-beam-stop" offset="1" stopOpacity="0" />
             </linearGradient>
           </defs>
           <g className="travel-train-motion">
@@ -468,95 +440,59 @@ export function TopDownScene({
             >
               <g
                 className="travel-train"
-                aria-label="Đoàn tàu nhìn từ trên xuống"
-                transform={`translate(${engineX} 210) scale(${trainScale}) translate(${-engineX} -210)`}
+                aria-label="Đoàn tàu nhìn ngang"
+                transform={`translate(${engineX} ${SCENE_RAIL_Y}) scale(${trainScale}) translate(${-engineX} ${-SCENE_RAIL_Y})`}
                 data-train-scale={trainScale}
               >
-            <g transform={`translate(${engineX} 210)`} aria-label="Đầu tàu">
-              {/* The headlamp is the one warm light ahead of the train. */}
-              <path className="train-headlamp-beam" d="M40-6 L250-34 V34 L40 6Z" fill={`url(#${id}-beam)`} />
-              <ellipse cx="3" cy="17" rx="44" ry="21" fill="#050b14" opacity=".4" />
-              <g transform="translate(-16 19)">
-                <g className="travel-wheel">
-                  <circle r="7" fill="#0b1520" stroke="#6d87a0" strokeWidth="2" />
-                  <path d="M-3 0h6M0-3v6" stroke="#8fa6c0" strokeWidth="1.4" />
+                <g transform={`translate(${engineX} ${SCENE_RAIL_Y})`} aria-label="Đầu tàu">
+                  <path className="train-headlamp-beam" d="M70-26L300-58V6Z" fill={`url(#${id}-beam)`} />
+                  <Bogie x={-42} />
+                  <Bogie x={40} />
+                  <rect className="train-frame" x="-70" y="-19" width="142" height="6" rx="2" />
+                  <path className="train-engine-body" d="M-70-17V-62q0-6 6-6H42q9 0 13 7l14 25q4 6 4 13v6Z" />
+                  <path className="train-engine-shade" d="M-70-26H73v9H-70Z" />
+                  <path className="train-engine-stripe" d="M-70-40H66l5 9H-70Z" />
+                  <path className="train-engine-vents" d="M-58-59v12m8-12v12m8-12v12m8-12v12m8-12v12m8-12v12" />
+                  <rect className="train-glass" x="14" y="-61" width="20" height="16" rx="3" />
+                  <path className="train-glass" d="M40-61h2q6 0 9 5l6 11H40Z" />
+                  <circle className="train-headlamp" cx="68" cy="-26" r="4" />
                 </g>
-              </g>
-              <g transform="translate(23 19)">
-                <g className="travel-wheel">
-                  <circle r="7" fill="#0b1520" stroke="#6d87a0" strokeWidth="2" />
-                  <path d="M-3 0h6M0-3v6" stroke="#8fa6c0" strokeWidth="1.4" />
-                </g>
-              </g>
-              <rect x="-32" y="-22" width="68" height="42" rx="13" fill="#274a74" stroke="#efe6d2" strokeWidth="2.5" />
-              <rect x="-26" y="-16" width="25" height="31" rx="7" fill="#1e3a5f" />
-              <path className="train-window-light" d="M-22-19h17M-22 17h17" />
-              <rect x="4" y="-14" width="28" height="27" rx="12" fill="#3a5d86" stroke="#1e3a5f" strokeWidth="2" />
-              <path d="M12-13v25M24-13v25" stroke="#1e3a5f" strokeWidth="2" />
-              <circle cx="17" cy="-0.5" r="5.5" fill="#0b1520" stroke="#8fa6c0" strokeWidth="1.5" />
-              <path d="M36-11 Q48 0 36 11Z" fill="#1e3a5f" stroke="#efe6d2" strokeWidth="2" />
-              <circle className="train-headlamp-halo" cx="41" cy="0" r="8" />
-              <circle cx="41" cy="0" r="3.5" fill="#f2b544" />
-              <g className="train-steam" aria-hidden="true">
-                <circle className="train-steam-puff puff-one" cx="19" cy="-33" r="6" />
-                <circle className="train-steam-puff puff-two" cx="24" cy="-37" r="7" />
-                <circle className="train-steam-puff puff-three" cx="14" cy="-40" r="5" />
+                {carriages.map((car, i) => (
+                  <g
+                    key={car.id}
+                    transform={`translate(${engineX - (i + 1) * SCENE_TRAIN_CARRIAGE_STEP} ${SCENE_RAIL_Y})`}
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`Toa ${i + 1}: ${car.name}${car.id === ownId ? ", của bạn" : ""}`}
+                    aria-pressed={chosen?.id === car.id}
+                    onClick={() => setSelected(car.id)}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter" || event.key === " ") {
+                        event.preventDefault();
+                        setSelected(car.id);
+                      }
+                    }}
+                    className="overhead-car"
+                  >
+                    <path className="train-frame" d="M58-16h18" strokeWidth="4" />
+                    <Bogie x={-38} />
+                    <Bogie x={38} />
+                    <rect className="overhead-car-body" x="-64" y="-64" width="128" height="50" rx="7" fill={car.color} />
+                    <path className="train-car-roof" d="M-64-54v-3q0-9 9-9H55q9 0 9 9v3Z" />
+                    <path className="train-car-stripe" d="M-64-24H64" />
+                    <g className="train-glass">
+                      {[-34, -12, 10, 32].map((x) => <rect key={x} x={x} y="-48" width="16" height="17" rx="3" />)}
+                    </g>
+                    <circle className="train-car-badge" cx="-49" cy="-39" r="9" />
+                    <text className="train-car-number" x="-49" y="-35" textAnchor="middle">{i + 1}</text>
+                    {/* A pennant marks the carriage named in the caption. */}
+                    {chosen?.id === car.id && <path className="train-pennant" d="M-50-66V-86L-32-80L-50-74" />}
+                  </g>
+                ))}
               </g>
             </g>
-            {carriages.map((car, i) => (
-              <g
-                key={car.id}
-                transform={`translate(${engineX - (i + 1) * 64} 210)`}
-                role="button"
-                tabIndex={0}
-                aria-label={`Toa ${i + 1}: ${car.name}${car.id === ownId ? ", của bạn" : ""}`}
-                aria-pressed={chosen?.id === car.id}
-                onClick={() => setSelected(car.id)}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter" || event.key === " ") {
-                    event.preventDefault();
-                    setSelected(car.id);
-                  }
-                }}
-                className="overhead-car"
-              >
-                <ellipse cx="1" cy="17" rx="35" ry="20" fill="#050b14" opacity=".38" />
-                <rect className="train-window-spill" x="-25" y="-30" width="50" height="7" rx="3.5" />
-                <rect className="train-window-spill" x="-25" y="22" width="50" height="7" rx="3.5" />
-                <g transform="translate(-17 18)">
-                  <g className="travel-wheel">
-                    <circle r="6" fill="#0b1520" stroke="#6d87a0" strokeWidth="1.8" />
-                    <path d="M-2.5 0h5M0-2.5v5" stroke="#8fa6c0" strokeWidth="1.2" />
-                  </g>
-                </g>
-                <g transform="translate(17 18)">
-                  <g className="travel-wheel">
-                    <circle r="6" fill="#0b1520" stroke="#6d87a0" strokeWidth="1.8" />
-                    <path d="M-2.5 0h5M0-2.5v5" stroke="#8fa6c0" strokeWidth="1.2" />
-                  </g>
-                </g>
-                <path d="M29-1h6" stroke="#0b1520" strokeWidth="4" />
-                <rect
-                  className="overhead-car-body"
-                  x="-29"
-                  y="-22"
-                  width="58"
-                  height="43"
-                  rx="12"
-                  fill={car.color}
-                  stroke={chosen?.id === car.id ? "#f2b544" : "#efe6d2"}
-                  strokeWidth={chosen?.id === car.id ? 3.5 : 2}
-                />
-                <rect x="-22" y="-15" width="44" height="29" rx="8" fill="#050b14" opacity=".22" />
-                <path className="train-window-light" d="M-20-17.5h6m5 0h6m5 0h6m5 0h5M-20 16.5h6m5 0h6m5 0h6m5 0h5" />
-                <circle cx="0" cy="-0.5" r="9.5" fill="#13233a" stroke="#efe6d2" strokeWidth="1.2" />
-                <text className="train-car-number" y="4" textAnchor="middle">{i + 1}</text>
-              </g>
-            ))}
           </g>
-          </g>
-        </g>
-      </svg>
+        </svg>
         {fogStrength > 0 && <div className="travel-fog" aria-hidden="true" style={{ opacity: Math.min(1, fogStrength) }} />}
       </div>
       <div className="travel-caption">

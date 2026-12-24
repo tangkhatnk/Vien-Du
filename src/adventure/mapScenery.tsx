@@ -1,23 +1,6 @@
-import { memo, useId } from "react";
-import {
-  OVERVIEW_FARMSTEADS,
-  OVERVIEW_TREE_CLUSTERS,
-  TRAVEL_FARMSTEADS,
-  TRAVEL_FIELD_ROWS,
-  TRAVEL_FLOWER_Y,
-  TRAVEL_PERIODIC_PATHS,
-  TRAVEL_STATION_GROUND_MARKS,
-  TRAVEL_TRACK_BAND,
-  TRAVEL_TILE_HEIGHT,
-  TRAVEL_TILE_OFFSETS,
-  TRAVEL_TILE_WIDTH,
-  TRAVEL_TREE_CLUSTERS,
-  periodicCubicPath,
-  type PeriodicSceneryCurve,
-} from "./mapSceneryGeometry";
+import { memo } from "react";
+import { OVERVIEW_FARMSTEADS, OVERVIEW_TREE_CLUSTERS } from "./mapSceneryGeometry";
 import "./mapScenery.css";
-
-type SceneryKind = "overview" | "travel";
 
 const overviewRoofs = OVERVIEW_FARMSTEADS;
 
@@ -34,7 +17,7 @@ function TreeCanopy({ x, y, size, index }: { x: number; y: number; size: number;
       <circle className="overhead-tree-leaf overhead-tree-leaf--light" cx="17" cy="-4" r="16" />
       <circle className="overhead-tree-leaf" cx="24" cy="10" r="14" />
       <circle className="overhead-tree-leaf overhead-tree-leaf--deep" cx="2" cy="16" r="16" />
-      {/* Moonlight from the upper left catches the top edge of each crown. */}
+      {/* Light from the upper left catches the top edge of each crown. */}
       <path className="overhead-tree-rim" d="M-33-2c1-9 7-15 15-17m3-6c6-4 14-4 20 0m9 4c3 1 5 3 7 5" />
       <path className="overhead-tree-crown" d="M-22 6c5-7 9-7 14-1m5-16c4 3 6 6 7 10m8-7c4 4 5 8 4 12M-5 19c4-3 8-3 12 0" />
       {index % 3 === 1 && <circle className="overhead-tree-bloom" cx="-9" cy="4" r="2" />}
@@ -99,8 +82,6 @@ function Farmstead({ x, y, scale = 1, color, variant = 0 }: {
   return (
     <g className={`overhead-farmstead overhead-farmstead--${variant % 3}`} transform={`translate(${x} ${y}) scale(${scale})`}>
       <rect className="overhead-yard" x="-55" y="-35" width="110" height="70" rx="12" />
-      {/* Lamplight from an open door spills onto the yard. */}
-      <ellipse className="overhead-yard-light" cx={variant % 2 ? -6 : 6} cy="20" rx="26" ry="11" />
       <path className="overhead-yard-path" d={`M0 19V11H${gardenX < 0 ? -18 : 18}V1`} />
       <path className="overhead-fence" d="M-54-32H-42M-30-32H54V28H10M-5 28H-54V-32Z" />
       {[-50, -38, -28, -16, -4, 8, 20, 32, 44, 52].map((post) => (
@@ -113,7 +94,7 @@ function Farmstead({ x, y, scale = 1, color, variant = 0 }: {
       <CropBed x={gardenX} y={9} width={22} height={14} variant={variant + 1} />
       <rect className="overhead-well" x={variant % 2 ? 24 : -30} y="19" width="8" height="7" rx="2" />
       <RoofFootprint x={0} y={-5} color={color} size={0.78} variant={variant} />
-      <RoofFootprint x={shedX} y={22} color={variant % 2 ? "#9eac79" : "#bd8d63"} size={0.28} variant={(variant + 1) % 3} />
+      <RoofFootprint x={shedX} y={22} color={variant % 2 ? "var(--art-tree)" : "var(--art-roof)"} size={0.28} variant={(variant + 1) % 3} />
     </g>
   );
 }
@@ -134,120 +115,9 @@ function OverviewTerrain() {
   );
 }
 
-function periodicPath(curve: PeriodicSceneryCurve) {
-  return periodicCubicPath(curve);
-}
-
-function TravelTile({ coast }: { coast: boolean }) {
-  const stream = periodicPath(TRAVEL_PERIODIC_PATHS.stream);
-  const road = periodicPath(TRAVEL_PERIODIC_PATHS.road);
-  const ridge = periodicPath(TRAVEL_PERIODIC_PATHS.ridge);
-  const upperField = periodicPath(TRAVEL_PERIODIC_PATHS.upperField);
-  const lowerField = periodicPath(TRAVEL_PERIODIC_PATHS.lowerField);
-  const coastline = periodicPath(TRAVEL_PERIODIC_PATHS.coastline);
-  const stationGround = TRAVEL_STATION_GROUND_MARKS.map(({ x, y }) =>
-    `M${x - 4} ${y + 2}q2-4 5-3m-3 3q-2-4-4-2`,
-  ).join("");
-  const southLand = coast
-    ? `${lowerField} L900 368 L900 420 H0 Z`
-    : `${lowerField} L900 ${TRAVEL_TILE_HEIGHT} H0 Z`;
-  const treeClusters = TRAVEL_TREE_CLUSTERS.filter((tree) => !coast || tree.y < 342);
-
-  return (
-    <g className="travel-land-tile" aria-hidden="true">
-      <rect width={TRAVEL_TILE_WIDTH} height={TRAVEL_TILE_HEIGHT} className="travel-meadow" />
-      <path className="travel-north-meadow" d={`${upperField} L900 ${TRAVEL_TRACK_BAND.top - 1} H0 Z`} />
-      <path className="travel-south-meadow" d={southLand} />
-      <path className="travel-station-tufts" d={stationGround} />
-      {coast && <path className="travel-coast-beach" d={`${lowerField} L900 390 H0 Z`} />}
-      {coast && <path className="travel-coast-water" d={`${coastline} L900 ${TRAVEL_TILE_HEIGHT} H0 Z`} />}
-      {coast && <path className="travel-coast-edge" d={coastline} />}
-      <path className="travel-ridge-contour" d={ridge} />
-      {!coast && TRAVEL_FIELD_ROWS.slice(0, -1).map((row, index) => (
-        // Flooded rice plots between the bunds; each row's dykes are staggered.
-        <rect
-          key={`paddy-${row}`}
-          className={`travel-paddy travel-paddy--${index % 2}`}
-          x="0"
-          y={row + 1}
-          width={TRAVEL_TILE_WIDTH}
-          height={TRAVEL_FIELD_ROWS[index + 1] - row - 2}
-        />
-      ))}
-      {!coast && <path
-        className="travel-paddy-dyke"
-        d={TRAVEL_FIELD_ROWS.slice(0, -1).map((row, index) =>
-          Array.from({ length: 6 }, (_, column) => `M${(column * 150 + index * 55) % TRAVEL_TILE_WIDTH + 20} ${row}V${TRAVEL_FIELD_ROWS[index + 1]}`).join(""),
-        ).join("")}
-      />}
-      {!coast && <path className="travel-paddy-glint" d="M64 371h22m188 11h30m196-11h18m150 22h26m-412 11h20" />}
-      {!coast && TRAVEL_FIELD_ROWS.map((row) => (
-        <path key={`field-row-${row}`} className="travel-field-row" d={`M0 ${row}H${TRAVEL_TILE_WIDTH}`} />
-      ))}
-      <path className="travel-stream-bank" d={stream} />
-      <path className="travel-stream-water" d={stream} />
-      <path className="travel-stream-highlight" d={stream} />
-      <g className="travel-stream-shimmer">
-        <path d="M80 38q12-5 23 0m68 7q10-4 19 0m346-8q12-5 23 0m68 7q10-4 19 0m161-8q12-5 23 0" />
-        <circle cx="302" cy="56" r="2.4" />
-        <circle cx="586" cy="34" r="2" />
-        <circle cx="824" cy="53" r="2.5" />
-      </g>
-      <path className="travel-road-bed" d={road} />
-      <path className="travel-road-surface" d={road} />
-      <path className="travel-road-inlay" d={road} />
-      <path className="travel-road-shoulder" d={road} />
-      <g className="travel-road-stones">
-        {[44, 246, 495, 720, 842].map((x) => <circle key={`stone-${x}`} cx={x} cy={x % 2 ? 141 : 167} r="2.2" />)}
-      </g>
-      <g className="travel-field-flowers">
-        {Array.from({ length: 23 }, (_, index) => (
-          <g key={`flower-${index}`} transform={`translate(${22 + index * 39} ${TRAVEL_FLOWER_Y + (index % 3) * 1})`}>
-            <circle className={index % 3 ? "flower" : "flower flower--rose"} cy="-1" r="1.6" />
-          </g>
-        ))}
-      </g>
-      <g className="travel-orchard">
-        {treeClusters.map((tree, index) => (
-          <TreeCanopy key={`travel-tree-${tree.x}`} x={tree.x} y={tree.y} size={tree.scale} index={tree.variant + index} />
-        ))}
-      </g>
-      <g className="travel-settlement">
-        {TRAVEL_FARMSTEADS.map((home) => (
-          <Farmstead key={`travel-farm-${home.x}`} x={home.x} y={home.y} scale={home.scale} color={home.roofColor} variant={home.variant} />
-        ))}
-      </g>
-      {coast && <g className="travel-coast-shells">
-        {[[88, 389], [266, 399], [514, 390], [788, 401]].map(([x, y], index) => (
-          <path key={`shell-${index}`} d={`M${x} ${y}q5-6 10 0`} />
-        ))}
-      </g>}
-    </g>
-  );
-}
-
-export const MapScenery = memo(function MapScenery({ kind, coast = false }: { kind: SceneryKind; coast?: boolean }) {
-  // Encode React's opaque token losslessly so every SVG fragment ID stays unique.
-  const tileId = `travel-tile-${useId().split("").map((character) => character.charCodeAt(0).toString(16).padStart(4, "0")).join("")}`;
-  if (kind === "travel") {
-    return (
-      <g className="map-scenery map-scenery--travel map-scenery--static" aria-hidden="true">
-        <defs>
-          <g id={tileId} className="travel-tile-source">
-            <TravelTile coast={coast} />
-          </g>
-        </defs>
-        {TRAVEL_TILE_OFFSETS.map((offset) => (
-          <g key={offset} data-scenery-tile={offset} transform={`translate(${offset} 0)`}>
-            <use href={`#${tileId}`} />
-          </g>
-        ))}
-      </g>
-    );
-  }
-
+export const MapScenery = memo(function MapScenery({ coast = false }: { coast?: boolean }) {
   const farmsteads = coast
-    ? [...overviewRoofs.slice(0, 4), { x: 850, y: 255, color: "#7d4f4a", scale: 0.82, variant: 2 }]
+    ? [...overviewRoofs.slice(0, 4), { x: 850, y: 255, color: "var(--art-roof)", scale: 0.82, variant: 2 }]
     : overviewRoofs;
 
   return (
@@ -282,16 +152,12 @@ export function OverheadStationFootprint({
   x = 0,
   y = 0,
   scale = 1,
-  roofColor = "#8a5a4a",
-  title,
-  detail,
+  roofColor = "var(--art-roof)",
 }: {
   x?: number;
   y?: number;
   scale?: number;
   roofColor?: string;
-  title?: string;
-  detail?: string;
 }) {
   return (
     <g className="overhead-station-footprint" transform={`translate(${x} ${y}) scale(${scale})`}>
@@ -313,14 +179,9 @@ export function OverheadStationFootprint({
       <path className="station-planter-leaves" d="M-74 8v-4m0 4-3-3m3 3 3-4" />
       <rect className="station-planter" x="68" y="8" width="12" height="11" rx="3" />
       <path className="station-planter-leaves" d="M74 8V4m0 4-3-3m3 3 3-4" />
-      <circle className="station-lamp-glow" cx="-27" cy="10" r="15" />
-      <circle className="station-lamp-glow" cx="27" cy="10" r="15" />
       <path className="station-lamp-post" d="M-27 5v14m54-14v14" />
       <circle className="station-lamp" cx="-27" cy="4" r="4" />
       <circle className="station-lamp" cx="27" cy="4" r="4" />
-      {(title || detail) && <rect className="station-caption" x="-64" y="36" width="128" height={detail ? 34 : 24} rx="9" />}
-      {title && <text className="station-title" x="0" y="50" textAnchor="middle">{title}</text>}
-      {detail && <text className="station-detail" x="0" y="62" textAnchor="middle">{detail}</text>}
     </g>
   );
 }

@@ -8,13 +8,13 @@
   pointer-events: none;
 }
 
-/* Night mist over the unexplored chart: paler than the land so the cover reads, cool like moonlight. */
+/* Mist over the unexplored chart, a step paler than the land so the cover reads. */
 .map-fog-layer {
-  --fog-cover-start: #2b4660;
-  --fog-cover-mid: #36536f;
-  --fog-cover-end: #243c55;
-  --fog-bank-blue: #6d87a0;
-  --fog-bank-highlight: #c9d6e6;
+  --fog-cover-start: var(--art-fog-deep);
+  --fog-cover-mid: var(--art-fog);
+  --fog-cover-end: var(--art-fog-deep);
+  --fog-bank-blue: var(--art-hill-far);
+  --fog-bank-highlight: var(--art-glint);
 }
 
 .map-fog-cover {
@@ -135,20 +135,20 @@
 }
 
 .fog-legend-known {
-  background: #1d3b4c;
-  border: 1px solid #3f6a78;
+  background: var(--art-land);
+  border: 1px solid var(--art-tree);
 }
 
 .fog-legend-hidden {
-  background: #36536f;
-  border: 1px solid #6d87a0;
+  background: var(--art-fog);
+  border: 1px solid var(--line-strong);
 }
 
 .fog-legend-route {
   width: 17px !important;
   height: 4px !important;
   border-radius: 99px !important;
-  background: var(--accent);
+  background: var(--art-train);
 }
 
 @media (max-width: 600px) {
