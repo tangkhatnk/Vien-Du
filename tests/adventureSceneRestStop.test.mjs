@@ -181,11 +181,8 @@ test("six-car trains stay on the rail, keep the engine fixed and selection seman
   assert.match(markup, /aria-pressed="true"/u);
 });
 
-test("hidden motion and the initial scene mount do not interpolate world position", () => {
-  const initialMount = sceneMarkup();
+test("a scene without motion keeps the world still", () => {
   const hiddenMotion = sceneMarkup({ motionAllowed: false });
 
-  assert.match(initialMount, /data-world-interpolate="false"/u);
   assert.match(hiddenMotion, /data-world-motion="false"/u);
-  assert.match(hiddenMotion, /data-world-interpolate="false"/u);
 });

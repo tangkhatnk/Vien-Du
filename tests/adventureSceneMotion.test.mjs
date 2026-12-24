@@ -1,19 +1,16 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  sceneMotionCanInterpolate,
-  sceneMotionDistanceGapCanInterpolate,
   sceneMotionForStudyElapsed,
-  sceneMotionInterpolationOffsets,
-  sceneMotionInterpolationDurationMs,
-  sceneMotionInterpolatedOffset,
-  sceneMotionRebaseOffset,
+  sceneNextStop,
+  scenePeriodicOrigin,
   sceneWorldLayerOffsetPercent,
   sceneStationScreenX,
   sceneStationWorldX,
   sceneTrainLayout,
   sceneTrainLeftExtent,
   sceneTrainScale,
+  sceneTravelRate,
   sceneViewBoxForZoom,
   sceneWorldSpeedForSchedule,
 } from "../src/adventure/sceneMotion.ts";
@@ -81,31 +78,6 @@ test("periodic terrain reindexes without reversing its shared camera movement", 
   assert.ok(Math.abs(wrappedDelta + 0.3333333333333) < 0.0001);
 });
 
-test("periodic wrap interpolation uses both endpoints in the current tile frame", () => {
-  const speed = 50 / 3;
-  const beforeWrap = sceneMotionForStudyElapsed(53.99, speed);
-  const afterWrap = sceneMotionForStudyElapsed(54.01, speed);
-  const offsets = sceneMotionInterpolationOffsets(
-    beforeWrap.distance,
-    afterWrap.distance,
-    afterWrap.periodicOrigin,
-  );
-
-  assert.ok(Math.abs(offsets.fromOffset - 0.1666666666666) < 0.0001);
-  assert.ok(Math.abs(offsets.toOffset + 0.1666666666666) < 0.0001);
-  assert.ok(Math.abs((offsets.toOffset - offsets.fromOffset) + (afterWrap.distance - beforeWrap.distance)) < 0.0001);
-  const stationWorldX = 1200;
-  const beforeScreenX = stationWorldX - beforeWrap.distance;
-  const rebasedStartScreenX = stationWorldX - afterWrap.periodicOrigin + offsets.fromOffset;
-  const rebasedEndScreenX = stationWorldX - afterWrap.periodicOrigin + offsets.toOffset;
-  assert.ok(Math.abs(rebasedStartScreenX - beforeScreenX) < 0.0001);
-  assert.ok(Math.abs(rebasedEndScreenX - (stationWorldX - afterWrap.distance)) < 0.0001);
-  assert.ok(Math.abs(sceneMotionInterpolationDurationMs(54.01, 53.99) - 20) < 1e-9);
-  assert.equal(sceneMotionDistanceGapCanInterpolate(beforeWrap.distance, afterWrap.distance), true);
-  assert.equal(sceneMotionDistanceGapCanInterpolate(0, 900), false);
-  assert.equal(sceneMotionDistanceGapCanInterpolate(901, 900), false);
-});
-
 test("compositor world offsets preserve world-unit travel at each zoom", () => {
   assert.equal(sceneWorldLayerOffsetPercent(-900, 900), -100);
   assert.equal(sceneWorldLayerOffsetPercent(-900, 600), -150);
@@ -113,46 +85,30 @@ test("compositor world offsets preserve world-unit travel at each zoom", () => {
   assert.equal(sceneWorldLayerOffsetPercent(-900, 0), 0);
 });
 
-test("world interpolation is suppressed on mount and after motion resumes", () => {
-  assert.equal(sceneMotionCanInterpolate(true, false, 1, 0), false);
-  assert.equal(sceneMotionCanInterpolate(false, true, 1, 0), false);
-  assert.equal(sceneMotionCanInterpolate(true, true, 1, 0), true);
-});
-
-test("interrupted world animation restarts from its rendered position for delayed ticks", () => {
-  const startedAt = 5000;
-  const firstTick = { active: true, fromOffset: 0, toOffset: -100 / 3, durationMs: 2000, startedAt };
-
-  for (const elapsedMs of [250, 1000, 1750]) {
-    const renderedOffset = sceneMotionInterpolatedOffset(firstTick, startedAt + elapsedMs);
-    assert.ok(Math.abs(renderedOffset - (-100 / 3 * elapsedMs / 2000)) < 0.0001);
+test("the land moves to its next tile before the running camera reaches the end of it", () => {
+  const speed = 50 / 3;
+  assert.equal(scenePeriodicOrigin(0, speed), 0);
+  assert.equal(scenePeriodicOrigin(900 - speed * 2 - 1, speed), 0);
+  assert.equal(scenePeriodicOrigin(900 - speed * 2, speed), 900);
+  // Very short study legs run fast; the lead still leaves drawn land on both sides.
+  for (const distance of [0, 449, 450, 899, 900, 1349]) {
+    const offset = scenePeriodicOrigin(distance, 1100) - distance;
+    assert.ok(offset <= 450 && offset >= -450, `${distance} -> ${offset}`);
   }
-  assert.equal(sceneMotionInterpolatedOffset(firstTick, startedAt - 100), 0);
-  assert.equal(sceneMotionInterpolatedOffset(firstTick, startedAt), 0);
-  assert.equal(sceneMotionInterpolatedOffset(firstTick, startedAt + 2500), -100 / 3);
-  assert.equal(sceneMotionInterpolatedOffset({ ...firstTick, active: false }, startedAt + 1000), -100 / 3);
 });
 
-test("interrupted world animation keeps its rendered station position across a tile rebase", () => {
-  const startedAt = 4000;
-  const prior = { active: true, fromOffset: 33.3333333333, toOffset: 0, durationMs: 2000, startedAt };
-  const renderedOffset = sceneMotionInterpolatedOffset(prior, startedAt + 1000);
-  const rebasedOffset = sceneMotionRebaseOffset(renderedOffset, 0, 900);
-
-  assert.ok(Math.abs(renderedOffset - 16.66666666665) < 0.0001);
-  assert.ok(Math.abs(rebasedOffset - 916.66666666665) < 0.0001);
-  const stationWorldX = 1200;
-  const oldFrameScreenX = stationWorldX + renderedOffset;
-  const newFrameScreenX = stationWorldX - 900 + rebasedOffset;
-  assert.ok(Math.abs(newFrameScreenX - oldFrameScreenX) < 0.0001);
+test("the camera runs to the next rest, then to the terminal", () => {
+  assert.equal(sceneNextStop(0, 120, [40, 80]), 40);
+  assert.equal(sceneNextStop(40, 120, [40, 80]), 80);
+  assert.equal(sceneNextStop(80, 120, [40, 80]), 120);
+  assert.equal(sceneNextStop(120, 120, [40, 80]), 120);
 });
 
-test("world interpolation snaps across clock jumps and backward samples", () => {
-  assert.equal(sceneMotionCanInterpolate(true, true, 42, 40), true);
-  assert.equal(sceneMotionCanInterpolate(true, true, 42.01, 40), false);
-  assert.equal(sceneMotionCanInterpolate(true, true, 39, 40), false);
-  assert.equal(sceneMotionCanInterpolate(true, true, 60, 60), true);
-  assert.equal(sceneMotionInterpolationDurationMs(42, 40), 2000);
-  assert.equal(sceneMotionInterpolationDurationMs(60, 60), 0);
-  assert.equal(sceneMotionInterpolationDurationMs(39, 40), 0);
+test("the camera eases back to the study clock and restarts only after a real jump", () => {
+  assert.equal(sceneTravelRate(10, 10.03), 1);
+  assert.ok(Math.abs(sceneTravelRate(10, 10.5) - 1.1) < 1e-9);
+  assert.ok(Math.abs(sceneTravelRate(10.5, 10) - 0.9) < 1e-9);
+  assert.equal(sceneTravelRate(10, 11.5), null);
+  assert.equal(sceneTravelRate(10, 3), null);
+  assert.equal(sceneTravelRate(Number.NaN, 3), null);
 });

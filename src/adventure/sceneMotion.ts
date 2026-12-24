@@ -8,7 +8,6 @@ export const SCENE_WORLD_TILE_WIDTH = 900;
 export const SCENE_WORLD_LAYER_VIEWPORTS = 3;
 export const SCENE_BASE_WORLD_SPEED = 50 / 3;
 export const SCENE_MIN_STATION_SPACING = 220;
-export const SCENE_MAX_INTERPOLATION_GAP_SECONDS = 2;
 export const SCENE_TRAIN_CARRIAGE_STEP = 138;
 
 /** Keep the engine centered while the surrounding world moves past it. */
@@ -106,73 +105,32 @@ export function sceneStationScreenX(
   return sceneStationWorldX(anchorStudySeconds, speed) - sceneWorldDistance(elapsedStudySeconds, speed);
 }
 
-/** Do not animate an initial mount or the first update after motion resumes. */
-export function sceneMotionCanInterpolate(
-  currentlyAllowed: boolean,
-  previouslyAllowed: boolean,
-  currentStudyElapsedSeconds?: number,
-  previousStudyElapsedSeconds?: number,
-): boolean {
-  if (!currentlyAllowed || !previouslyAllowed) return false;
-  if (currentStudyElapsedSeconds === undefined || previousStudyElapsedSeconds === undefined) return true;
-  const delta = currentStudyElapsedSeconds - previousStudyElapsedSeconds;
-  return delta >= 0 && delta <= SCENE_MAX_INTERPOLATION_GAP_SECONDS;
+/**
+ * Origin of the repeating land for a running camera. It moves to the next tile two
+ * seconds early, so the camera cannot run past the drawn land between two clock ticks.
+ */
+export function scenePeriodicOrigin(distance: number, speed: number): number {
+  const lead = Math.min(speed * 2, SCENE_WORLD_TILE_WIDTH / 2);
+  return Math.floor((distance + lead) / SCENE_WORLD_TILE_WIDTH) * SCENE_WORLD_TILE_WIDTH;
 }
 
-/** Match the CSS camera transition to the elapsed sample interval. */
-export function sceneMotionInterpolationDurationMs(
-  currentStudyElapsedSeconds: number,
-  previousStudyElapsedSeconds: number,
+/** Study second of the next halt: the first scheduled rest ahead, otherwise the terminal. */
+export function sceneNextStop(
+  elapsedStudySeconds: number,
+  targetStudySeconds: number,
+  restAnchorStudySeconds: number[],
 ): number {
-  const delta = currentStudyElapsedSeconds - previousStudyElapsedSeconds;
-  return Number.isFinite(delta) && delta > 0 ? delta * 1000 : 0;
-}
-
-/** Return the current offset of the linear CSS sample at a monotonic timestamp. */
-export function sceneMotionInterpolatedOffset(
-  animation: {
-    active: boolean;
-    fromOffset: number;
-    toOffset: number;
-    durationMs: number;
-    startedAt: number | null;
-  },
-  now: number,
-): number {
-  if (!animation.active || animation.startedAt === null || animation.durationMs <= 0) return animation.toOffset;
-  const elapsedMs = Number.isFinite(now) ? now - animation.startedAt : animation.durationMs;
-  const progress = Math.max(0, Math.min(1, elapsedMs / animation.durationMs));
-  return animation.fromOffset + (animation.toOffset - animation.fromOffset) * progress;
-}
-
-/** Re-express a rendered world offset after periodic scenery advances to another tile. */
-export function sceneMotionRebaseOffset(
-  offset: number,
-  previousPeriodicOrigin: number,
-  currentPeriodicOrigin: number,
-): number {
-  return offset + currentPeriodicOrigin - previousPeriodicOrigin;
-}
-
-/** Keep a single sampled camera step shorter than one periodic world tile. */
-export function sceneMotionDistanceGapCanInterpolate(previousDistance: number, currentDistance: number): boolean {
-  const delta = currentDistance - previousDistance;
-  return Number.isFinite(delta) && delta >= 0 && delta < SCENE_WORLD_TILE_WIDTH;
+  return Math.min(targetStudySeconds, ...restAnchorStudySeconds.filter((anchor) => anchor > elapsedStudySeconds));
 }
 
 /**
- * Express both interpolation endpoints in the current periodic world's frame.
- * At a tile wrap this keeps the old screen position while stations are rebased.
+ * Playback rate that brings the running camera back in step with the study clock.
+ * Null when they are too far apart to close the gap unseen, after a clock change or sleep.
  */
-export function sceneMotionInterpolationOffsets(
-  previousDistance: number,
-  currentDistance: number,
-  currentPeriodicOrigin: number,
-) {
-  return {
-    fromOffset: currentPeriodicOrigin - previousDistance,
-    toOffset: currentPeriodicOrigin - currentDistance,
-  };
+export function sceneTravelRate(shownStudySeconds: number, elapsedStudySeconds: number): number | null {
+  const drift = elapsedStudySeconds - shownStudySeconds;
+  if (!(Math.abs(drift) <= 1)) return null;
+  return Math.abs(drift) < 0.05 ? 1 : 1 + drift / 5;
 }
 
 /** Convert a world-unit camera offset to a percentage of the viewport-sized compositor layer. */
