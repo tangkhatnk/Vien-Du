@@ -684,6 +684,7 @@ export function StudyExerciseQuestionViewer({
   phase,
   solutionStatus = "locked",
   solutions = null,
+  solutionError,
   onRequestSolution,
   onCancelSolution,
   onSkip,
@@ -692,6 +693,7 @@ export function StudyExerciseQuestionViewer({
   phase: "focus" | "summary";
   solutionStatus?: StudyExerciseSolutionStatus;
   solutions?: StudyExerciseSolutionResponse | null;
+  solutionError?: string;
   onRequestSolution?: () => void;
   onCancelSolution?: () => void;
   onSkip?: () => void;
@@ -730,7 +732,7 @@ export function StudyExerciseQuestionViewer({
       {onCancelSolution && <button type="button" className="study-exercises__secondary" onClick={onCancelSolution}>Hủy yêu cầu</button>}
     </div>}
     {phase === "summary" && solutionStatus === "error" && <div className="study-exercises__actions">
-      <p className="study-exercises__error" role="alert">Chưa lấy được lời giải. Buổi học của bạn vẫn được tính là hoàn tất.</p>
+      <p className="study-exercises__error" role="alert">{solutionError || "Chưa lấy được lời giải."} Buổi học của bạn vẫn được tính là hoàn tất.</p>
       <button type="button" onClick={onRequestSolution}>Thử lại</button>
       {onSkip && <button type="button" className="study-exercises__secondary" onClick={onSkip}>Bỏ qua lời giải</button>}
     </div>}
