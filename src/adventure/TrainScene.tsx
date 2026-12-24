@@ -5,17 +5,14 @@ import {
   SCENE_RAIL_Y,
   SCENE_TRAIN_CARRIAGE_STEP,
   SCENE_WORLD_LAYER_VIEWPORTS,
-  SCENE_WORLD_TILE_WIDTH,
-  sceneMotionCanInterpolate,
-  sceneMotionDistanceGapCanInterpolate,
-  sceneMotionInterpolationDurationMs,
-  sceneMotionInterpolatedOffset,
-  sceneMotionRebaseOffset,
   sceneMotionForStudyElapsed,
+  sceneNextStop,
+  scenePeriodicOrigin,
   sceneStationScreenX,
   sceneStationWorldX,
   sceneTrainLayout,
   sceneTrainScale,
+  sceneTravelRate,
   sceneViewBoxForZoom,
   sceneWorldLayerOffsetPercent,
   sceneWorldSpeedForSchedule,
@@ -120,116 +117,64 @@ export function TrainScene({
   const worldDistance = arrival
     ? 0
     : sceneMotionForStudyElapsed(elapsedStudySeconds, worldSpeed).distance;
-  const periodicOrigin = Math.floor(worldDistance / SCENE_WORLD_TILE_WIDTH) * SCENE_WORLD_TILE_WIDTH;
+  const periodicOrigin = scenePeriodicOrigin(worldDistance, worldSpeed);
   const periodicOffset = arrival ? 0 : periodicOrigin - worldDistance;
   const cameraOffset = -worldDistance;
   const cameraMotionAllowed = sceneMotionAllowed && running && !arrival && Boolean(sessionTiming);
-  const previousMotionSample = useRef<{
-    allowed: boolean;
-    elapsedStudySeconds: number;
-    worldDistance: number;
-    periodicOrigin: number;
-    viewportWorldWidth: number;
-    animationFrame: "a" | "b";
-    animation: {
-      active: boolean;
-      fromOffset: number;
-      toOffset: number;
-      durationMs: number;
-      startedAt: number | null;
-    };
-  } | null>(null);
-  const previousSample = previousMotionSample.current;
-  const hasNewElapsedSample = Boolean(
-    previousSample && elapsedStudySeconds !== previousSample.elapsedStudySeconds,
-  );
-  const worldAnimationFrame = previousSample
-    ? hasNewElapsedSample
-      ? previousSample.animationFrame === "a" ? "b" : "a"
-      : previousSample.animationFrame
-    : "a";
-  const canStartWorldAnimation = Boolean(
-    previousSample &&
-    hasNewElapsedSample &&
-    previousSample.viewportWorldWidth === viewBoxWidth &&
-    sceneMotionCanInterpolate(
-      cameraMotionAllowed,
-      previousSample.allowed,
-      elapsedStudySeconds,
-      previousSample.elapsedStudySeconds,
-    ) &&
-    sceneMotionDistanceGapCanInterpolate(previousSample.worldDistance, worldDistance),
-  );
-  const canPreserveWorldAnimation = Boolean(
-    previousSample &&
-    !hasNewElapsedSample &&
-    cameraMotionAllowed &&
-    previousSample.allowed &&
-    previousSample.animation.active &&
-    previousSample.viewportWorldWidth === viewBoxWidth &&
-    previousSample.worldDistance === worldDistance,
-  );
-  const worldInterpolate = canStartWorldAnimation || canPreserveWorldAnimation;
-  const animationOffsets = canStartWorldAnimation && previousSample
-    ? (() => {
-        const renderedOffset = previousSample.animation.active
-          ? sceneMotionInterpolatedOffset(previousSample.animation, performance.now())
-          : previousSample.periodicOrigin - previousSample.worldDistance;
-        return {
-          fromOffset: sceneMotionRebaseOffset(
-            renderedOffset,
-            previousSample.periodicOrigin,
-            periodicOrigin,
-          ),
-          toOffset: periodicOrigin - worldDistance,
-        };
-      })()
-    : canPreserveWorldAnimation && previousSample
-      ? previousSample.animation
-      : { fromOffset: periodicOffset, toOffset: periodicOffset };
-  const worldAnimationDurationMs = canStartWorldAnimation && previousSample
-    ? sceneMotionInterpolationDurationMs(elapsedStudySeconds, previousSample.elapsedStudySeconds)
-    : canPreserveWorldAnimation && previousSample
-      ? previousSample.animation.durationMs
-      : 0;
-  useLayoutEffect(() => {
-    const animationStartedAt = canStartWorldAnimation
-      ? performance.now()
-      : canPreserveWorldAnimation && previousSample
-        ? previousSample.animation.startedAt
-        : null;
-    previousMotionSample.current = {
-      allowed: cameraMotionAllowed,
-      elapsedStudySeconds,
-      worldDistance,
-      periodicOrigin,
-      viewportWorldWidth: viewBoxWidth,
-      animationFrame: worldAnimationFrame,
-      animation: {
-        active: worldInterpolate,
-        fromOffset: animationOffsets.fromOffset,
-        toOffset: animationOffsets.toOffset,
-        durationMs: worldAnimationDurationMs,
-        startedAt: animationStartedAt,
-      },
-    };
-  }, [
-    animationOffsets.fromOffset,
-    animationOffsets.toOffset,
-    canPreserveWorldAnimation,
-    canStartWorldAnimation,
-    cameraMotionAllowed,
+  const nextStop = sceneNextStop(
     elapsedStudySeconds,
-    periodicOrigin,
-    previousSample,
-    viewBoxWidth,
-    worldAnimationDurationMs,
-    worldAnimationFrame,
-    worldDistance,
-    worldInterpolate,
-  ]);
+    targetStudySeconds,
+    restAnchors.map((anchor) => anchor.elapsedStudySeconds),
+  );
+  const world = useRef<HTMLDivElement>(null);
+  const travel = useRef<{
+    animation: Animation;
+    from: number;
+    to: number;
+    speed: number;
+    origin: number;
+    viewportWidth: number;
+    elapsed: number;
+  } | null>(null);
+  // One animation carries the land from here to the next halt. Starting a new one on every
+  // clock tick left a visible hitch each second, and a standstill until the first tick.
+  useLayoutEffect(() => {
+    const node = world.current;
+    let run = travel.current;
+    if (!node || typeof node.animate !== "function" || !cameraMotionAllowed || nextStop <= elapsedStudySeconds) {
+      run?.animation.cancel();
+      travel.current = null;
+      return;
+    }
+    if (run && elapsedStudySeconds !== run.elapsed) {
+      const rate = run.to === nextStop && run.speed === worldSpeed
+        ? sceneTravelRate(run.from + Number(run.animation.currentTime ?? 0) / 1000, elapsedStudySeconds)
+        : null;
+      if (rate === null) {
+        run.animation.cancel();
+        run = null;
+      } else {
+        if (rate !== run.animation.playbackRate) run.animation.updatePlaybackRate(rate);
+        run.elapsed = elapsedStudySeconds;
+      }
+    }
+    if (run && run.origin === periodicOrigin && run.viewportWidth === viewBoxWidth) return;
+    const from = run?.from ?? elapsedStudySeconds;
+    const keyframes = [from, nextStop].map((studySeconds) => ({
+      transform: `translate3d(${sceneWorldLayerOffsetPercent(periodicOrigin - studySeconds * worldSpeed, viewBoxWidth)}%, 0, 0)`,
+    }));
+    if (run) (run.animation.effect as KeyframeEffect).setKeyframes(keyframes);
+    travel.current = {
+      animation: run?.animation ?? node.animate(keyframes, { duration: (nextStop - from) * 1000, fill: "forwards" }),
+      from,
+      to: nextStop,
+      speed: worldSpeed,
+      origin: periodicOrigin,
+      viewportWidth: viewBoxWidth,
+      elapsed: elapsedStudySeconds,
+    };
+  }, [cameraMotionAllowed, elapsedStudySeconds, nextStop, periodicOrigin, viewBoxWidth, worldSpeed]);
 
-  const worldMotion = cameraMotionAllowed;
   const visibleX = (x: number) => x >= -150 && x <= 1100;
   const engineX = SCENE_ENGINE_CENTER_X;
   const trainLayout = sceneTrainLayout(engineX);
@@ -305,8 +250,6 @@ export function TrainScene({
         : [];
   const worldStyle = {
     "--world-camera-offset": `${sceneWorldLayerOffsetPercent(periodicOffset, viewBoxWidth)}%`,
-    "--world-animation-from": `${sceneWorldLayerOffsetPercent(animationOffsets.fromOffset, viewBoxWidth)}%`,
-    "--world-animation-duration": `${worldAnimationDurationMs}ms`,
   } as CSSProperties;
   const renderedStopPhase = restStop ? "parked" : "travelling";
   const captionStatus = arrival
@@ -356,10 +299,9 @@ export function TrainScene({
           <JourneyBackdrop coast={coast} />
         </svg>
         <div
+          ref={world}
           className="travel-world-motion"
-          data-world-motion={worldMotion}
-          data-world-interpolate={worldInterpolate}
-          data-world-animation-frame={worldAnimationFrame}
+          data-world-motion={cameraMotionAllowed}
           data-world-distance={arrival ? 0 : worldDistance}
           data-world-camera-offset={arrival ? 0 : cameraOffset}
           data-world-layer-offset={periodicOffset}

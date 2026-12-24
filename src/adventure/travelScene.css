@@ -15,27 +15,7 @@
   inset: 0;
   overflow: visible;
   transform: translate3d(var(--world-camera-offset, 0%), 0, 0);
-  animation: none;
-  transition: none;
   will-change: transform;
-}
-
-.travel-scene .travel-world-motion[data-world-motion="true"][data-world-interpolate="true"][data-world-animation-frame="a"] {
-  animation: travel-world-sample-a var(--world-animation-duration, 0ms) linear none;
-}
-
-.travel-scene .travel-world-motion[data-world-motion="true"][data-world-interpolate="true"][data-world-animation-frame="b"] {
-  animation: travel-world-sample-b var(--world-animation-duration, 0ms) linear none;
-}
-
-@keyframes travel-world-sample-a {
-  from { transform: translate3d(var(--world-animation-from, var(--world-camera-offset, 0%)), 0, 0); }
-  to { transform: translate3d(var(--world-camera-offset, 0%), 0, 0); }
-}
-
-@keyframes travel-world-sample-b {
-  from { transform: translate3d(var(--world-animation-from, var(--world-camera-offset, 0%)), 0, 0); }
-  to { transform: translate3d(var(--world-camera-offset, 0%), 0, 0); }
 }
 
 .travel-scene .travel-world-map {
