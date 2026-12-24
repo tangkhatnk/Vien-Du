@@ -109,38 +109,6 @@
   --rail-text: #0c3138;
   --rail-muted: #3f5f63;
 
-  /* Artwork: one countryside, by day here and after sunset in dark. */
-  --art-sky-high: #cde7ec;
-  --art-sky-low: #f5f7ec;
-  --art-sun: #f9cf6b;
-  --art-cloud: #ffffff;
-  --art-hill-far: #b3d3d0;
-  --art-hill-mid: #8fbdb4;
-  --art-hill-near: #6da593;
-  --art-land: #cfe0b4;
-  --art-land-deep: #b4cf97;
-  --art-land-dark: #8fb77c;
-  --art-water: #b5dde0;
-  --art-water-deep: #86c3cb;
-  --art-glint: #ffffff;
-  --art-tree: #3f8a6d;
-  --art-tree-deep: #2b6e59;
-  --art-tree-lit: #74b487;
-  --art-ink: #123d44;
-  --art-wall: #fbf4e2;
-  --art-roof: #c4694b;
-  --art-ballast: #cbc4b0;
-  --art-sleeper: #8d8574;
-  --art-rail: #56686b;
-  --art-cream: #fdf6e6;
-  --art-train: #d9472b;
-  --art-train-deep: #a93119;
-  --art-glass: #d9eef1;
-  --art-lamp: #f9cf6b;
-  --art-beam: 0;
-  --art-fog: #f4f7f5;
-  --art-fog-deep: #dfe9e6;
-
   /* Radii follow hierarchy: controls are tight, panels softer, the scene softest. */
   --radius-sm: 8px;
   --radius: 12px;
@@ -216,7 +184,46 @@
   --rail-line: #26464d;
   --rail-text: #ecf4f2;
   --rail-muted: #b6cbc9;
+}
 
+/* Artwork: one countryside, by day and after sunset. The theme picks one; a wrapper
+   with .art-day or .art-night asks for either, as the landing page does at dusk. */
+:root,
+.art-day {
+  --art-sky-high: #cde7ec;
+  --art-sky-low: #f5f7ec;
+  --art-sun: #f9cf6b;
+  --art-cloud: #ffffff;
+  --art-hill-far: #b3d3d0;
+  --art-hill-mid: #8fbdb4;
+  --art-hill-near: #6da593;
+  --art-land: #cfe0b4;
+  --art-land-deep: #b4cf97;
+  --art-land-dark: #8fb77c;
+  --art-water: #b5dde0;
+  --art-water-deep: #86c3cb;
+  --art-glint: #ffffff;
+  --art-tree: #3f8a6d;
+  --art-tree-deep: #2b6e59;
+  --art-tree-lit: #74b487;
+  --art-ink: #123d44;
+  --art-wall: #fbf4e2;
+  --art-roof: #c4694b;
+  --art-ballast: #cbc4b0;
+  --art-sleeper: #8d8574;
+  --art-rail: #56686b;
+  --art-cream: #fdf6e6;
+  --art-train: #d9472b;
+  --art-train-deep: #a93119;
+  --art-glass: #d9eef1;
+  --art-lamp: #f9cf6b;
+  --art-beam: 0;
+  --art-fog: #f4f7f5;
+  --art-fog-deep: #dfe9e6;
+}
+
+:root[data-theme="dark"],
+.art-night {
   --art-sky-high: #0b2229;
   --art-sky-low: #245058;
   --art-sun: #f3ecd2;
