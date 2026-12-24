@@ -42,7 +42,7 @@ function render(props) {
 test("the topbar sits on night chrome and names the current station away from journey pages", () => {
   const html = render({ view: "journal", station: "Ga Khởi đầu" });
 
-  assert.match(html, /<header class="topbar night-surface">/u);
+  assert.match(html, /<header class="topbar journey-surface">/u);
   assert.match(html, /class="topbar-station"[^>]*aria-label="Ga hiện tại: Ga Khởi đầu\. Mở bản đồ"/u);
   assert.match(html, /<span>Ga Khởi đầu<\/span>/u);
 });

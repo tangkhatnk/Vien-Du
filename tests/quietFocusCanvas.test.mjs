@@ -94,8 +94,8 @@ test("a scene puts the session on a night panel over the scene and keeps the con
   });
 
   assert.match(markup, /class="quiet-focus-canvas quiet-focus-canvas--scene"/u);
-  assert.match(markup, /<div class="quiet-focus-canvas__scene night-surface"><div class="test-scene">Cảnh tàu<\/div><\/div>/u);
-  const panelStart = markup.indexOf('class="quiet-focus-canvas__panel night-surface"');
+  assert.match(markup, /<div class="quiet-focus-canvas__scene journey-surface"><div class="test-scene">Cảnh tàu<\/div><\/div>/u);
+  const panelStart = markup.indexOf('class="quiet-focus-canvas__panel journey-surface"');
   assert.notEqual(panelStart, -1);
   assert.ok(markup.indexOf("Cảnh tàu") < panelStart);
   for (const piece of ["<h1", 'role="timer"', "Kết thúc phiên"]) {

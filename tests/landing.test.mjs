@@ -59,7 +59,7 @@ test("the landing page names the product once and names only the first station",
 test("the landing page wears the app's bar, train scene and buttons", () => {
   const html = renderToStaticMarkup(React.createElement(ThemeProvider, null,
     React.createElement(LandingPage, { onEnter: () => {} })));
-  assert.match(html, /<header class="topbar night-surface">/);
+  assert.match(html, /<header class="topbar journey-surface">/);
   // The scene is a picture here, so its own buttons stay out of the tab order.
   assert.match(html, /<div class="journey-hero__scene" inert="">/);
   assert.equal(html.match(/<button type="button" class="primary">/g)?.length, 2);

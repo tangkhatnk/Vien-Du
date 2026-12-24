@@ -50,6 +50,8 @@ const readablePairs = [
   ["--focus", "--bg", 3],
   ["--rail-text", "--rail-bg", 7],
   ["--rail-muted", "--rail-bg", 4.5],
+  // The signal colour marks positions; as a shape it needs 3:1 on its panel.
+  ["--signal", "--rail-bg", 3],
 ];
 
 for (const [name, palette] of [["light", light], ["dark", dark]]) {
@@ -73,7 +75,7 @@ test("both themes swap the same color roles", () => {
 
 test("component styles read tokens instead of dark-only color overrides", async () => {
   // Illustrations keep their own painted palettes.
-  const artwork = new Set(["mapScenery.css", "fog.css", "travelScene.css", "theme.css"]);
+  const artwork = new Set(["fog.css", "travelScene.css", "theme.css"]);
   const files = (await readdir(adventureDir)).filter((file) => file.endsWith(".css") && !artwork.has(file));
   for (const file of files) {
     const source = await readFile(new URL(file, adventureDir), "utf8");
@@ -98,14 +100,18 @@ test("selected choices stay distinct from ordinary buttons", () => {
   assert.match(selected, /color:\s*var\(--primary-text\)/u);
 });
 
-test("the boarding ticket is cream paper and a night stub in both themes, torn along the holes", () => {
+test("the boarding ticket is a white card with a teal stub in both themes, torn along the holes", () => {
   const paper = boardingCss.match(/\.boarding-ticket__paper \{([^}]*)\}/u)?.[1] ?? "";
   const stub = boardingCss.match(/\.boarding-ticket__stub \{([^}]*)\}/u)?.[1] ?? "";
-  assert.match(themeCss, /--ticket-paper:\s*#f4efe2/u);
-  assert.equal(themeCss.match(/--ticket-paper:/gu)?.length, 1, "the paper does not change with the theme");
+  for (const role of ["paper", "ink", "stub", "stub-ink", "stub-muted"]) {
+    assert.equal(themeCss.match(new RegExp(`--ticket-${role}: #`, "gu"))?.length, 1, `--ticket-${role} does not change with the theme`);
+  }
+  assert.ok(contrast(light["--ticket-ink"], light["--ticket-paper"]) >= 7);
+  assert.ok(contrast(light["--ticket-stub-ink"], light["--ticket-stub"]) >= 7);
+  assert.ok(contrast(light["--ticket-stub-muted"], light["--ticket-stub"]) >= 4.5);
   assert.match(paper, /background:\s*var\(--ticket-paper\)/u);
   assert.match(paper, /color:\s*var\(--ticket-ink\)/u);
-  assert.match(stub, /background:\s*var\(--rail-bg\)/u);
+  assert.match(stub, /background:\s*var\(--ticket-stub\)/u);
   // Holes and notches show the dialog, which sits one step lighter than the stub.
   assert.match(boardingCss, /\.boarding-dialog \.boarding-ticket \{\s*--ticket-hole:\s*var\(--boarding-dialog-bg\)/u);
   assert.match(boardingCss, /--boarding-dialog-bg:\s*var\(--rail-surface\)/u);

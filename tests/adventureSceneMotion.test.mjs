@@ -12,6 +12,7 @@ import {
   sceneStationScreenX,
   sceneStationWorldX,
   sceneTrainLayout,
+  sceneTrainLeftExtent,
   sceneTrainScale,
   sceneViewBoxForZoom,
   sceneWorldSpeedForSchedule,
@@ -32,10 +33,10 @@ test("the engine remains centered while the train fits every supported zoom", ()
       const [left, , width] = sceneViewBoxForZoom(zoom).split(" ").map(Number);
       const scale = sceneTrainScale(count, engineX, left);
       const right = left + width;
-      const leftExtent = count * 64 + 34;
+      const leftExtent = sceneTrainLeftExtent(count);
       assert.equal((left + right) / 2, 450);
       assert.ok(engineX - leftExtent * scale >= left - 0.001);
-      assert.ok(engineX + 49 <= right);
+      assert.ok(engineX + 74 <= right);
     }
   }
 });

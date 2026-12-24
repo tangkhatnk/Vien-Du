@@ -66,7 +66,7 @@ test("each question has one heading, its number, and the same way forward, back 
 test("every guide screen opens with the parked train on the night surface", () => {
   const scene = React.createElement("button", { type: "button" }, "Parked train");
   for (const step of [0, 1, 2, 3, 4]) {
-    const header = markup(at(step, { sourceChoice: "none" }), { scene }).match(/<header class="journey-hero night-surface">.*?<\/header>/su)?.[0];
+    const header = markup(at(step, { sourceChoice: "none" }), { scene }).match(/<header class="journey-hero journey-surface">.*?<\/header>/su)?.[0];
     assert.ok(header, `step ${step} has the night header`);
     // The scene is a picture: its buttons must stay out of the tab order.
     assert.match(header, /<div class="journey-hero__scene" inert=""><button type="button">Parked train<\/button><\/div>/u);

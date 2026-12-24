@@ -1,8 +1,8 @@
 import { Profiler, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { TopDownMap } from "../../src/adventure/TopDownMap";
-import { TopDownScene } from "../../src/adventure/TopDownScene";
-import type { SceneSessionTiming } from "../../src/adventure/TopDownScene";
+import { TrainScene } from "../../src/adventure/TrainScene";
+import type { SceneSessionTiming } from "../../src/adventure/TrainScene";
 import "../../src/adventure/theme.css";
 import "../../src/adventure/adventure.css";
 
@@ -74,7 +74,7 @@ function ActiveSceneProbe({ onRender }: { onRender: (id: string, phase: string, 
       <p>Elapsed: {elapsedStudySeconds}s</p>
       <p id="active-profile" aria-live="polite">Waiting for first render…</p>
       <Profiler id="active" onRender={onRender}>
-        <TopDownScene
+        <TrainScene
           carriages={cars}
           ownId="guest"
           running

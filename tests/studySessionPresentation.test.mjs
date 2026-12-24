@@ -19,7 +19,7 @@ test("focus shows the train scene behind the clock without the legacy capitalise
   const focus = between(adventureApp.replace(/\r\n?/gu, "\n"), "{view === \"focus\" &&\n", "{view === \"map\"") + focusView;
   assert.match(focus, /<FocusSessionView\b/u);
   assert.match(focusView, /scene=\{<JourneyView\b/u);
-  assert.doesNotMatch(focus, /<TopDownScene\b|CHUYẾN CÁ NHÂN|Mã chuyến|KINH NGHIỆM TOA|CHUYẾN ĐI/u);
+  assert.doesNotMatch(focus, /<TrainScene\b|CHUYẾN CÁ NHÂN|Mã chuyến|KINH NGHIỆM TOA|CHUYẾN ĐI/u);
   assert.match(focus, /FocusStudyCompanion/u);
 });
 
@@ -29,12 +29,12 @@ test("summary opens with the train arriving and hangs the session results under 
   const summary = adventureApp.slice(summaryStart);
   const frameStart = summary.indexOf("summary-arrival");
   const arrival = summary.slice(frameStart, summary.indexOf("</div>", frameStart));
-  assert.match(arrival, /<TopDownScene\b/u);
+  assert.match(arrival, /<TrainScene\b/u);
   assert.match(arrival, /running=\{false\}/u);
   assert.match(arrival, /completed: summaryCompleted/u);
   assert.match(arrival, /Đã đến ga cuối của chuyến học\./u);
   assert.match(arrival, /Chuyến học dừng trước ga cuối\./u);
-  assert.ok(arrival.indexOf("<TopDownScene") < arrival.indexOf("<SessionResultBoard"), "results sit under the scene in the same frame");
+  assert.ok(arrival.indexOf("<TrainScene") < arrival.indexOf("<SessionResultBoard"), "results sit under the scene in the same frame");
   assert.doesNotMatch(summary, /<JourneyView\b|KINH NGHIỆM TOA|Mang kiến thức theo chuyến đi|SessionSummaryCompanion|<Stat\b/u);
   assert.match(summary, /Mở buổi học mới/u);
 });

@@ -9,7 +9,7 @@ import { resolve } from "node:path";
 
 const projectRoot = resolve(fileURLToPath(new URL("..", import.meta.url)));
 let vite;
-let TopDownScene;
+let TrainScene;
 
 before(async () => {
   vite = await createServer({
@@ -19,7 +19,7 @@ before(async () => {
     logLevel: "silent",
     server: { middlewareMode: true },
   });
-  ({ TopDownScene } = await vite.ssrLoadModule("/src/adventure/TopDownScene.tsx"));
+  ({ TrainScene } = await vite.ssrLoadModule("/src/adventure/TrainScene.tsx"));
 });
 
 after(async () => {
@@ -37,7 +37,7 @@ const timingAtStudy = (elapsedStudySeconds, targetStudySeconds = 120, restAnchor
 });
 
 const sceneMarkup = (overrides = {}) => renderToStaticMarkup(
-  React.createElement(TopDownScene, {
+  React.createElement(TrainScene, {
     carriages: [{ id: "guest", name: "Toa Mây", color: "#398575" }],
     ownId: "guest",
     running: true,
@@ -131,7 +131,7 @@ test("the terminal stays ahead until study target, then meets the centered engin
 
   assert.equal(stationNumber(approach, "terminal", "data-station-screen-x"), 1050);
   near(stationNumber(terminal, "terminal", "data-station-screen-x"), 450);
-  assert.match(terminal, /class="travel-train"[^>]*transform="translate\(450 210\)/u);
+  assert.match(terminal, /class="travel-train"[^>]*transform="translate\(450 300\)/u);
 });
 
 test("scheduled breaks freeze the world camera and the station anchors", () => {
@@ -168,7 +168,7 @@ test("terminal summaries show the destination centered without retaining travel 
   assert.doesNotMatch(markup, /data-station-id="rest-1"/u);
 });
 
-test("six-car trains keep the engine fixed and selection semantics intact", () => {
+test("six-car trains stay on the rail, keep the engine fixed and selection semantics intact", () => {
   const carriages = Array.from({ length: 6 }, (_, index) => ({
     id: `guest-${index + 1}`,
     name: `Toa ${index + 1}`,
@@ -176,7 +176,7 @@ test("six-car trains keep the engine fixed and selection semantics intact", () =
   }));
   const markup = sceneMarkup({ carriages, ownId: "guest-1" });
 
-  assert.match(markup, /class="travel-train" aria-label="Đoàn tàu nhìn từ trên xuống" transform="translate\(450 210\) scale\(1\) translate\(-450 -210\)"/u);
+  assert.match(markup, /class="travel-train" aria-label="Đoàn tàu nhìn ngang" transform="translate\(450 300\) scale\((0\.\d+)\) translate\(-450 -300\)"/u);
   assert.equal([...markup.matchAll(/aria-label="Toa [1-6]:/gu)].length, 6);
   assert.match(markup, /aria-pressed="true"/u);
 });
