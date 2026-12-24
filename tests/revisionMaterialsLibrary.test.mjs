@@ -142,7 +142,11 @@ test("empty library offers exactly the notes, files, and AI composition actions"
 
   assert.match(markup, /Chưa có tài liệu ôn tập/u);
   assert.equal(buttons.length, 3);
-  assert.deepEqual(buttons.map(buttonText), ["Thêm ghi chú", "Tải tài liệu", "Nhờ AI soạn"]);
+  assert.deepEqual(buttons.map((button) => button.props["aria-label"]), ["Thêm ghi chú", "Tải tài liệu", "Nhờ AI soạn"]);
+  for (const button of buttons) {
+    assert.ok(buttonText(button).startsWith(button.props["aria-label"]), "the visible label matches the accessible name");
+    assert.match(markup, new RegExp(`<span id="${button.props["aria-describedby"]}">[^<]+</span>`, "u"), "each hint is linked to its button");
+  }
   assert.doesNotMatch(markup, /Đăng nhập|Kết nối mạng|Tài liệu mẫu|Văn bản mẫu/u);
   buttons.forEach((button) => button.props.onClick());
   assert.deepEqual(calls, ["notes", "files", "ai"]);
