@@ -6,7 +6,7 @@
   justify-content: center;
   margin: 0 auto;
   color: var(--text);
-  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-family: var(--font-sans);
   font-variant-numeric: tabular-nums;
   letter-spacing: 0;
   line-height: 1;
@@ -141,16 +141,16 @@
 
 .flip-clock-unit {
   color: var(--text-muted);
-  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-family: inherit;
   font-size: clamp(0.65rem, 1vw, 0.82rem);
-  font-weight: 750;
-  letter-spacing: 0.12em;
+  font-weight: 650;
+  letter-spacing: 0.02em;
   line-height: 1;
 }
 
 .flip-clock-separator {
   color: var(--text-muted);
-  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-family: inherit;
   font-size: 0.55em;
   font-weight: 500;
   line-height: 1;
@@ -182,7 +182,6 @@
 
   .flip-clock-unit {
     font-size: 0.62rem;
-    letter-spacing: 0.1em;
   }
 }
 

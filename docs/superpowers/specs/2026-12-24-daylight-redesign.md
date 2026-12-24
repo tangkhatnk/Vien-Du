@@ -36,3 +36,18 @@ Nunito cho mọi chữ, đóng gói qua `@fontsource-variable/nunito` (có bộ 
 - Cờ đuôi nheo đánh dấu toa đang chọn.
 - Bản đồ vẫn nhìn từ trên xuống vì đó là bản đồ.
 - Quãng đường, tốc độ, vị trí ga và cách nội suy chuyển động giữ nguyên trong `sceneMotion.ts`.
+
+## Trang chính
+
+- Tên ga viết trên nền trời của cảnh tàu; tiến độ tới ga kế tiếp nằm trong một thẻ ở góc phải (dưới 900px: ngay dưới cảnh).
+- Dưới cảnh là một tấm vé để điền. Thân vé có mục tiêu, chủ đề, thời lượng và giải lao; cuống vé có ga khởi hành, tổng thời lượng và nút bắt đầu. Mỗi thông tin chỉ hiện một lần.
+- Thời lượng là một giá trị trên một hàng: ô nhập số nằm cạnh nhãn, bốn mốc nhanh và thanh trượt ở dưới.
+- "Tùy chỉnh chuyến đi" vẫn là một mục mở rộng dưới vé, với quy tắc tự mở như trước. Lộ trình cá nhân nằm sau tấm vé vì đó là phần tùy chọn.
+
+## Màn tập trung
+
+- Cảnh tàu phủ gần hết cửa sổ. Mục tiêu, lượt học và đồng hồ nằm trên nền trời; tàu chạy bên dưới; nút điều khiển nằm trên cánh đồng gần.
+- Biển tên ga đứng trước đường ray, nên không bị tàu hay đồng hồ che.
+- Cảnh báo có nền đặc để luôn đọc được. Mục tiêu dài quá ba dòng thì cuộn trong khung của nó.
+- Màn hình dọc phóng to cảnh quanh đường ray để tàu không bị quá nhỏ.
+- Cách tính giờ, nghỉ, xao nhãng và toàn màn hình không đổi.

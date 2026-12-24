@@ -13,7 +13,7 @@ export type QuietFocusCanvasProps = {
   warnings?: ReactNode;
   materials?: ReactNode;
   details?: ReactNode;
-  /** The train scene. When given it fills the stage and the clock sits on a night panel over it. */
+  /** The train scene. When given it fills the stage, with the goal and clock in its sky. */
   scene?: ReactNode;
 };
 

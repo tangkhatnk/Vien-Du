@@ -73,6 +73,7 @@ export function StudyWorkspaceSettings({
       breaksLocked={breaksLocked}
       onBreakCountChange={onBreakCountChange}
       onBreakMinutesChange={onBreakMinutesChange}
+      showTotal={false}
     />
   </div>;
   if (!legacyDisclosure) return fields;

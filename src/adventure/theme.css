@@ -272,6 +272,13 @@
   --line-strong: var(--ticket-stub-muted);
   --text: var(--ticket-stub-ink);
   --text-muted: var(--ticket-stub-muted);
+  --text-subtle: var(--ticket-stub-muted);
+  --surface: color-mix(in srgb, var(--ticket-stub-ink) 10%, var(--ticket-stub));
+  --surface-raised: var(--surface);
+  --surface-inset: color-mix(in srgb, var(--ticket-stub-ink) 18%, var(--ticket-stub));
+  --accent: var(--ticket-stub-ink);
+  --accent-strong: var(--ticket-stub-muted);
+  --on-accent: var(--ticket-stub);
   --focus: var(--ticket-stub-ink);
   background: var(--ticket-stub);
   color: var(--ticket-stub-ink);

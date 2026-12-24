@@ -4,7 +4,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 20px;
+  margin-bottom: var(--space-4);
 }
 
 .journey-hub__nav {
@@ -44,7 +44,6 @@
 .journey-hub__nav svg { width: 18px; height: 18px; flex: 0 0 18px; }
 .journey-hub__nav button[aria-current="page"] svg { color: var(--primary-text); }
 
-/* The finished or skipped guide sits at the start of the line as a station the learner can revisit. */
 .adventure .journey-hub .study-onboarding-reopen {
   display: inline-flex;
   align-items: center;
@@ -55,20 +54,6 @@
   font-weight: 600;
 }
 
-.journey-hub .study-onboarding-reopen::before {
-  width: 14px;
-  height: 14px;
-  border: 2px solid var(--primary);
-  border-radius: 50%;
-  background: var(--primary);
-  content: "";
-}
-
-.journey-hub .study-onboarding-reopen[data-guide="skipped"]::before {
-  border-style: dashed;
-  border-color: var(--line-strong);
-  background: transparent;
-}
 
 @media (max-width: 600px) {
   .journey-hub { margin-bottom: 14px; }

@@ -109,77 +109,165 @@
   overflow-wrap: anywhere;
 }
 
-/* Train scene variant: the scene is the stage, the session sits on a night panel. */
+/* Train scene variant: the scene fills the stage. The goal and the clock are written in
+   its sky, the train crosses below them, and the controls sit on the near field. */
 .quiet-focus-canvas--scene {
-  /* Keep the 900:420 scene inside one screen height on wide displays. */
-  width: min(100%, calc((100dvh - 11rem) * 900 / 420));
+  width: 100%;
   max-width: none;
+  gap: var(--space-2);
+  padding: 0;
 }
 
 .quiet-focus-canvas__stage {
+  position: relative;
   display: grid;
   width: 100%;
   min-width: 0;
-  gap: 1rem;
+  min-height: max(560px, calc(100dvh - 84px));
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--art-sky-high);
 }
 
-.quiet-focus-canvas__scene {
+.quiet-focus-canvas__stage > .quiet-focus-canvas__scene {
+  position: absolute;
+  inset: 0;
   min-width: 0;
   background: none;
 }
 
-/* Below 1200px the panel hangs straight under the scene: one night frame, split by a rule. */
-.quiet-focus-canvas--scene .quiet-focus-canvas__stage {
-  gap: 0;
-  overflow: hidden;
-  border: 1px solid var(--rail-line);
-  border-radius: var(--radius-lg);
-  background: var(--rail-bg);
-}
-
-/* The stage draws the frame, so the scene inside it drops its own. */
-.quiet-focus-canvas--scene .quiet-focus-canvas__scene .travel-scene {
+.quiet-focus-canvas__scene .travel-scene {
+  height: 100%;
   border: 0;
   border-radius: 0;
+  background: none;
 }
 
-.quiet-focus-canvas--scene .quiet-focus-canvas__panel {
+.quiet-focus-canvas__scene .travel-scene .travel-world {
+  position: absolute;
+  inset: 0;
+  height: auto;
+  min-height: 0;
+  aspect-ratio: auto;
+  background: none;
+}
+
+/* Lower the horizon so the clock has open sky behind it. */
+.quiet-focus-canvas__scene .travel-world > :not(.travel-fog) { translate: 0 clamp(40px, 9dvh, 110px); }
+
+/* On a tall phone the scene fits by width and would draw a tiny train: enlarge it about the rail. */
+@media (max-aspect-ratio: 3 / 4) {
+  .quiet-focus-canvas__scene .travel-world > :not(.travel-fog) {
+    scale: 1.55;
+    transform-origin: 50% 60%;
+  }
+}
+
+/* Zoom stays reachable in the corner; the words repeat what the panel already says. */
+.quiet-focus-canvas__scene .travel-toolbar {
+  position: absolute;
+  z-index: 3;
+  top: var(--space-3);
+  right: var(--space-3);
+  padding: 0;
+}
+
+.quiet-focus-canvas__scene .travel-toolbar > span,
+.quiet-focus-canvas__scene .travel-caption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.quiet-focus-canvas__panel {
+  position: relative;
+  z-index: 2;
   display: grid;
   min-width: 0;
-  align-content: start;
+  grid-template-rows: auto auto minmax(170px, 1fr) auto;
+  justify-items: center;
   gap: var(--space-4);
-  padding: clamp(1rem, 2.4vw, 1.5rem);
-  border-top: 1px solid var(--rail-line);
+  padding: clamp(20px, 5dvh, 56px) clamp(16px, 3vw, 40px) var(--space-4);
+  color: var(--text);
+  pointer-events: none;
+  text-align: center;
+}
+
+.quiet-focus-canvas__stage > .quiet-focus-canvas__panel { background: none; }
+.quiet-focus-canvas__panel > * { pointer-events: auto; }
+.quiet-focus-canvas__panel > .quiet-focus-canvas__essentials { grid-row: 4; width: 100%; }
+/* A warning needs an opaque ground: it must stay readable over any part of the scene. */
+.quiet-focus-canvas__panel > .quiet-focus-canvas__warnings {
+  grid-row: 3;
+  align-self: start;
+  max-width: 36rem;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--rail-bg);
   text-align: start;
 }
 
-.quiet-focus-canvas--scene .quiet-focus-canvas__panel .quiet-focus-canvas__intro {
+.adventure--quiet-focus .quiet-focus-canvas__panel .quiet-focus-canvas__intro {
+  width: min(100%, 44rem);
+  max-width: none;
+  justify-items: center;
   gap: var(--space-2);
+  margin: 0;
+  text-align: center;
 }
 
-.quiet-focus-canvas--scene .quiet-focus-canvas__panel .quiet-focus-canvas__status {
+.quiet-focus-canvas__panel .quiet-focus-canvas__eyebrow {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* A goal can run to 500 characters; past three lines it scrolls instead of hiding the clock. */
+.adventure .quiet-focus-canvas__panel .quiet-focus-canvas__goal {
+  max-height: 3.9em;
+  overflow-y: auto;
+  font-size: clamp(var(--text-lg), 2.3vw, var(--text-xl));
+  line-height: 1.3;
+}
+
+.quiet-focus-canvas__panel .quiet-focus-canvas__status {
   display: grid;
+  width: 100%;
+  justify-items: center;
   gap: var(--space-1);
-  font-size: var(--text-xs);
-}
-
-.quiet-focus-canvas--scene .quiet-focus-canvas__panel .focus-phase-label {
   color: var(--text);
   font-size: var(--text-sm);
+  text-align: center;
 }
 
-.quiet-focus-canvas--scene .quiet-focus-canvas__panel :is(.focus-next, .focus-plan-total) {
+.quiet-focus-canvas__panel :is(.focus-phase-label, .focus-next, .focus-plan-total) {
+  margin: 0;
   padding: 0;
   background: none;
-  color: var(--text-muted);
-  font-size: var(--text-xs);
-  line-height: 1.5;
+  color: var(--text);
+  text-align: center;
 }
 
-/* The disclosures under the stage line up with its edges. */
-.adventure--quiet-focus .quiet-focus-canvas--scene .quiet-focus-canvas__optional {
-  width: 100%;
+.quiet-focus-canvas__panel :is(.focus-next, .focus-plan-total) { font-size: var(--text-sm); }
+
+.quiet-focus-canvas__panel .focus-away-status {
+  padding: var(--space-2) var(--space-4);
+  border-radius: 999px;
+  background: var(--danger-soft);
+  color: var(--danger);
 }
+
+.adventure.adventure--quiet-focus .quiet-focus-canvas__panel .quiet-focus-canvas__clock { width: 100%; }
+
+.quiet-focus-canvas__panel .flip-clock-readout { font-size: clamp(3.4rem, min(17cqi, 19dvh), 10rem); }
+
+.adventure--quiet-focus .quiet-focus-canvas--scene .quiet-focus-canvas__optional { width: 100%; }
 
 /* Study legs as track: segments for legs, small stations for scheduled breaks. */
 .focus-leg-rail {
@@ -194,7 +282,7 @@
   flex: 1 1 0;
   height: 4px;
   border-radius: 2px;
-  background: var(--rail-line);
+  background: color-mix(in srgb, var(--text) 25%, transparent);
 }
 
 .focus-leg-rail__leg[data-state="done"] {
@@ -202,7 +290,7 @@
 }
 
 .focus-leg-rail__leg[data-state="current"] {
-  background: linear-gradient(90deg, var(--signal) 50%, var(--rail-line) 50%);
+  background: linear-gradient(90deg, var(--signal) 50%, color-mix(in srgb, var(--text) 25%, transparent) 50%);
 }
 
 .focus-leg-rail__stop {
@@ -227,19 +315,18 @@
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--signal) 25%, transparent);
 }
 
-/* The flip clock reads as a departure board: dark tiles, a hinge across, cream digits. */
-.quiet-focus-canvas--scene .quiet-focus-canvas__panel .flip-clock-panel {
-  border-color: var(--rail-line);
+/* White departure-board tiles against the sky. */
+.quiet-focus-canvas__panel .flip-clock-panel {
+  border-color: transparent;
   background: var(--rail-bg);
-  box-shadow: inset 0 -2px 0 color-mix(in srgb, black 25%, transparent);
+  box-shadow: var(--shadow-md);
 }
 
-.quiet-focus-canvas--scene .quiet-focus-canvas__panel .flip-clock-upper {
-  border-bottom-color: color-mix(in srgb, black 45%, var(--rail-bg));
-}
+.quiet-focus-canvas__panel :is(.flip-clock-fold-top, .flip-clock-fold-bottom) { background: var(--rail-bg); }
+.quiet-focus-canvas__panel .flip-clock-separator { color: var(--text); }
 
 /* Quiet controls on the left, ending the session on the right. */
-.adventure .quiet-focus-canvas--scene .quiet-focus-canvas__panel .focus-controls {
+.adventure .quiet-focus-canvas__panel .focus-controls {
   display: flex;
   width: 100%;
   flex-wrap: wrap;
@@ -254,15 +341,15 @@
 
 .adventure .quiet-focus-canvas__panel .focus-controls :is(.focus-icon-button, .theme-toggle) {
   display: inline-flex;
-  width: 40px;
-  min-width: 40px;
-  min-height: 40px;
+  width: 44px;
+  min-width: 44px;
+  min-height: 44px;
   align-items: center;
   justify-content: center;
   padding: 0 !important;
   border: 1px solid var(--rail-line);
   border-radius: var(--radius-sm) !important;
-  background: transparent !important;
+  background: var(--rail-bg) !important;
   color: var(--rail-text) !important;
 }
 
@@ -277,14 +364,14 @@
 
 .adventure .quiet-focus-canvas__panel .focus-controls .focus-finish {
   display: inline-flex;
-  min-height: 40px;
+  min-height: 44px;
   align-items: center;
   gap: var(--space-2);
   margin-inline-start: auto;
   padding: 0 var(--space-4);
-  border: 1px solid var(--rail-muted);
+  border: 1px solid var(--rail-line);
   border-radius: var(--radius-sm);
-  background: transparent;
+  background: var(--rail-bg);
   color: var(--rail-text);
   font-weight: 600;
 }
@@ -304,77 +391,19 @@
 .adventure .quiet-focus-canvas__panel .focus-controls .study-fullscreen-status {
   flex-basis: 100%;
   max-width: none;
-  color: var(--rail-muted);
-  text-align: start;
-}
-
-.quiet-focus-canvas--scene .quiet-focus-canvas__panel .quiet-focus-canvas__intro,
-.quiet-focus-canvas--scene .quiet-focus-canvas__panel .quiet-focus-canvas__status {
-  justify-items: start;
-  text-align: start;
-}
-
-.quiet-focus-canvas--scene .quiet-focus-canvas__panel :is(.focus-phase-label, .focus-next, .focus-plan-total) {
-  margin: 0;
-  text-align: start;
-}
-
-.quiet-focus-canvas--scene .quiet-focus-canvas__panel .flip-clock {
-  justify-content: flex-start;
-}
-
-.quiet-focus-canvas--scene .quiet-focus-canvas__panel .quiet-focus-canvas__goal {
-  font-size: clamp(1.15rem, 2vw, 1.5rem);
-}
-
-.adventure .quiet-focus-canvas--scene .quiet-focus-canvas__panel .quiet-focus-canvas__clock {
-  width: 100%;
-  justify-items: start;
-  justify-self: stretch;
-}
-
-.quiet-focus-canvas--scene .quiet-focus-canvas__panel .flip-clock-readout {
-  font-size: clamp(2rem, min(20cqi, 12vh), 5.5rem);
-}
-
-.quiet-focus-canvas--scene .quiet-focus-canvas__panel .quiet-focus-canvas__essentials .focus-controls {
-  justify-content: flex-start;
-}
-
-@media (min-width: 1200px) {
-  .quiet-focus-canvas--scene .quiet-focus-canvas__stage {
-    grid-template-areas: "stage";
-  }
-
-  .quiet-focus-canvas--scene .quiet-focus-canvas__scene,
-  .quiet-focus-canvas--scene .quiet-focus-canvas__panel {
-    grid-area: stage;
-  }
-
-  .quiet-focus-canvas--scene .quiet-focus-canvas__panel {
-    width: min(25rem, 40%);
-    align-self: end;
-    justify-self: start;
-    margin: 0 0 1.25rem 1.25rem;
-    border: 1px solid var(--rail-line);
-    border-radius: var(--radius-lg);
-    /* The scene's world layers are positioned; lift the panel above them. */
-    position: relative;
-    z-index: 1;
-    box-shadow: 0 18px 40px -16px var(--shadow);
-  }
-
-  /* The panel covers the caption corner; its status already says what the caption says. */
-  .quiet-focus-canvas--scene .quiet-focus-canvas__scene .travel-caption {
-    visibility: hidden;
-  }
+  order: -1;
+  color: var(--text);
+  text-align: center;
 }
 
 @media (max-width: 600px) {
-  .quiet-focus-canvas {
+  .quiet-focus-canvas:not(.quiet-focus-canvas--scene) {
     gap: 1.25rem;
     padding: 1rem;
   }
+
+  /* Two fingers can already zoom a phone; the corner belongs to the goal. */
+  .quiet-focus-canvas__scene .overhead-controls { display: none; }
 
   .quiet-focus-canvas__essentials {
     align-items: stretch;

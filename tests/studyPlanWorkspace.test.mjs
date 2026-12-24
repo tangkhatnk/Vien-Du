@@ -56,10 +56,7 @@ after(async () => {
 function render(overrides = {}) {
   return renderToStaticMarkup(React.createElement(StudyPlanWorkspace, {
     goal: "",
-    subject: "Sinh học",
     preferredMinutes: 45,
-    breakCount: 2,
-    breakMinutes: 5,
     children: React.createElement("div", { "data-testid": "materials" }, "Nội dung học"),
     ...overrides,
   }));
@@ -75,15 +72,15 @@ function collectElements(element, result = []) {
   return result;
 }
 
-test("goal-first workspace prioritizes the objective and keeps subject and focus time as support", () => {
+test("goal-first workspace leads with the objective, then the ticket, then the optional plan", () => {
   const view = render();
 
   assert.match(view, /aria-labelledby="study-plan-workspace-title"/u);
   assert.match(view, /<h1 id="study-plan-workspace-title">Bạn muốn đạt điều gì\?<\/h1>/u);
-  assert.match(view, /class="study-plan-workspace__hero-meta"[^>]*>[\s\S]*?Sinh học[\s\S]*?45 phút học/u);
-  assert.doesNotMatch(view, /<dt>Môn học<\/dt>|<dt>Thời lượng học<\/dt>/u);
-  assert.match(view, /<dt>Giải lao<\/dt><dd>2 lượt × 5 phút<\/dd>/u);
-  assert.match(view, /<dt>Tổng buổi<\/dt><dd>55 phút<\/dd>/u);
+  const ticket = view.indexOf('data-testid="materials"');
+  assert.ok(view.indexOf("<h1") < ticket && ticket < view.indexOf("study-plan-workspace__plan"));
+  // Subject, minutes and total live on the ticket, so the heading does not repeat them.
+  assert.doesNotMatch(view, /45 phút|<dt>Tổng buổi<\/dt>/u);
   assert.match(view, /data-testid="materials">Nội dung học/u);
   assert.doesNotMatch(view, /study-plan-workspace__legacy|Chi tiết hành trình cũ/u);
   assert.doesNotMatch(view, /<details[^>]*\bopen(?:=|>)/u);
@@ -121,15 +118,13 @@ test("step navigation and selected details stay compact while long Vietnamese te
   assert.match(css, /@media\s*\(max-width:\s*640px\)/u);
 });
 
-test("invalid manual minutes stay visible without a NaN summary or AI start action", () => {
+test("invalid manual minutes never print NaN and keep the AI plan action off", () => {
   const view = render({
     goal: "Ôn phản ứng hóa học",
     preferredMinutes: NaN,
     onGeneratePlan: () => {},
   });
 
-  assert.match(view, /class="study-plan-workspace__hero-meta"[^>]*>[\s\S]*?Thời lượng chưa hợp lệ/u);
-  assert.match(view, /<dt>Tổng buổi<\/dt><dd>Chưa xác định<\/dd>/u);
   assert.doesNotMatch(view, /NaN/u);
   assert.match(view, /class="study-plan-workspace__generate"[^>]*disabled/u);
 });

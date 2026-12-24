@@ -215,10 +215,7 @@ export function StudyPlanStepEditor({
 
 export function StudyPlanWorkspace({
   goal,
-  subject,
   preferredMinutes,
-  breakCount,
-  breakMinutes,
   plan,
   stepStates,
   selectedStepId,
@@ -238,10 +235,7 @@ export function StudyPlanWorkspace({
   children,
 }: {
   goal: string;
-  subject: string;
   preferredMinutes: number;
-  breakCount: number;
-  breakMinutes: number;
   plan?: SavedStudyPlan;
   /** Explicit App-owned eligibility state for every route node; missing entries render locked. */
   stepStates?: readonly StudyPlanStepState[];
@@ -313,26 +307,12 @@ export function StudyPlanWorkspace({
   };
 
   const durationValid = isValidStudyMinutes(preferredMinutes);
-  const totalMinutes = durationValid && Number.isSafeInteger(breakCount) && breakCount >= 0 &&
-    Number.isSafeInteger(breakMinutes) && breakMinutes >= 1
-    ? preferredMinutes + breakCount * breakMinutes
-    : null;
   return <section className="study-plan-workspace" aria-labelledby="study-plan-workspace-title">
-    <header className="study-plan-workspace__summary">
-      <div className="study-plan-workspace__goal">
-        <p className="study-plan-workspace__eyebrow">Buổi học theo mục tiêu</p>
-        <h1 id="study-plan-workspace-title">{goal.trim() || "Bạn muốn đạt điều gì?"}</h1>
-        <p className="study-plan-workspace__hero-meta">
-          <span>{subject}</span>
-          <span aria-hidden="true">·</span>
-          <span>{durationValid ? `${preferredMinutes} phút học` : "Thời lượng chưa hợp lệ"}</span>
-        </p>
-      </div>
-      <dl className="study-plan-workspace__timing">
-        <div><dt>Giải lao</dt><dd>{breakCount > 0 ? `${breakCount} lượt × ${breakMinutes} phút` : "Không có"}</dd></div>
-        <div><dt>Tổng buổi</dt><dd>{totalMinutes === null ? "Chưa xác định" : `${totalMinutes} phút`}</dd></div>
-      </dl>
+    <header className="study-plan-workspace__goal">
+      <h1 id="study-plan-workspace-title">{goal.trim() || "Bạn muốn đạt điều gì?"}</h1>
     </header>
+
+    <div className="study-plan-workspace__content">{children}</div>
 
     <section className="study-plan-workspace__plan" aria-labelledby="study-plan-workspace-plan-title">
       <div className="study-plan-workspace__plan-heading">
@@ -415,7 +395,5 @@ export function StudyPlanWorkspace({
         Học tự do
       </button>}
     </section>
-
-    <div className="study-plan-workspace__content">{children}</div>
   </section>;
 }

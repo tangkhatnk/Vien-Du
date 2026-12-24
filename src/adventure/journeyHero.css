@@ -1,6 +1,6 @@
 /*
- * The home page's lead: the parked train runs edge to edge under the night bar,
- * and the station sign hangs below it. The sign's name is the loudest type in the app.
+ * The home page's lead: the train runs edge to edge under the top bar, with the
+ * station name set in its sky. The name is the loudest type in the app.
  */
 
 .journey-hero {
@@ -65,7 +65,7 @@
 .adventure .journey-hero h2 {
   margin: 0;
   color: var(--text);
-  font-size: clamp(var(--text-3xl), 7vw, var(--text-4xl));
+  font-size: clamp(var(--text-2xl), 5.6vw, var(--text-4xl));
   font-weight: 750;
   line-height: 1.04;
   letter-spacing: -0.025em;
@@ -143,11 +143,40 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* The station name is written in the sky. The scene sits lower than usual to make
+   room for it, and the sign leaves the clicks to the train underneath. */
+.journey-hero:has(.journey-hero__progress) { position: relative; }
+
+.journey-hero:has(.journey-hero__progress) .travel-scene .travel-world { height: clamp(290px, 25vw, 380px); }
+.journey-hero:has(.journey-hero__progress) .travel-world > * { translate: 0 clamp(28px, 3.4vw, 52px); }
+
+.journey-hero:has(.journey-hero__progress) .journey-hero__sign { padding-top: var(--space-4); padding-bottom: var(--space-4); }
+
+.journey-hero:has(.journey-hero__progress) .journey-hero__name {
+  position: absolute;
+  top: var(--space-4);
+  inset-inline: max(var(--page-pad-x, 40px), calc(50% - 620px + var(--page-pad-x, 40px)));
+  align-content: start;
+  pointer-events: none;
+}
+
+.journey-hero__progress { max-width: 460px; }
+.journey-hero:has(.journey-hero__progress) :is(.journey-hero__where, .journey-hero__story) { color: var(--text); }
+.journey-hero:has(.journey-hero__progress) .journey-hero__story { font-size: clamp(var(--text-sm), 1.4vw, var(--text-md)); line-height: 1.45; }
+
 @media (min-width: 900px) {
-  .journey-hero__sign {
-    grid-template-columns: minmax(0, 1.4fr) minmax(280px, 1fr);
-    gap: var(--space-7);
-    padding-block: var(--space-6) var(--space-7);
+  .journey-hero:has(.journey-hero__progress) .journey-hero__name { top: var(--space-5); }
+
+  .journey-hero:has(.journey-hero__progress) .journey-hero__sign { position: static; padding: 0; }
+
+  .journey-hero__progress {
+    position: absolute;
+    top: var(--space-5);
+    right: max(var(--page-pad-x, 40px), calc(50% - 620px + var(--page-pad-x, 40px)));
+    width: 320px;
+    padding: var(--space-4) var(--space-5);
+    border-radius: var(--radius);
+    background: var(--rail-bg);
   }
 }
 

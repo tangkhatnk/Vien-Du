@@ -6,17 +6,6 @@
   color: var(--text);
 }
 
-.study-plan-workspace__summary {
-  display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(210px, .7fr);
-  align-items: center;
-  gap: 16px 24px;
-  padding: 18px 22px;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  background: var(--surface);
-}
-
 .study-plan-workspace__eyebrow {
   margin: 0 0 6px;
   color: var(--text-muted);
@@ -32,30 +21,6 @@
   line-height: 1.18;
   overflow-wrap: anywhere;
 }
-
-.study-plan-workspace__hero-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin: 7px 0 0;
-  color: var(--text-muted);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  line-height: 1.45;
-}
-
-.study-plan-workspace__timing {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 8px 20px;
-  margin: 0;
-}
-
-.study-plan-workspace__timing div { min-width: 90px; }
-.study-plan-workspace__timing dt { color: var(--text-muted); font-size: var(--text-xs); }
-.study-plan-workspace__timing dd { margin: 3px 0 0; font-size: var(--text-sm); font-weight: 700; overflow-wrap: anywhere; }
 
 .study-plan-workspace__plan {
   display: grid;
