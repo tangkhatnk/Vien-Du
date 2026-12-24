@@ -41,7 +41,7 @@ function storedCredential(): GuestAiCredential | null {
   if (!cachedCredential) return null;
   if (Date.parse(cachedCredential.expiresAt) <= Date.now()) {
     removeStoredCredential();
-    throw new ApiError(401, "Lượt dùng AI đã hết hạn. Hãy tạo lại bộ câu hỏi hoặc bài tập.");
+    throw new ApiError(401, "Lượt dùng AI đã hết hạn. Hãy tạo lại nội dung bằng AI rồi thử tiếp.");
   }
   return cachedCredential;
 }
@@ -82,7 +82,7 @@ export async function requestGuestAi<T>(path: string, init: RequestInit = {}): P
   } catch (error) {
     if (error instanceof ApiError && error.status === 401) {
       removeStoredCredential();
-      throw new ApiError(401, "Lượt dùng AI đã hết hạn. Hãy tạo lại bộ câu hỏi hoặc bài tập.");
+      throw new ApiError(401, "Lượt dùng AI đã hết hạn. Hãy tạo lại nội dung bằng AI rồi thử tiếp.");
     }
     throw error;
   }
