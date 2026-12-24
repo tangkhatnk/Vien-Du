@@ -442,14 +442,14 @@ export function guestAiWorkflowRoutes(
       ));
     } catch { throw new ApiError(503, "service-unavailable", "Guest AI private storage is unavailable."); }
     if (saved === 1)
-      throw new ApiError(409, "conflict", "Bộ câu hỏi này đã được thay bằng bộ khác.");
+      throw new ApiError(409, "conflict", "Bộ câu hỏi này đã được thay bằng bộ khác. Hãy tạo lại câu hỏi.");
     if (saved === 2) {
       const cached = await readPrivateRecord(redis, gradeKey, z.object({
         principalId: z.uuid(), answerFingerprint: z.string().regex(/^[0-9a-f]{64}$/u), result: quizGradeSchema,
       }).strict());
       requirePrincipal(cached.principalId, request.guestAiPrincipal!);
       if (cached.answerFingerprint !== answerFingerprint)
-        throw new ApiError(409, "conflict", "Bộ câu hỏi này đã được chấm với đáp án khác.");
+        throw new ApiError(409, "conflict", "Bộ câu hỏi này đã được chấm với đáp án khác. Hãy mở một buổi ôn tập mới.");
       return cached.result;
     }
     return result;

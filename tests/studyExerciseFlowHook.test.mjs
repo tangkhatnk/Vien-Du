@@ -363,6 +363,42 @@ test("a missing guest exercise set on a saved session explains how to prepare fo
   runtime.unmount();
 });
 
+test("a refused solution request keeps the server's reason for the learner", async () => {
+  globalThis.window.sessionStorage.setItem("viendu:guest-ai-credential:v1", JSON.stringify({
+    token: "opaque-guest-token",
+    expiresAt: new Date(Date.now() + 60_000).toISOString(),
+  }));
+  const exerciseId = "00000000-0000-4000-8000-000000000001";
+  globalThis.fetch = async url => String(url).endsWith("/solution")
+    ? jsonResponse({ detail: "Lời giải đang được tạo. Hãy thử lại sau." }, 409)
+    : jsonResponse({
+      id: exerciseId, requestId: exerciseId, plannedSessionId: "session-a", mode: "provided",
+      exercises: [{ id: exerciseId, prompt: "Pha sáng diễn ra ở đâu?" }],
+    });
+
+  const runtime = createHookRuntime();
+  const options = studyExerciseOptions({
+    ownerId: "guest",
+    authenticated: true,
+    plannedSessionId: "session-a",
+    guestExerciseSessions: ["session-a"],
+    view: "summary",
+    summarySession: { id: "session-a", effectiveMetrics: { completed: true } },
+    isPersistedCompleted: () => true,
+    isRouteScopeCurrent: (ownerId, sessionId, view) => ownerId === "guest" && sessionId === "session-a" && view === "summary",
+  });
+  runtime.render(() => flow.useStudyExerciseFlow(options));
+  await new Promise(resolveState => setTimeout(resolveState, 20));
+  const loaded = runtime.render(() => flow.useStudyExerciseFlow(options));
+  assert.equal(loaded.summarySolutionStatus, "available");
+  await loaded.loadSummarySolutions();
+  const refused = runtime.render(() => flow.useStudyExerciseFlow(options));
+
+  assert.equal(refused.summarySolutionStatus, "error");
+  assert.equal(refused.summarySolutionUi.message, "Lời giải đang được tạo. Hãy thử lại sau.");
+  runtime.unmount();
+});
+
 test("an expired GuestAI credential gives a next-session recovery path without retrying", async () => {
   const guestStorage = globalThis.window.sessionStorage;
   guestStorage.setItem("viendu:guest-ai-credential:v1", JSON.stringify({

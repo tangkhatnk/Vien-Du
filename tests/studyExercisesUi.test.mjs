@@ -473,6 +473,11 @@ test("solution presentation remains hidden during focus and until summary releas
   const releasedSummary = markup("summary", "ready");
   assert.match(releasedSummary, /ANSWER_SECRET/u);
   assert.match(releasedSummary, /EXPLANATION_SECRET/u);
+  const refused = renderToStaticMarkup(React.createElement(components.StudyExerciseQuestionViewer, {
+    preparation, phase: "summary", solutionStatus: "error", solutionError: "Lời giải đang được tạo. Hãy thử lại sau.",
+  }));
+  assert.match(refused, /role="alert">Lời giải đang được tạo\. Hãy thử lại sau\. Buổi học của bạn vẫn được tính là hoàn tất\./u);
+  assert.match(markup("summary", "error"), /Chưa lấy được lời giải\./u);
   assert.equal(helpers.canRevealStudyExerciseSolutions("focus", "ready"), false);
   assert.equal(helpers.canRevealStudyExerciseSolutions("summary", "ready"), true);
 });

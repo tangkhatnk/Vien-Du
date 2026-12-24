@@ -4419,6 +4419,7 @@ function AdventureWorkspace() {
                         phase="summary"
                         solutionStatus={summaryExerciseSolutionStatus}
                         solutions={summaryExerciseSolutionUi?.status === "ready" ? summaryExerciseSolutionUi.solutions ?? null : null}
+                        solutionError={summaryExerciseSolutionUi?.message}
                         onRequestSolution={() => void loadSummaryStudyExerciseSolutions()}
                         onCancelSolution={cancelStudyExerciseSolutionRequest}
                       />}

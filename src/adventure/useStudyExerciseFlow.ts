@@ -48,6 +48,7 @@ type StudyExerciseSolutionUi = {
   preparationId: string;
   status: "loading" | "error" | "ready";
   solutions?: StudyExerciseSolutionResponse;
+  message?: string;
 };
 type StudyExerciseAvailabilityMessage = {
   ownerId: string;
@@ -580,12 +581,13 @@ export function useStudyExerciseFlow(options: StudyExerciseFlowOptions) {
         return;
       }
       setSolutionUi({ ownerId, sessionId, preparationId: stored.id, status: "ready", solutions });
-    } catch {
+    } catch (reason) {
       if (controller.signal.aborted || generation !== solutionGeneration.current || !isScopeCurrent()) {
         clearLoading();
         return;
       }
-      setSolutionUi({ ownerId, sessionId, preparationId: stored.id, status: "error" });
+      setSolutionUi({ ownerId, sessionId, preparationId: stored.id, status: "error",
+        message: reason instanceof Error ? reason.message : undefined });
     }
   }, [isSourceCurrent, setSolutionUi]);
 
