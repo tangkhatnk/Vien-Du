@@ -5,7 +5,7 @@
  */
 :root {
   color-scheme: light;
-  --font-sans: "Nunito Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: "Bricolage Grotesque Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 
   /* Motion: a train pulling in. Things arrive fast and settle without bouncing,
      leave a little quicker than they came, and slide rather than pop. */
@@ -67,6 +67,9 @@
   /* The train and its position on the line. Never a button, never a warning. */
   --signal: #d9472b;
   --signal-soft: #fbe3dc;
+
+  /* The rice-terrace rows printed into the largest lettering. */
+  --type-field: #1f8270;
 
   --success: #1f7a4d;
   --success-soft: #dff2e7;
@@ -157,6 +160,7 @@
 
   --signal: #ff7d5c;
   --signal-soft: #47281f;
+  --type-field: #6fc4b2;
 
   --success: #84d3a5;
   --success-soft: #1d3b35;

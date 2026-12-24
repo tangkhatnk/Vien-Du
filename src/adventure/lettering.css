@@ -1,0 +1,40 @@
+/*
+ * Printed lettering for the largest words: the lower part of each line is set in
+ * rice-terrace rows that open up towards the foot. Only names of places and the
+ * landing headline wear it, so it always reads as "somewhere on the journey".
+ */
+@supports ((-webkit-background-clip: text) or (background-clip: text)) and (height: 1lh) {
+  .adventure :is(.journey-hero h2, .landing-hero h1) {
+    background-image: linear-gradient(
+      to bottom,
+      var(--text) 0 58%,
+      var(--type-field) 58% 60%, var(--text) 60% 65%,
+      var(--type-field) 65% 68%, var(--text) 68% 72%,
+      var(--type-field) 72% 76.5%, var(--text) 76.5% 79.5%,
+      var(--type-field) 79.5% 100%
+    );
+    background-size: 100% 1lh;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}
+
+/* Page titles stand on a short stretch of track. */
+.adventure :is(.page-top, .page-heading) h1::after {
+  display: block;
+  width: 84px;
+  height: 9px;
+  margin-top: var(--space-2);
+  background:
+    linear-gradient(var(--signal), var(--signal)) 0 0 / 100% 3px no-repeat,
+    repeating-linear-gradient(90deg, var(--line-strong) 0 6px, transparent 6px 13px) 0 100% / 100% 5px no-repeat;
+  content: "";
+}
+
+/* Big figures borrow the train's red for their unit of progress. */
+.adventure .carriage-log dd:first-of-type { color: var(--signal); }
+
+@media (forced-colors: active) {
+  .adventure :is(.journey-hero h2, .landing-hero h1) { background: none; color: CanvasText; }
+}
