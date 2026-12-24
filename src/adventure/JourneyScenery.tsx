@@ -70,7 +70,8 @@ export const JourneyBackdrop = memo(function JourneyBackdrop({ coast = false }: 
         <Cloud x={742} y={96} scale={0.95} />
       </g>
     </defs>
-    <rect x="-900" y="-400" width="2700" height="401" className="scenery-sky-cap" />
+    {/* Sky and field run far past the frame, for stages much taller than the drawing. */}
+    <rect x="-900" y="-1600" width="2700" height="1601" className="scenery-sky-cap" />
     <rect x="-900" width="2700" height="420" fill={`url(#${id}-sky)`} />
     <circle className="scenery-sun" cx="640" cy="104" r="34" />
     {tileUses(`${id}-hills`)}
@@ -167,7 +168,7 @@ function LandTile({ coast }: { coast: boolean }) {
       `M${i * 30 + 12} 371q1-7-3-10m3 10q0-8 4-11`).join("")} />
     <path className="scenery-shoots scenery-shoots--near" d={Array.from({ length: 20 }, (_, i) =>
       `M${i * 45 + 20} 399q1-11-5-15m5 15q0-12 6-17m-6 17q-3-7-9-8`).join("")} />
-    <path className="scenery-verge" d="M0 404C90 398 190 406 300 402S520 398 640 404 820 400 900 404V840H0Z" />
+    <path className="scenery-verge" d="M0 404C90 398 190 406 300 402S520 398 640 404 820 400 900 404V2000H0Z" />
   </g>;
 }
 
@@ -183,8 +184,8 @@ export const JourneyScenery = memo(function JourneyScenery({ coast = false }: { 
 });
 
 /**
- * A halt seen from the train: platform, canopy and a name board that clears the
- * carriage roofs. Drawn around x = 0 with the rail at SCENE_RAIL_Y.
+ * A halt seen from the train: platform and canopy behind the line, name board in
+ * front of it. Drawn around x = 0 with the rail at SCENE_RAIL_Y.
  */
 export function StationHalt({ kind, title, detail }: {
   kind: "departure" | "rest" | "arrival";
@@ -197,11 +198,12 @@ export function StationHalt({ kind, title, detail }: {
     <path className="station-halt__posts" d={`M-96 ${roofY + 8}V${SCENE_RAIL_Y - 2}M96 ${roofY + 8}V${SCENE_RAIL_Y - 2}`} />
     <path className="station-halt__roof" d={`M-106 ${roofY + 12}L-92 ${roofY - 8}H92L106 ${roofY + 12}Z`} />
     <rect className="station-halt__platform" x="-108" y={SCENE_RAIL_Y - 8} width="216" height="13" rx="2" />
+    {/* The name board stands in front of the line, clear of the train and of a clock in the sky. */}
     <g className="station-halt__board">
-      <path d={`M-52 ${roofY - 8}V${roofY - 18}M52 ${roofY - 8}V${roofY - 18}`} />
-      <rect x="-78" y={roofY - 62} width="156" height="44" rx="6" />
-      <text className="station-halt__title" y={roofY - 42} textAnchor="middle">{title}</text>
-      <text className="station-halt__detail" y={roofY - 27} textAnchor="middle">{detail}</text>
+      <path d={`M-52 ${SCENE_RAIL_Y + 58}v14M52 ${SCENE_RAIL_Y + 58}v14`} />
+      <rect x="-78" y={SCENE_RAIL_Y + 16} width="156" height="44" rx="6" />
+      <text className="station-halt__title" y={SCENE_RAIL_Y + 36} textAnchor="middle">{title}</text>
+      <text className="station-halt__detail" y={SCENE_RAIL_Y + 51} textAnchor="middle">{detail}</text>
     </g>
   </g>;
 }

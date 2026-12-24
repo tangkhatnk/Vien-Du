@@ -1724,13 +1724,13 @@ body {
   min-height: 100vh;
   min-height: 100dvh;
   margin: 0;
-  padding: clamp(16px, 4vh, 44px) clamp(16px, 5vw, 72px);
+  padding: var(--space-3) var(--space-4);
   animation: none;
 }
 
 .adventure--quiet-focus .focus-card.quiet-focus-shell {
-  width: min(100%, 1200px);
-  max-width: 1200px;
+  width: 100%;
+  max-width: none;
   margin: 0 auto;
   padding: 0;
   overflow: visible;
@@ -1744,7 +1744,7 @@ body {
   display: grid;
   width: 100%;
   max-width: 100%;
-  min-height: calc(100dvh - clamp(32px, 8vh, 88px));
+  min-height: calc(100dvh - 24px);
   grid-template-columns: minmax(0, 1fr);
   align-content: center;
   justify-items: center;
@@ -1792,8 +1792,7 @@ body {
   }
 
   .adventure--quiet-focus .quiet-focus-canvas {
-    min-height: calc(100dvh - 24px);
-    padding: 12px 4px;
+    padding: 0;
   }
 }
 
