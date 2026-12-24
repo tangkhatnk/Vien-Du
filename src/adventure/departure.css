@@ -103,6 +103,8 @@
   letter-spacing: -0.045em;
   font-variant-numeric: tabular-nums;
 }
+/* The line above already says how many breaks; the exact legs are one click away. */
+.departure-ticket__stub .duration-total-explanation { display: none; }
 .departure-ticket__stub .duration-total-invalid,
 .departure-ticket__stub > .material-hint { margin: 0; color: var(--text-muted); font-size: var(--text-xs); }
 .adventure .departure-ticket__stub > button { width: 100%; min-height: 48px; }

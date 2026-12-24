@@ -21,7 +21,7 @@ Manual study and local OCR work offline. Sign in only for account sync or admini
 
 ## A study session
 
-The bare site address on the web opens a short landing page: what Viễn Du is, how a trip works, the five stations, and study material. **Lên tàu ngay** (board now) opens the app. Any other link, including the app's own `?view=` pages, and the Windows app open the app directly. The page uses the app's own top bar, train scene and buttons. Its photographs come from Wikimedia Commons and are credited in the footer.
+The bare site address on the web opens a short landing page: what Viễn Du is, followed by the app's own boarding ticket, focus screen, review questions and route map. **Bắt đầu học** (start studying) opens the app. Any other link, including the app's own `?view=` pages, and the Windows app open the app directly.
 
 You start by describing what you want to learn. The app can suggest a plan, which you review or edit, and you can add study material that you have reviewed.
 
@@ -33,7 +33,7 @@ Focus can run for 1 to 240 minutes and starts without an account, a network conn
 
 You can add up to 10 **Trạm dừng chân** (rest stops) of 1 to 30 minutes each. They are spread evenly through the study time and start and end on their own, and the train waits at a rest stop while one runs. Break time is added to the trip's wall-clock length, but it does not count toward focus quality or XP, and the journal and trip history show it separately. There is no free pause button: leaving during study still counts as a distraction, while an absence that falls entirely inside a scheduled break does not.
 
-The home page shows the current station and how many focused minutes remain until the next of five stations. When a session ends, the summary opens with the train pulling into the last station, or stopping short of it if you ended early.
+The home page shows the current station and how many focused minutes remain until the next of five stations. Below it, the next trip is a ticket you fill in; its stub carries the total time and the start button. When a session ends, the summary opens with the train pulling into the last station, or stopping short of it if you ended early.
 
 ## Journal and progress
 

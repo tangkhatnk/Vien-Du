@@ -122,7 +122,7 @@
 
 .public-report__chart-line {
   fill: none;
-  stroke: var(--green);
+  stroke: var(--accent);
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-width: 3;

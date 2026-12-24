@@ -60,3 +60,12 @@ Nunito cho mọi chữ, đóng gói qua `@fontsource-variable/nunito` (có bộ 
 - Nhật ký: sổ bìa xanh cổ vịt, nút xuất dữ liệu nằm cạnh tiêu đề.
 - Lịch sử và báo cáo: số liệu lên trước, ghi chú về quyền riêng tư nằm dưới bảng (`page-fineprint`), giữ nguyên câu chữ.
 - Tài khoản: khu vực quản trị xuống cuối trang vì đa số người học không dùng tới.
+
+## Trang giới thiệu
+
+- Trang cho xem chính app: tấm vé, màn tập trung và bản đồ là thành phần thật, đặt `inert` nên chỉ để nhìn. Phần câu hỏi ôn tập là một ví dụ tĩnh, vì câu hỏi thật cần nguồn và AI.
+- Màn đầu là cảnh tàu phủ kín cửa sổ. Tiêu đề nói thẳng sản phẩm là gì và cho ai. Khi mở trang, tàu chạy vào một lần rồi đứng yên; bật giảm chuyển động thì tàu đứng sẵn.
+- Từ 900px trở lên, mỗi phần cao ít nhất một màn hình.
+- Chỉ có một hành động, "Bắt đầu học", cùng một câu chữ ở thanh trên, màn đầu và cuối trang.
+- Bỏ ba ảnh Wikimedia và dòng ghi nguồn: ảnh chụp tàu nước ngoài không nói gì về app và lệch với tranh.
+- Trang chỉ nêu tên ga đầu tiên, như trong app.

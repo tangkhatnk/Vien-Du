@@ -1,59 +1,24 @@
-import { ArrowRight, Clock, Coffee, ListChecks, NotebookPen, ScanText, UserRound } from "lucide-react";
+import { Check, FileText } from "lucide-react";
 import { stations } from "../adventure/adventureFormat";
+import { BoardingTicket } from "../adventure/BoardingTicket";
+import { FlipClock } from "../adventure/FlipClock";
 import { TrainIcon } from "../adventure/icons";
 import { ThemeToggle } from "../adventure/theme";
+import { TopDownMap } from "../adventure/TopDownMap";
 import { TrainScene } from "../adventure/TrainScene";
-import carriageWindow from "./photos/carriage-window.webp";
-import fieldFromTrain from "./photos/field-from-train.webp";
-import studyNotes from "./photos/study-notes.webp";
 import "../adventure/journeyHero.css";
+import "../adventure/quietFocusCanvas.css";
 import "./landing.css";
 
-const icon = { className: "landing-icon", strokeWidth: 1.75, "aria-hidden": true } as const;
+// The carriage a new learner starts with, and a first trip as the app would show it.
+const carriages = [{ id: "landing", name: "Toa Mây", color: "#398575" }];
+const goal = "Hiểu pha sáng và pha tối của quang hợp";
+const firstLeg = {
+  seconds: 900, station: 0, threshold: 1800, remaining: 900, branch: "mountain" as const,
+  votes: {}, voteUntil: null, journal: [],
+};
 
-// The carriage a new learner starts with, as on the app's station page.
-const firstCarriage = [{ id: "landing", name: "Toa Mây", color: "#398575" }];
-
-const steps = [
-  {
-    title: "Lấy vé",
-    text: "Viết điều bạn muốn học hôm nay, chọn môn và thời lượng. Vé ghi mã chuyến, ga hiện tại, giờ học và giờ nghỉ.",
-  },
-  {
-    title: "Tàu chạy khi bạn học",
-    text: "Đồng hồ chạy theo giờ thật. Rời màn học được tính một lần xao nhãng, sương phủ kín cảnh tàu cho tới khi bạn quay lại.",
-  },
-  {
-    title: "Cập ga, ghi nhật ký",
-    text: "Hết giờ, tàu vào ga. Nhật ký ghi thời gian tập trung hợp lệ, số lần xao nhãng và điểm câu hỏi ôn tập.",
-  },
-];
-
-const materialPoints = [
-  {
-    icon: <ScanText {...icon} />,
-    title: "Đọc chữ ngay trên máy",
-    text: "PDF scan tới 20 trang và ảnh PNG, JPG, WebP, BMP. Nhận chữ tiếng Việt và tiếng Anh, không cần mạng.",
-  },
-  {
-    icon: <ListChecks {...icon} />,
-    title: "Câu hỏi bám đúng nguồn",
-    text: "Khi có mạng, AI soạn câu hỏi từ phần tài liệu bạn đã duyệt. Tài liệu chưa duyệt không được dùng làm nguồn.",
-  },
-  {
-    icon: <NotebookPen {...icon} />,
-    title: "Biết phần nào cần ôn",
-    text: "Câu trả lời sai chỉ ra phần kiến thức cần ôn lại, ngay trong nhật ký của phiên đó.",
-  },
-];
-
-const credits = [
-  { by: "Ciara Ní Riain", licence: "CC BY-SA 4.0", page: "https://commons.wikimedia.org/wiki/File:Train_window_view_Norway.jpg" },
-  { by: "IssamBarhoumi", licence: "CC BY-SA 4.0", page: "https://commons.wikimedia.org/wiki/File:Train_in_the_field.jpg" },
-  { by: "Shixart1985", licence: "CC BY 2.0", page: "https://commons.wikimedia.org/wiki/File:Hands_holding_an_open_book_as_someone_writes_in_a_notebook_surrounded_by_scattered_pages.jpg" },
-];
-
-/** The front door for first-time web visitors: what Viễn Du is, how a trip works, one way in. */
+/** The front door for first-time web visitors: what Viễn Du is, shown with its own screens. */
 export default function LandingPage({ onEnter }: { onEnter: () => void }) {
   return <div className="adventure landing">
     <a className="landing-skip" href="#landing-main">Bỏ qua tới nội dung</a>
@@ -63,132 +28,145 @@ export default function LandingPage({ onEnter }: { onEnter: () => void }) {
         <span className="brand-name">Viễn Du</span>
       </span>
       <nav aria-label="Giới thiệu">
-        <a href="#cach-hoc">Cách học</a>
-        <a href="#nam-ga">Năm ga</a>
-        <a href="#tai-lieu">Tài liệu</a>
+        <a href="#ve">Tấm vé</a>
+        <a href="#tap-trung">Màn tập trung</a>
+        <a href="#on-tap">Ôn tập</a>
+        <a href="#ban-do">Bản đồ</a>
       </nav>
       <div className="top-actions">
         <ThemeToggle />
-        <button type="button" onClick={onEnter}>Vào hành trình</button>
+        <button type="button" onClick={onEnter}>Bắt đầu học</button>
       </div>
     </header>
 
     <main id="landing-main" tabIndex={-1}>
-      <section className="journey-hero journey-surface" aria-labelledby="landing-title">
+      <section className="landing-hero journey-hero journey-surface" aria-labelledby="landing-title">
         {/* A picture here: its carriage and zoom buttons belong to the app. */}
         <div className="journey-hero__scene" inert>
-          <TrainScene carriages={firstCarriage} ownId="landing" running={false} fogStrength={0} motionAllowed={false} />
+          <TrainScene carriages={carriages} ownId="landing" running={false} fogStrength={0} motionAllowed={false} />
         </div>
-        <div className="journey-hero__sign">
-          <div className="journey-hero__name">
-            <h1 id="landing-title">Học từng chặng, đi thật xa.</h1>
-            <p className="journey-hero__story">
-              Viễn Du là ứng dụng học tập trung cho học sinh. Mỗi phiên học là một chuyến tàu:
-              bạn đặt mục tiêu, tàu chạy khi bạn học và cập ga mới khi bạn học đủ.
-            </p>
-          </div>
-          <div className="landing-board">
-            <dl>
-              <div>
-                <Clock {...icon} />
-                <dt>Thời lượng</dt>
-                <dd>1 đến 240 phút</dd>
-              </div>
-              <div>
-                <Coffee {...icon} />
-                <dt>Nghỉ giữa giờ</dt>
-                <dd>Tối đa 10 lần</dd>
-              </div>
-              <div>
-                <UserRound {...icon} />
-                <dt>Bắt đầu</dt>
-                <dd>Không cần tài khoản</dd>
-              </div>
-            </dl>
-            <button type="button" className="primary" onClick={onEnter}>
-              Lên tàu ngay <ArrowRight {...icon} />
-            </button>
+        <div className="landing-wrap landing-hero__sign">
+          <h1 id="landing-title">App học tập trung cho học sinh</h1>
+          <p>
+            Mỗi phiên học là một chuyến tàu. Bạn đặt mục tiêu, tàu chạy khi bạn học
+            và vào ga khi hết giờ.
+          </p>
+          <div className="landing-hero__action">
+            <button type="button" className="primary" onClick={onEnter}>Bắt đầu học</button>
+            <span>Từ 1 đến 240 phút, không cần tài khoản</span>
           </div>
         </div>
       </section>
 
-      <section className="landing-section" id="cach-hoc" aria-labelledby="landing-how">
-        <div className="landing-wrap landing-split landing-split--media-first">
-          <div className="landing-split__text">
-            <h2 id="landing-how">Một phiên học là một chuyến tàu</h2>
-            <ol className="landing-steps">
-              {steps.map((step, index) => <li key={step.title}>
-                <span className="landing-steps__number" aria-hidden="true">{index + 1}</span>
-                <h3>{step.title}</h3>
-                <p>{step.text}</p>
-              </li>)}
-            </ol>
-          </div>
-          <img className="landing-photo" src={carriageWindow} width={1280} height={812} loading="lazy" decoding="async"
-            alt="Hàng ghế cam bên ô cửa sổ toa tàu nhìn ra vách núi phủ tuyết" />
-        </div>
-      </section>
-
-      <section className="landing-section landing-section--night journey-surface" id="nam-ga" aria-labelledby="landing-line">
+      <section className="landing-section" id="ve" aria-labelledby="landing-ticket">
         <div className="landing-wrap landing-split">
-          <div className="landing-split__text">
-            <h2 id="landing-line">Năm ga trên một tuyến đường</h2>
-            <p className="landing-lead">
-              Mỗi phút tập trung đưa tàu tới gần ga kế tiếp. Tên ga chỉ hiện khi tàu tới nơi,
-              và bản đồ hành trình mở dần theo thời gian bạn học.
+          <div className="landing-copy">
+            <h2 id="landing-ticket">Tấm vé cho mỗi buổi học</h2>
+            <p>
+              Viết điều bạn muốn học, chọn môn và số phút. Cuống vé cộng sẵn giờ nghỉ,
+              nên bạn biết trước lúc nào xong.
             </p>
-            <ol className="landing-stations">
-              {stations.map((name, index) => <li key={name} className={index === 0 ? "is-reached" : undefined}>
-                <span className="landing-stations__number" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
-                {index === 0
-                  ? <strong className="landing-stations__name">{name}</strong>
-                  : <span className="landing-stations__hidden">Ga {index + 1}: tên hiện khi tàu tới</span>}
-              </li>)}
-            </ol>
-            <p className="landing-fact">Mỗi 60 giây học hợp lệ là 1 điểm kinh nghiệm cho toa của bạn.</p>
+            <dl className="landing-facts">
+              <div><dt>Thời lượng</dt><dd>1 đến 240 phút</dd></div>
+              <div><dt>Nghỉ giữa giờ</dt><dd>Tối đa 10 lần</dd></div>
+              <div><dt>Điểm kinh nghiệm</dt><dd>1 điểm mỗi phút học</dd></div>
+            </dl>
           </div>
-          <img className="landing-photo" src={fieldFromTrain} width={1280} height={960} loading="lazy" decoding="async"
-            alt="Cánh đồng hoa vàng trải dài bên thân toa tàu đỏ dưới bầu trời nhiều mây" />
+          <div className="landing-ticket" inert>
+            <BoardingTicket goal={goal} topicName="Sinh học" minutes={45} breakCount={2} breakMinutes={5}
+              station={stations[0]} branch="mountain" carriageName={carriages[0].name} mode="solo" />
+          </div>
         </div>
       </section>
 
-      <section className="landing-section" id="tai-lieu" aria-labelledby="landing-material">
+      <section className="landing-section landing-section--raised" id="tap-trung" aria-labelledby="landing-focus">
+        <div className="landing-wrap">
+          <div className="landing-copy landing-copy--row">
+            <h2 id="landing-focus">Đồng hồ chạy theo giờ thật</h2>
+            <p>
+              Rời màn học được tính là một lần xao nhãng, và sương phủ kín cảnh tàu
+              cho tới khi bạn quay lại. Giờ nghỉ đã đặt thì không tính.
+            </p>
+          </div>
+          <div className="landing-stage quiet-focus-canvas__stage" inert>
+            <div className="quiet-focus-canvas__scene">
+              <TrainScene carriages={carriages} ownId="landing" running={false} fogStrength={0} coast motionAllowed={false} />
+            </div>
+            <div className="quiet-focus-canvas__panel">
+              <p className="landing-stage__goal">{goal}</p>
+              <p>Lượt học 1/3</p>
+              <FlipClock seconds={14 * 60 + 25} label="Lượt học còn lại" motionAllowed={false} />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="landing-section" id="on-tap" aria-labelledby="landing-review">
         <div className="landing-wrap landing-split landing-split--media-first">
-          <div className="landing-split__text">
-            <h2 id="landing-material">Câu hỏi ôn tập từ chính tài liệu của bạn</h2>
+          <div className="landing-copy">
+            <h2 id="landing-review">Câu hỏi ôn tập từ tài liệu của bạn</h2>
+            <p>
+              Thêm ghi chú, PDF hoặc ảnh chụp vở. Khi có mạng, AI soạn câu hỏi
+              từ phần bạn đã kiểm tra.
+            </p>
             <ul className="landing-points">
-              {materialPoints.map((point) => <li key={point.title}>
-                <span className="landing-points__icon">{point.icon}</span>
-                <h3>{point.title}</h3>
-                <p>{point.text}</p>
-              </li>)}
+              <li>Chữ trong ảnh và PDF quét được đọc ngay trên máy, cả tiếng Việt và tiếng Anh.</li>
+              <li>Câu trả lời sai chỉ ra phần cần ôn lại, lưu cùng nhật ký của phiên.</li>
             </ul>
           </div>
-          <img className="landing-photo" src={studyNotes} width={1280} height={854} loading="lazy" decoding="async"
-            alt="Hai bàn tay mở sách và ghi chép vào vở giữa những trang giấy rời" />
+          <div className="landing-review" inert>
+            <div className="landing-source">
+              <p className="landing-source__name"><FileText aria-hidden="true" /> Ghi chú Sinh học <span>Đã kiểm tra</span></p>
+              <p>
+                <mark>Pha sáng diễn ra ở màng thylakoid,</mark> cần ánh sáng và nước.
+                Pha tối diễn ra ở chất nền của lục lạp.
+              </p>
+            </div>
+            <div className="landing-question">
+              <p className="landing-question__text">Pha sáng của quang hợp diễn ra ở đâu?</p>
+              <ul>
+                <li>Chất nền của lục lạp</li>
+                <li className="is-answer">Màng thylakoid <Check aria-hidden="true" /></li>
+                <li>Ti thể</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="landing-section landing-section--raised" id="ban-do" aria-labelledby="landing-map">
+        <div className="landing-wrap">
+          <div className="landing-copy landing-copy--row">
+            <h2 id="landing-map">Bản đồ năm ga mở dần theo giờ học</h2>
+            <p>
+              Mỗi phút tập trung đưa tàu tới gần ga kế tiếp. Tên ga và vùng đất quanh đó
+              chỉ hiện khi tàu tới nơi.
+            </p>
+          </div>
+          <div className="landing-map" inert>
+            <TopDownMap journey={firstLeg} carriages={carriages} ownId="landing" />
+          </div>
         </div>
       </section>
 
       <section className="landing-close" aria-labelledby="landing-close">
         <div className="landing-wrap landing-close__inner">
-          <h2 id="landing-close">Chuyến đầu tiên chỉ cần một mục tiêu.</h2>
-          <p>Mở ngay trên trình duyệt, không cần đăng ký. Đăng nhập sau nếu bạn muốn đồng bộ giữa các thiết bị.</p>
-          <button type="button" className="primary" onClick={onEnter}>
-            Lên tàu ngay <ArrowRight {...icon} />
-          </button>
+          <h2 id="landing-close">Chuyến đầu tiên chỉ cần một mục tiêu</h2>
+          <p>Mở ngay trên trình duyệt. Đăng nhập sau nếu bạn muốn học tiếp trên máy khác.</p>
+          <button type="button" className="primary" onClick={onEnter}>Bắt đầu học</button>
         </div>
       </section>
     </main>
 
-    <footer className="landing-footer">
+    <footer className="landing-footer ticket-stub-surface">
       <div className="landing-wrap landing-footer__inner">
-        <span>Viễn Du · học để đi xa</span>
-        <p>
-          Ảnh từ Wikimedia Commons, đã cắt và nén:{" "}
-          {credits.map((credit, index) => <span key={credit.page}>
-            <a href={credit.page} target="_blank" rel="noreferrer">{credit.by}</a> ({credit.licence}){index < credits.length - 1 ? "; " : "."}
-          </span>)}
-        </p>
+        <span className="brand"><span className="brand-icon" aria-hidden="true"><TrainIcon /></span> Viễn Du</span>
+        <nav aria-label="Các phần của trang">
+          <a href="#ve">Tấm vé</a>
+          <a href="#tap-trung">Màn tập trung</a>
+          <a href="#on-tap">Ôn tập</a>
+          <a href="#ban-do">Bản đồ</a>
+        </nav>
       </div>
     </footer>
   </div>;

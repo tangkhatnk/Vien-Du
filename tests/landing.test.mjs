@@ -46,21 +46,36 @@ test("the Windows app opens the app directly", () => {
   assert.equal(shouldShowLanding({ ...web, protocol: "viendu:" }), false);
 });
 
-test("the landing page names the product once and names only the first station", () => {
-  const html = renderToStaticMarkup(React.createElement(ThemeProvider, null,
-    React.createElement(LandingPage, { onEnter: () => {} })));
+const renderLanding = () => renderToStaticMarkup(React.createElement(ThemeProvider, null,
+  React.createElement(LandingPage, { onEnter: () => {} })));
+
+test("the landing page says what the product is and names only the first station", () => {
+  const html = renderLanding();
   assert.equal(html.match(/<h1\b/g)?.length, 1);
+  assert.match(html, /<h1 id="landing-title">App học tập trung cho học sinh<\/h1>/);
   assert.match(html, /Ga Khởi đầu/);
-  assert.doesNotMatch(html, /Đồng cỏ Gió|Thành phố Bình minh/);
-  assert.equal(html.match(/href="https:\/\/commons\.wikimedia\.org\//g)?.length, 3);
-  for (const alt of html.matchAll(/<img\b[^>]*\balt="([^"]*)"/g)) assert.ok(alt[1].length > 10);
+  assert.doesNotMatch(html, /Đồng cỏ Gió|Rừng Sương mù|Đèo Ánh sao|Thành phố Bình minh/);
 });
 
-test("the landing page wears the app's bar, train scene and buttons", () => {
-  const html = renderToStaticMarkup(React.createElement(ThemeProvider, null,
-    React.createElement(LandingPage, { onEnter: () => {} })));
+test("the landing page wears the app's bar and shows the app's real screens", () => {
+  const html = renderLanding();
   assert.match(html, /<header class="topbar journey-surface">/);
-  // The scene is a picture here, so its own buttons stay out of the tab order.
-  assert.match(html, /<div class="journey-hero__scene" inert="">/);
-  assert.equal(html.match(/<button type="button" class="primary">/g)?.length, 2);
+  for (const screen of ["boarding-ticket", "quiet-focus-canvas__stage", "flip-clock", "overhead-map"]) {
+    assert.match(html, new RegExp(`class="[^"]*${screen}`), `${screen} is the app's own component`);
+  }
+  assert.equal(html.match(/<button type="button" class="primary">Bắt đầu học<\/button>/g)?.length, 2);
+});
+
+test("every app screen on the landing page is a picture, out of the tab order", () => {
+  const html = renderLanding();
+  for (const frame of ["journey-hero__scene", "landing-ticket", "landing-stage quiet-focus-canvas__stage", "landing-review", "landing-map"]) {
+    assert.match(html, new RegExp(`<div class="${frame}" inert="">`), `${frame} is inert`);
+  }
+});
+
+test("every section link on the landing page lands on a section", () => {
+  const html = renderLanding();
+  const targets = [...html.matchAll(/href="#([^"]+)"/g)].map((match) => match[1]);
+  assert.ok(targets.length >= 9);
+  for (const id of targets) assert.ok(html.includes(`id="${id}"`), `#${id} exists`);
 });
