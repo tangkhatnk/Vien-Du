@@ -32,9 +32,8 @@ export function JourneyMapView({
   return (
     <>
       <Heading
-        kicker="Bản đồ khám phá"
-        title="Theo dấu bình minh"
-        text="Năm trạm dừng. Vô vàn điều nhỏ bé để khám phá."
+        title="Bản đồ hành trình"
+        text="Năm ga trên một tuyến. Mỗi phút tập trung mở thêm một đoạn đường."
       />
       <JourneyView
         journey={journey}

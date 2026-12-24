@@ -120,13 +120,12 @@ export function PublicReportContent({
 }) {
   const empty = report?.totals.sessionCount === 0;
   return <section className="public-report" aria-labelledby="public-report-title">
-    <header className="public-report__header">
+    <header className="page-top">
       <div>
-        <p className="public-report__eyebrow">Số liệu học tập</p>
         <h1 id="public-report-title">Báo cáo tổng hợp</h1>
         <p>Thống kê chung các chuyến học đã lưu và kết quả theo chủ đề.</p>
       </div>
-      <div className="public-report__actions">
+      <div className="page-top__actions">
         <label className="public-report__period" htmlFor="public-report-period">
           Khoảng báo cáo
           <select id="public-report-period" value={days} onChange={(event) => onDaysChange(Number(event.target.value) as PublicReportPeriod)}>
@@ -138,10 +137,6 @@ export function PublicReportContent({
         </a>
       </div>
     </header>
-
-    <p className="public-report__privacy">
-      Báo cáo chỉ có số liệu tổng hợp, không có thông tin tài khoản, mục tiêu cá nhân hay nội dung tài liệu. Mỗi ngày trong báo cáo bắt đầu lúc 7:00 sáng giờ Việt Nam (0:00 UTC).
-    </p>
 
     {loading && <p className="public-report__message" role="status">Đang tải báo cáo…</p>}
     {error && <div className="public-report__message public-report__message--error" role="alert">
@@ -170,10 +165,9 @@ export function PublicReportContent({
       <section className="public-report__daily" aria-labelledby="public-report-daily-title">
         <div className="public-report__section-heading">
           <div>
-            <p className="public-report__eyebrow">{report.days} ngày gần nhất</p>
             <h2 id="public-report-daily-title">Xu hướng hàng ngày</h2>
           </div>
-          <p>Phiên được xếp theo ngày bắt đầu, tính từ 7:00 sáng giờ Việt Nam.</p>
+          <p>{report.days} ngày gần nhất, xếp theo ngày bắt đầu, tính từ 7:00 sáng giờ Việt Nam.</p>
         </div>
         <div className="public-report__chart-grid">
           <DailyTrendChart chartId="public-focus-trend" title="Thời gian tập trung" description="Tổng thời gian tập trung và ôn tài liệu đã lưu mỗi ngày." rows={report.daily} value={(row) => row.focusedSeconds} duration formatValue={formatSeconds} />
@@ -208,7 +202,6 @@ export function PublicReportContent({
       <section className="public-report__topics" aria-labelledby="public-report-topics-title">
         <div className="public-report__section-heading">
           <div>
-            <p className="public-report__eyebrow">Phân bố</p>
             <h2 id="public-report-topics-title">Theo chủ đề</h2>
           </div>
           <p>Chủ đề không còn trong danh mục được gộp vào “Khác”.</p>
@@ -232,6 +225,9 @@ export function PublicReportContent({
         </div>
       </section>
     </>}
+    <p className="page-fineprint">
+      Báo cáo chỉ có số liệu tổng hợp, không có thông tin tài khoản, mục tiêu cá nhân hay nội dung tài liệu. Mỗi ngày trong báo cáo bắt đầu lúc 7:00 sáng giờ Việt Nam (0:00 UTC).
+    </p>
   </section>;
 }
 

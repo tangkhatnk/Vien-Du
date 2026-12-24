@@ -302,18 +302,23 @@ export function ExperimentResults() {
   }, []);
   const refresh = () => { setLoading(true); setRevision((value) => value + 1); };
   return <section className="experiment-results">
-    <div className="page-heading"><span className="eyebrow">Lịch sử học tập</span>
-      <h1>Lịch sử phiên học</h1>
-      <p>Phiên đã lưu tự động hiện trong lịch sử chung, mục tiêu rút gọn còn tối đa 200 ký tự. Tóm tắt tài liệu bạn chọn chia sẻ sẽ hiện dưới mục tiêu (CSV không có tóm tắt). Tránh ghi thông tin riêng tư vào mục tiêu. Lịch sử không có trường riêng cho email, mã tài khoản, tên tệp, nội dung nguồn hay câu trả lời chi tiết.</p>
-    </div>
-    <div className="choice-row"><button disabled={loading} onClick={refresh}>{loading ? "Đang tải…" : "Cập nhật lịch sử"}</button>
-      <a className="experiment-export" href={`${API_URL}/experiments/export.csv`} download="viendu-trip-history.csv">Tải lịch sử CSV</a></div>
+    <header className="page-top">
+      <div>
+        <h1>Lịch sử phiên học</h1>
+        <p>Các phiên đã lưu của mọi người học, không kèm tên hay tài khoản.</p>
+      </div>
+      <div className="page-top__actions">
+        <button disabled={loading} onClick={refresh}>{loading ? "Đang tải…" : "Cập nhật lịch sử"}</button>
+        <a className="experiment-export" href={`${API_URL}/experiments/export.csv`} download="viendu-trip-history.csv">Tải lịch sử CSV</a>
+      </div>
+    </header>
     {error && <p role="alert" className="info-box">{error}</p>}
-    {data && <><p>{data.total} phiên đã lưu</p>
+    {data && <><p className="experiment-results__count">{data.total} phiên đã lưu</p>
       {data.runs.length ? <ExperimentRunList runs={data.runs} />
         : <div className="panel"><h2>Chưa có phiên học</h2><p>Phiên học đã lưu sẽ xuất hiện tự động tại đây.</p></div>}
       {(offset > 0 || data.total > 50) && <div className="choice-row"><button disabled={loading || offset === 0} onClick={() => { setLoading(true); setData(null); setOffset(Math.max(0, offset - 50)); }}>Trang trước</button>
         <button disabled={loading || offset + 50 >= data.total} onClick={() => { setLoading(true); setData(null); setOffset(offset + 50); }}>Trang sau</button></div>}</>}
-    <p className="material-hint">Khoảng học không tính giờ nghỉ; thời gian thực học không tính lúc xao nhãng. CSV có tối đa 10.000 phiên gần nhất.</p>
+    <p className="page-fineprint">Phiên đã lưu tự động hiện trong lịch sử chung, mục tiêu rút gọn còn tối đa 200 ký tự. Tóm tắt tài liệu bạn chọn chia sẻ sẽ hiện dưới mục tiêu (CSV không có tóm tắt). Tránh ghi thông tin riêng tư vào mục tiêu. Lịch sử không có trường riêng cho email, mã tài khoản, tên tệp, nội dung nguồn hay câu trả lời chi tiết.</p>
+    <p className="page-fineprint">Khoảng học không tính giờ nghỉ; thời gian thực học không tính lúc xao nhãng. CSV có tối đa 10.000 phiên gần nhất.</p>
   </section>;
 }

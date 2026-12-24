@@ -10,6 +10,8 @@ import {
 import "./studyJournal.css";
 
 export type StudyJournalProps = {
+  /** Buttons for the whole journal, shown beside its title. */
+  actions?: ReactNode;
   entries: readonly StudyJournalEntry[];
   onOpenSession(id: string): void;
 };
@@ -114,7 +116,7 @@ function JournalNavigation({
 const reducedMotion = () => typeof window !== "undefined"
   && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
 
-export function StudyJournal({ entries, onOpenSession }: StudyJournalProps) {
+export function StudyJournal({ entries, onOpenSession, actions }: StudyJournalProps) {
   const [pageIndex, setPageIndex] = useState(0);
   const [turn, setTurn] = useState<Turn | null>(null);
   // Where the reader is heading; navigation reflects it as soon as a turn starts.
@@ -179,10 +181,12 @@ export function StudyJournal({ entries, onOpenSession }: StudyJournalProps) {
     : getStudyJournalPagePosition(entries.length, pageIndex, "single").currentIndex;
 
   return <section className="study-journal" aria-labelledby="study-journal-title">
-    <header className="study-journal__heading">
-      <p className="study-journal__eyebrow">Dấu mốc của riêng bạn</p>
-      <h1 id="study-journal-title">Nhật ký học tập</h1>
-      <p>Mỗi trang ghi lại mục tiêu, thời gian tập trung và kết quả ôn tập của một phiên.</p>
+    <header className="page-top">
+      <div>
+        <h1 id="study-journal-title">Nhật ký học tập</h1>
+        <p>Mỗi trang ghi lại mục tiêu, thời gian tập trung và kết quả ôn tập của một phiên.</p>
+      </div>
+      {actions && <div className="page-top__actions">{actions}</div>}
     </header>
 
     {entries.length === 0
