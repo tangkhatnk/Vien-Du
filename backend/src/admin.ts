@@ -702,9 +702,9 @@ async function performAdminMutation(
 
     const before = accountAdminState(target, admins);
     if (before.adminStateVersion !== expectedVersion)
-      throw new ApiError(409, "conflict", "Account admin state changed; reload and try again");
+      throw new ApiError(409, "conflict", "Quyền hoặc trạng thái của tài khoản đã thay đổi. Hãy tải lại rồi thử lại.");
     if (mutation.action === "profile" && mutation.expectedName !== target.name)
-      throw new ApiError(409, "conflict", "Account name changed; reload and try again");
+      throw new ApiError(409, "conflict", "Tên tài khoản đã thay đổi. Hãy tải lại rồi thử lại.");
 
     if (before.deleted && !(mutation.action === "deletion" && !mutation.deleted))
       throw new ApiError(409, "conflict", "Hãy khôi phục tài khoản đã xóa trước khi thay đổi mục khác.");

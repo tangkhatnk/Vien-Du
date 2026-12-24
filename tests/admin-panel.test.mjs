@@ -276,7 +276,7 @@ test("account audit renders the actor, state transition, reason and pagination",
 test("admin mutation errors distinguish invalid reasons, missing targets, stale versions, and access revocation", () => {
   assert.match(panelModule.exports.adminMutationProblem(new TestApiError(400, "Lý do không hợp lệ.")), /Thông tin thay đổi chưa hợp lệ/);
   assert.match(panelModule.exports.adminMutationProblem(new TestApiError(404, "missing")), /Không còn tìm thấy tài khoản/);
-  assert.match(panelModule.exports.adminMutationProblem(new TestApiError(409, "version stale")), /version stale/);
+  assert.equal(panelModule.exports.adminMutationProblem(new TestApiError(409, "Phải còn ít nhất một quản trị viên đang hoạt động.")), "Phải còn ít nhất một quản trị viên đang hoạt động.");
   assert.equal(panelModule.exports.isAdminAccessDenied(new TestApiError(401, "expired")), true);
   assert.equal(panelModule.exports.isAdminAccessDenied(new TestApiError(403, "revoked")), true);
   assert.equal(panelModule.exports.isAdminAccessDenied(new TestApiError(409, "stale")), false);

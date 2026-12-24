@@ -65,7 +65,6 @@ function skipTripMember(world: World, group: Group, userId: string, now: number)
       409,
       "conflict",
       "Hãy kết thúc buổi học và đồng bộ trước khi rời chuyến.",
-      true,
     );
   }
   if (participant.status === "completed" || participant.status === "skipped") return;

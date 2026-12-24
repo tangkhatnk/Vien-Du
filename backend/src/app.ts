@@ -217,7 +217,7 @@ export async function buildApp(deps?: {
         detail:
           status >= 500 && !(err instanceof ApiError)
             ? "Service temporarily unavailable"
-            : status === 409 && !(err instanceof ApiError && err.exposeMessage)
+            : status === 409 && !(err instanceof ApiError) // e.g. a unique-key error naming columns
               ? "Dữ liệu đã thay đổi hoặc đã có sẵn. Hãy tải lại rồi thử lại."
               : error.message,
         instance: req.url.split("?")[0],
@@ -351,7 +351,7 @@ export async function buildApp(deps?: {
           select: { id: true },
         })
       )
-        throw new ApiError(409, "conflict", "Email already registered");
+        throw new ApiError(409, "conflict", "Email này đã được đăng ký. Hãy đăng nhập hoặc dùng email khác.");
       const user = await db.user.create({
         data: {
           email: body.email,
@@ -405,7 +405,7 @@ export async function buildApp(deps?: {
           throw new ApiError(
             409,
             "conflict",
-            "Sign in using the original provider; automatic account linking is disabled",
+            "Email này đã có tài khoản. Hãy đăng nhập bằng cách bạn đã dùng khi tạo tài khoản.",
           );
         user = await db.user.create({
           data: {

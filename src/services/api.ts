@@ -180,6 +180,7 @@ const STATUS_MESSAGES: Record<number, string> = {
   401: "Bạn cần đăng nhập lại.",
   403: "Bạn không có quyền thực hiện thao tác này.",
   404: "Không tìm thấy nội dung này.",
+  409: "Dữ liệu đã thay đổi hoặc đã có sẵn. Hãy tải lại rồi thử lại.",
   413: "Nội dung gửi lên quá lớn. Hãy rút gọn rồi thử lại.",
   429: "Bạn thao tác quá nhiều lần. Hãy chờ một lát rồi thử lại.",
   503: "Dịch vụ này đang tạm ngưng. Hãy thử lại sau ít phút.",
