@@ -136,16 +136,16 @@ test("AdminOverview presents UTC usage, quiz coverage and topic trends on narrow
 
   assert.match(html, /UTC/);
   assert.match(html, /Tài khoản: Learner/);
-  assert.match(html, /Độ phủ quiz/);
-  assert.match(html, /giới hạn phân tích 20\.000 phiên/);
+  assert.match(html, /Tỷ lệ có ôn tập/);
+  assert.match(html, /báo cáo tính tối đa 20\.000 buổi/);
   assert.match(html, /biology/);
   assert.match(html, /30 phút/);
   assert.match(html, /admin-overview-scroll/);
-  assert.match(html, /Số phiên mỗi ngày/);
-  assert.match(html, /Hoàn tất \/ phiên/);
-  assert.match(html, /Điểm quiz theo ngày/);
+  assert.match(html, /Số buổi học mỗi ngày/);
+  assert.match(html, /Tỷ lệ hoàn tất/);
+  assert.match(html, /Điểm ôn tập theo ngày/);
   assert.match(html, /So sánh chủ đề/);
-  assert.match(html, /phiên có quiz đã chấm/);
+  assert.match(html, /buổi có bài ôn tập đã chấm/);
 });
 
 test("AdminPanel keeps the existing overview, account and group reporting tabs", () => {
@@ -157,7 +157,7 @@ test("AdminPanel keeps the existing overview, account and group reporting tabs",
   assert.match(html, /Tổng quan/);
   assert.match(html, /Tài khoản/);
   assert.match(html, /Nhóm học/);
-  assert.match(html, /Lịch sử phiên/);
+  assert.match(html, /Lịch sử buổi học/);
   assert.match(html, /Tải CSV tổng hợp/);
 });
 
@@ -175,9 +175,9 @@ test("account governance blocks self and bootstrap targets and requires a nonbla
   };
 
   assert.match(panelModule.exports.adminAccountMutationBlockReason(account, account.id), /đang đăng nhập/i);
-  assert.match(panelModule.exports.adminAccountMutationBlockReason({ ...account, adminSource: "bootstrap" }, "admin-id"), /bootstrap/i);
+  assert.match(panelModule.exports.adminAccountMutationBlockReason({ ...account, adminSource: "bootstrap" }, "admin-id"), /cấu hình máy chủ/i);
   assert.equal(panelModule.exports.adminAccountMutationBlockReason(account, "admin-id"), "");
-  assert.match(panelModule.exports.adminAccountMutationBlockReason(account, "admin-id", { kind: "role", value: false }), /trạng thái quyền/i);
+  assert.match(panelModule.exports.adminAccountMutationBlockReason(account, "admin-id", { kind: "role", value: false }), /mức quyền/i);
   assert.equal(panelModule.exports.isAdminReasonValid("   \n "), false);
   assert.equal(panelModule.exports.isAdminReasonValid(" Đã xác nhận yêu cầu "), true);
 });
@@ -201,7 +201,7 @@ test("account governance shows UUID, role source, status and version while disab
   }));
 
   assert.match(html, /00000000-0000-4000-8000-000000000042/);
-  assert.match(html, /Bootstrap máy chủ/);
+  assert.match(html, /Cấu hình máy chủ/);
   assert.match(html, /Đang tạm ngưng/);
   assert.match(html, />7</);
   assert.equal((html.match(/disabled=""/g) ?? []).length, 4);
@@ -240,7 +240,7 @@ test("mutation confirmation identifies the target and warns against learner cont
   assert.match(html, /learner@example\.invalid/);
   assert.match(html, /cấp quyền quản trị/i);
   assert.match(html, /phiên bản hiện tại: <strong>4<\/strong>/i);
-  assert.match(html, /không ghi nội dung học tập.*mục tiêu riêng.*tài liệu.*câu trả lời quiz/i);
+  assert.match(html, /đừng ghi nội dung học.*mục tiêu riêng.*tài liệu.*câu trả lời/i);
   assert.match(html, /<textarea[^>]*required/);
   assert.match(html, /disabled=""/);
 });
@@ -309,8 +309,8 @@ test("profile editing validates a display name and deletion confirmation explain
   assert.match(profile, /Tên hiển thị mới/);
   assert.match(profile, /maxlength="100"/i);
   const deletion = renderToStaticMarkup(React.createElement(panelModule.exports.AdminMutationConfirmation, { ...props, action: { kind: "deletion", value: true } }));
-  assert.match(deletion, /giữ lại dữ liệu học/i);
-  assert.match(deletion, /thu hồi quyền quản trị/i);
+  assert.match(deletion, /dữ liệu học được giữ lại/i);
+  assert.match(deletion, /quyền quản trị.*bị thu hồi/i);
   assert.match(deletion, /đăng nhập/i);
 });
 
@@ -321,7 +321,7 @@ const adminSessionDetail = {
   groupId: null,
   status: "active",
   correctionVersion: 2,
-  goal: "Mục tiêu đã hiệu chỉnh",
+  goal: "Mục tiêu đã chỉnh sửa",
   measuredContent: { goal: "Mục tiêu ban đầu", topic: "biology" },
   topic: "biology",
   startedAt: "2026-10-21T03:00:00.000Z",
@@ -353,8 +353,8 @@ test("session history filters keep all-history and short-trip basis explicit", (
   assert.match(html, /id="admin-session-duration"/u);
   assert.match(html, /≤ 60 giây/u);
   assert.match(html, /value="actual" selected=""/u);
-  assert.match(html, /Chỉ lọc khi được chọn/u);
-  assert.match(html, /thời lượng thực tế đã trôi qua.*bao gồm thời gian nghỉ và vắng mặt/u);
+  assert.match(html, /Bộ lọc này chỉ dựa vào thời lượng/u);
+  assert.match(html, /thời lượng thực tế.*gồm cả lúc nghỉ và vắng mặt/u);
 });
 
 test("global session history ignores a previously selected account or group", () => {
@@ -368,8 +368,8 @@ test("global session history ignores a previously selected account or group", ()
     groupId: "selected-group",
   });
   assert.equal(panelModule.exports.defaultAdminSessionPeriod, "all");
-  assert.equal(panelModule.exports.adminSessionOwnerLabel({ accountId: null }), "Phiên khách");
-  assert.equal(panelModule.exports.adminSessionOwnerLabel({ accountId: "00000000-0000-4000-8000-000000000001" }), "Phiên tài khoản");
+  assert.equal(panelModule.exports.adminSessionOwnerLabel({ accountId: null }), "Khách");
+  assert.equal(panelModule.exports.adminSessionOwnerLabel({ accountId: "00000000-0000-4000-8000-000000000001" }), "Có tài khoản");
 });
 
 test("session corrections send only changed fields and preserve explicit resets", () => {
@@ -430,10 +430,10 @@ test("session correction editor shows effective and measured values, immutable s
   }));
   assert.match(html, /Đang áp dụng/u);
   assert.match(html, /Theo ghi nhận ban đầu/u);
-  assert.match(html, /Đã hiệu chỉnh/u);
-  assert.match(html, /Mốc bắt đầu và kết thúc đã đo khi chốt phiên; đây là dữ kiện đo, không thể chỉnh sửa/u);
+  assert.match(html, /Đã chỉnh sửa/u);
+  assert.match(html, /Giờ bắt đầu và kết thúc được ghi khi buổi học kết thúc và không sửa được/u);
   assert.match(html, /step="any"/u);
-  assert.match(html, /Tôi xác nhận gỡ phiên khỏi lịch sử/u);
+  assert.match(html, /Tôi xác nhận gỡ buổi học khỏi lịch sử/u);
   assert.match(html, /beforeVersion|Phiên bản 1 → 2/u);
   assert.match(html, /26–30/u);
 });
@@ -460,7 +460,7 @@ test("session topic editor suggests registered IDs and preserves an unregistered
   assert.ok(topicInput, "the topic input should render");
   assert.match(topicInput, /value="retired-curriculum"/u);
   assert.match(topicInput, /list="admin-session-topic-suggestions"/u);
-  assert.match(html, /Gợi ý mã chủ đề đã đăng ký/u);
+  assert.match(html, /Chọn mã chủ đề trong danh sách gợi ý/u);
   const optionsMarkup = html.match(/<datalist id="admin-session-topic-suggestions">([\s\S]*?)<\/datalist>/u)?.[1];
   assert.ok(optionsMarkup, "the topic field should render registered topic suggestions");
   const suggestedIds = [...optionsMarkup.matchAll(/<option value="([^"]+)"/gu)].map((match) => match[1]);
@@ -470,7 +470,7 @@ test("session topic editor suggests registered IDs and preserves an unregistered
 });
 
 test("session conflicts ask for a reload and removed sessions stop showing correction controls", () => {
-  assert.match(panelModule.exports.adminSessionMutationProblem(new TestApiError(409, "stale")), /tải lại phiên/u);
+  assert.match(panelModule.exports.adminSessionMutationProblem(new TestApiError(409, "stale")), /tải lại buổi học/u);
   assert.match(panelModule.exports.adminSessionMutationProblem(new TestApiError(410, "removed")), /đã được gỡ/u);
   const html = renderToStaticMarkup(React.createElement(panelModule.exports.AdminSessionEditor, {
     detail: adminSessionDetail,
@@ -482,7 +482,7 @@ test("session conflicts ask for a reload and removed sessions stop showing corre
     auditActions: [], auditLoading: false, auditError: "", auditTotal: 0, auditOffset: 0,
     onReload() {}, onSave() {}, onDelete() {}, onAuditOffsetChange() {}, onAuditRetry() {},
   }));
-  assert.match(html, /Phiên học đã được gỡ khỏi lịch sử/u);
-  assert.doesNotMatch(html, /Lưu hiệu chỉnh/u);
-  assert.match(html, /Nhật ký hiệu chỉnh phiên/u);
+  assert.match(html, /Buổi học đã được gỡ khỏi lịch sử/u);
+  assert.doesNotMatch(html, /Lưu chỉnh sửa/u);
+  assert.match(html, /Nhật ký chỉnh sửa buổi học/u);
 });

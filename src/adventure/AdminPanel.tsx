@@ -57,7 +57,7 @@ export function adminSessionApiFilters(
 }
 
 export function adminSessionOwnerLabel(session: Pick<AdminSession, "accountId">) {
-  return session.accountId ? "Phiên tài khoản" : "Phiên khách";
+  return session.accountId ? "Có tài khoản" : "Khách";
 }
 
 export function adminReportCacheKey(days: AdminPeriod, accountId: string | undefined, groupId: string | undefined, revision = 0) {
@@ -76,11 +76,11 @@ export type AdminMutationAction = { kind: "role" | "suspension" | "deletion"; va
 
 export function adminAccountMutationBlockReason(account: AdminAccount, currentUserId?: string, action?: AdminMutationAction) {
   if (currentUserId && account.id === currentUserId) return "Không thể thay đổi tài khoản đang đăng nhập.";
-  if (account.adminSource === "bootstrap") return "Không thể thay đổi tài khoản quản trị bootstrap.";
+  if (account.adminSource === "bootstrap") return "Không thể thay đổi tài khoản quản trị đặt trong cấu hình máy chủ.";
   if (account.status === "deleted" && action && action.kind !== "deletion") return "Tài khoản đã xóa. Hãy khôi phục trước khi chỉnh sửa.";
-  if (action?.kind === "role" && action.value === account.isAdmin) return "Tài khoản đã ở trạng thái quyền được yêu cầu.";
-  if (action?.kind === "suspension" && action.value === (account.status === "suspended")) return "Tài khoản đã ở trạng thái được yêu cầu.";
-  if (action?.kind === "deletion" && action.value === (account.status === "deleted")) return "Tài khoản đã ở trạng thái được yêu cầu.";
+  if (action?.kind === "role" && action.value === account.isAdmin) return "Tài khoản đã có mức quyền này.";
+  if (action?.kind === "suspension" && action.value === (account.status === "suspended")) return "Tài khoản đã ở trạng thái này.";
+  if (action?.kind === "deletion" && action.value === (account.status === "deleted")) return "Tài khoản đã ở trạng thái này.";
   return "";
 }
 
@@ -172,7 +172,7 @@ export function adminSessionDraftValidationError(
     actualStudySeconds: { minimum: 0, maximum: 14400, integer: false, label: "Thời gian học thực tế" },
     focusedSeconds: { minimum: 0, maximum: 14400, integer: false, label: "Thời gian tập trung" },
     actualBreakSeconds: { minimum: 0, maximum: 32400, integer: false, label: "Thời gian nghỉ thực tế" },
-    distractions: { minimum: 0, maximum: 10000, integer: true, label: "Số lần rời phiên" },
+    distractions: { minimum: 0, maximum: 10000, integer: true, label: "Số lần rời màn hình học" },
   } as const;
   for (const [field, limit] of Object.entries(limits) as [keyof typeof limits, typeof limits[keyof typeof limits]][]) {
     if (resets.has(field) || draft[field] === String(detail.metrics[field])) continue;
@@ -190,7 +190,7 @@ export function adminSessionDraftValidationError(
       const total = Number(draft.quizTotal);
       if (draft.quizScore === "" || draft.quizTotal === "" || !Number.isInteger(score) || !Number.isInteger(total) ||
         score < 0 || score > 1000 || total < 1 || total > 1000 || score > total) {
-        return "Kết quả quiz cần có điểm và tổng số câu hợp lệ, hoặc hãy đặt lại kết quả theo dữ liệu đo.";
+        return "Hãy nhập điểm và tổng số câu hợp lệ, hoặc đặt lại kết quả theo dữ liệu đo.";
       }
     }
   }
@@ -217,10 +217,10 @@ function adminSessionDraftIsDirty(detail: AdminSessionDetail, draft: AdminSessio
 
 export function adminSessionMutationProblem(error: unknown) {
   if (!(error instanceof ApiError)) return errorMessage(error);
-  if (error.status === 409) return "Phiên học đã thay đổi. Hãy tải lại phiên để xem giá trị mới rồi áp dụng lại hiệu chỉnh.";
-  if (error.status === 410) return "Phiên học này đã được gỡ khỏi lịch sử.";
-  if (error.status === 404) return "Không còn tìm thấy phiên học này.";
-  if (error.status === 400 || error.status === 422) return `Thông tin hiệu chỉnh chưa hợp lệ: ${error.message}`;
+  if (error.status === 409) return "Buổi học đã thay đổi. Hãy tải lại buổi học để xem giá trị mới rồi chỉnh sửa lại.";
+  if (error.status === 410) return "Buổi học này đã được gỡ khỏi lịch sử.";
+  if (error.status === 404) return "Không còn tìm thấy buổi học này.";
+  if (error.status === 400 || error.status === 422) return `Thông tin chỉnh sửa chưa hợp lệ: ${error.message}`;
   return error.message;
 }
 
@@ -247,7 +247,7 @@ export function adminMutationProblem(error: unknown) {
   if (!(error instanceof ApiError)) return errorMessage(error);
   if (error.status === 400) return `Thông tin thay đổi chưa hợp lệ: ${error.message}`;
   if (error.status === 404) return "Không còn tìm thấy tài khoản này. Hãy tải lại danh sách tài khoản.";
-  if (error.status === 409) return `Trạng thái tài khoản đã thay đổi hoặc thao tác không được phép: ${error.message}`;
+  if (error.status === 409) return `Tài khoản đã thay đổi hoặc bạn không được phép làm thao tác này: ${error.message}`;
   return error.message;
 }
 
@@ -271,8 +271,8 @@ export function AdminSessionFilters({ days, durationBasis, onDaysChange, onDurat
   onDaysChange: (value: AdminSessionPeriod) => void;
   onDurationBasisChange: (value: "planned" | "actual" | "") => void;
 }) {
-  return <div className="admin-session-filters" aria-label="Bộ lọc lịch sử phiên">
-    <label htmlFor="admin-session-period">Lịch sử phiên
+  return <div className="admin-session-filters" aria-label="Bộ lọc lịch sử buổi học">
+    <label htmlFor="admin-session-period">Lịch sử buổi học
       <select id="admin-session-period" value={days} onChange={(event) => {
         const value = event.target.value;
         onDaysChange(value === "all" ? "all" : Number(value) as AdminPeriod);
@@ -282,16 +282,16 @@ export function AdminSessionFilters({ days, durationBasis, onDaysChange, onDurat
         </option>)}
       </select>
     </label>
-    <label htmlFor="admin-session-duration">Lọc phiên có thời lượng ≤ 60 giây
+    <label htmlFor="admin-session-duration">Lọc buổi học có thời lượng ≤ 60 giây
       <select id="admin-session-duration" value={durationBasis} onChange={(event) => {
         onDurationBasisChange(event.target.value as "planned" | "actual" | "");
       }}>
         <option value="">Không lọc</option>
         <option value="planned">Theo thời lượng dự kiến</option>
-        <option value="actual">Theo thời lượng thực tế đã trôi qua (bao gồm thời gian nghỉ và vắng mặt)</option>
+        <option value="actual">Theo thời lượng thực tế (gồm cả lúc nghỉ và vắng mặt)</option>
       </select>
     </label>
-    <p className="admin-analysis-note">Chỉ lọc khi được chọn; đây không phải phân loại phiên thử nghiệm.</p>
+    <p className="admin-analysis-note">Bộ lọc này chỉ dựa vào thời lượng, không cho biết buổi học nào là thử nghiệm.</p>
   </div>;
 }
 
@@ -321,12 +321,12 @@ function MetricTable({ rows, heading, kind }: {
       <table className="admin-data-table">
         <thead><tr>
           <th>{kind === "daily" ? "Ngày UTC" : "Chủ đề"}</th>
-          <th>Số phiên</th>
+          <th>Số buổi học</th>
           <th>Thời gian học thực tế</th>
           <th>Thời gian tập trung</th>
           <th>Đạt mục tiêu</th>
-          <th>Độ phủ quiz</th>
-          <th>Điểm quiz</th>
+          <th>Tỷ lệ có ôn tập</th>
+          <th>Điểm ôn tập</th>
         </tr></thead>
         <tbody>{rows.length ? rows.map((row) => <tr key={name(row)}>
           <th scope="row">{name(row)}</th>
@@ -440,15 +440,15 @@ function TopicComparison({ rows }: { rows: AdminReport["topics"] }) {
   const maxFocus = Math.max(1, ...displayed.map((row) => row.focusedSeconds));
   return <section className="admin-overview-section">
     <h3>So sánh chủ đề</h3>
-    <p className="admin-analysis-note">Tám chủ đề có thời gian tập trung cao nhất. Hoàn tất = phiên hoàn tất / tổng phiên; độ phủ quiz = phiên đã chấm / tổng phiên; điểm quiz = điểm đạt / tổng điểm của các quiz đã chấm.</p>
-    <div className="admin-overview-scroll" role="region" aria-label="So sánh chủ đề theo phiên, tập trung, hoàn tất và quiz" tabIndex={0}>
+    <p className="admin-analysis-note">Tám chủ đề có thời gian tập trung cao nhất. Tỷ lệ hoàn tất = số buổi hoàn tất / tổng số buổi học. Tỷ lệ có ôn tập = số buổi có bài ôn tập đã chấm / tổng số buổi học. Điểm ôn tập = điểm đạt / tổng điểm của các bài đã chấm.</p>
+    <div className="admin-overview-scroll" role="region" aria-label="So sánh chủ đề theo số buổi học, tập trung, hoàn tất và ôn tập" tabIndex={0}>
       <table className="admin-data-table admin-topic-compare">
-        <thead><tr><th>Chủ đề</th><th>Thời gian tập trung</th><th>Hoàn tất / phiên</th><th>Điểm quiz</th><th>Độ phủ quiz</th></tr></thead>
+        <thead><tr><th>Chủ đề</th><th>Thời gian tập trung</th><th>Tỷ lệ hoàn tất</th><th>Điểm ôn tập</th><th>Tỷ lệ có ôn tập</th></tr></thead>
         <tbody>{displayed.length ? displayed.map((row) => <tr key={row.topic}>
-          <th scope="row">{row.topic}<small>{row.sessionCount.toLocaleString("vi-VN")} phiên</small></th>
+          <th scope="row">{row.topic}<small>{row.sessionCount.toLocaleString("vi-VN")} buổi học</small></th>
           <td><MiniBar value={row.focusedSeconds} maximum={maxFocus} label={formatAdminDuration(row.focusedSeconds)} /></td>
           <td><MiniBar value={row.completionPercent} maximum={100} label={`${row.completedSessions}/${row.sessionCount} · ${percent(row.completionPercent)}`} /></td>
-          <td><MiniBar value={row.quizScorePercent ?? 0} maximum={100} label={row.quizScorePercent === null ? "Chưa có dữ liệu" : `${row.quizScore}/${row.quizTotal} · ${percent(row.quizScorePercent)}`} /><small>{row.gradedQuizSessions.toLocaleString("vi-VN")} phiên có quiz đã chấm</small></td>
+          <td><MiniBar value={row.quizScorePercent ?? 0} maximum={100} label={row.quizScorePercent === null ? "Chưa có dữ liệu" : `${row.quizScore}/${row.quizTotal} · ${percent(row.quizScorePercent)}`} /><small>{row.gradedQuizSessions.toLocaleString("vi-VN")} buổi có bài ôn tập đã chấm</small></td>
           <td><MiniBar value={row.quizCoveragePercent} maximum={100} label={`${row.gradedQuizSessions}/${row.sessionCount} · ${percent(row.quizCoveragePercent)}`} /></td>
         </tr>) : <tr><td colSpan={5}>Chưa có dữ liệu trong khoảng thời gian này.</td></tr>}</tbody>
       </table>
@@ -461,38 +461,38 @@ export function AdminOverview({ report, scopeLabel }: { report: AdminReport; sco
   const indicators = adminStudyIndicators(totals);
   return <div className="admin-overview">
     <p className="admin-period-note">
-      {report.fromUtc.slice(0, 10)} đến {report.asOfUtc.slice(0, 10)} · Mọi mốc thời gian dùng UTC. {scopeLabel ? `Phạm vi: ${scopeLabel}.` : "Bao gồm phiên khách và phiên tài khoản đã lưu."}
+      {report.fromUtc.slice(0, 10)} đến {report.asOfUtc.slice(0, 10)} · Mọi mốc thời gian dùng UTC. {scopeLabel ? `Phạm vi: ${scopeLabel}.` : "Gồm buổi học đã lưu của cả khách và người có tài khoản."}
     </p>
     {report.truncated && <p className="admin-truncated" role="status">
-      Đã phân tích {report.recordsAnalyzed.toLocaleString("vi-VN")} trên {report.matchingSessionCount.toLocaleString("vi-VN")} phiên khớp khoảng thời gian (tối đa {report.analysisLimit.toLocaleString("vi-VN")} phiên). Số liệu, biểu đồ, bảng và CSV chỉ tính phần này.
+      Báo cáo tính {report.recordsAnalyzed.toLocaleString("vi-VN")} trên {report.matchingSessionCount.toLocaleString("vi-VN")} buổi học trong khoảng thời gian này, tối đa {report.analysisLimit.toLocaleString("vi-VN")} buổi. Số liệu, biểu đồ, bảng và tệp CSV chỉ tính phần này.
     </p>}
     <dl className="admin-metrics">
-      <MetricCard label="Phiên trong báo cáo" value={totals.sessionCount.toLocaleString("vi-VN")} note={`${report.matchingSessionCount.toLocaleString("vi-VN")} phiên khớp · giới hạn phân tích ${report.analysisLimit.toLocaleString("vi-VN")} phiên`} />
+      <MetricCard label="Buổi học trong báo cáo" value={totals.sessionCount.toLocaleString("vi-VN")} note={`${report.matchingSessionCount.toLocaleString("vi-VN")} buổi trong khoảng này · báo cáo tính tối đa ${report.analysisLimit.toLocaleString("vi-VN")} buổi`} />
       <MetricCard label="Thời lượng học dự kiến" value={formatAdminDuration(totals.plannedStudySeconds)} />
       <MetricCard label="Thời gian học thực tế" value={formatAdminDuration(totals.actualStudySeconds)} note="Đã trừ thời gian nghỉ theo lịch" />
       <MetricCard label="Thời gian tập trung" value={formatAdminDuration(totals.focusedSeconds)} note="Gồm thời gian tập trung và ôn tài liệu đã lưu" />
       <MetricCard label="Đạt mục tiêu thời gian" value={`${totals.completedSessions} · ${percent(totals.completionPercent)}`} note="Đủ thời lượng học dự kiến" />
       <MetricCard label="Lượt xao nhãng" value={totals.distractions.toLocaleString("vi-VN")} />
-      <MetricCard label="Độ phủ quiz" value={percent(totals.quizCoveragePercent)} note={`${totals.gradedQuizSessions} phiên có quiz đã chấm`} />
-      <MetricCard label="Điểm quiz tổng" value={totals.quizScorePercent === null ? "Chưa có dữ liệu" : `${totals.quizScore}/${totals.quizTotal} · ${percent(totals.quizScorePercent)}`} note="Quiz chưa chấm không tính vào điểm" />
+      <MetricCard label="Tỷ lệ có ôn tập" value={percent(totals.quizCoveragePercent)} note={`${totals.gradedQuizSessions} buổi có bài ôn tập đã chấm`} />
+      <MetricCard label="Tổng điểm ôn tập" value={totals.quizScorePercent === null ? "Chưa có dữ liệu" : `${totals.quizScore}/${totals.quizTotal} · ${percent(totals.quizScorePercent)}`} note="Bài chưa chấm không tính vào điểm" />
     </dl>
     <section className="admin-overview-section">
-      <h3>Phân tích nhịp học</h3>
+      <h3>Mức độ tập trung</h3>
       <dl className="admin-metrics admin-study-indicators">
         <MetricCard label="Tỷ lệ tập trung" value={percent(indicators.focusPercent)} note="Thời gian tập trung / thời gian học thực tế" />
-        <MetricCard label="Xao nhãng mỗi giờ học" value={indicators.distractionsPerHour === null ? "Chưa có dữ liệu" : `${indicators.distractionsPerHour.toLocaleString("vi-VN", { maximumFractionDigits: 1 })} lượt/giờ`} note="Chuẩn hóa theo thời gian học thực tế, đã trừ nghỉ" />
-        <MetricCard label="Thời lượng trung bình mỗi phiên" value={indicators.averageStudySeconds === null ? "Chưa có dữ liệu" : formatAdminDuration(indicators.averageStudySeconds)} note="Tính cả các chuyến kết thúc sớm" />
+        <MetricCard label="Xao nhãng mỗi giờ học" value={indicators.distractionsPerHour === null ? "Chưa có dữ liệu" : `${indicators.distractionsPerHour.toLocaleString("vi-VN", { maximumFractionDigits: 1 })} lượt/giờ`} note="Tính theo thời gian học thực tế, đã trừ nghỉ" />
+        <MetricCard label="Thời lượng trung bình mỗi buổi học" value={indicators.averageStudySeconds === null ? "Chưa có dữ liệu" : formatAdminDuration(indicators.averageStudySeconds)} note="Tính cả các buổi học kết thúc sớm" />
       </dl>
-      <p className="admin-analysis-note">Đối chiếu số phiên và độ phủ quiz khi so sánh chủ đề. Tỷ lệ hoàn tất = phiên đạt mục tiêu / tổng phiên. Độ phủ quiz = phiên có kết quả chấm / tổng phiên. Điểm quiz = điểm đạt / tổng điểm ở quiz đã chấm. Các số này chỉ mô tả, không giải thích nguyên nhân.</p>
+      <p className="admin-analysis-note">Khi so sánh chủ đề, hãy xem cả số buổi học và tỷ lệ có ôn tập. Tỷ lệ hoàn tất = số buổi đạt mục tiêu / tổng số buổi học. Tỷ lệ có ôn tập = số buổi có kết quả chấm / tổng số buổi học. Điểm ôn tập = điểm đạt / tổng điểm của các bài đã chấm. Các số này chỉ mô tả, không giải thích nguyên nhân.</p>
     </section>
     <section className="admin-overview-section">
       <h3>Xu hướng hàng ngày · UTC</h3>
       <div className="admin-chart-grid">
         <TrendChart chartId="admin-focus-trend" title="Thời gian tập trung" description="Tổng thời gian tập trung và ôn tài liệu đã lưu mỗi ngày." rows={report.daily} value={(row) => row.focusedSeconds} formatValue={formatAdminDuration} />
-        <TrendChart chartId="admin-session-trend" title="Số phiên mỗi ngày" description="Số phiên bắt đầu mỗi ngày." rows={report.daily} value={(row) => row.sessionCount} />
-        <TrendChart chartId="admin-completion-trend" title="Hoàn tất / phiên" description="Tỷ lệ phiên đạt mục tiêu trong tổng số phiên của ngày; số phiên là mẫu số." rows={report.daily} value={(row) => row.sessionCount ? row.completionPercent : null} maximum={100} formatValue={percent} />
-        <TrendChart chartId="admin-quiz-coverage-trend" title="Độ phủ quiz theo ngày" description="Phiên có quiz đã chấm trên tổng phiên của ngày; số phiên là mẫu số." rows={report.daily} value={(row) => row.sessionCount ? row.quizCoveragePercent : null} maximum={100} formatValue={percent} />
-        <TrendChart chartId="admin-quiz-score-trend" title="Điểm quiz theo ngày" description="Điểm đạt trên tổng điểm ở các quiz đã chấm; ngày không có quiz đã chấm được để trống." rows={report.daily} value={(row) => row.quizScorePercent} maximum={100} formatValue={percent} />
+        <TrendChart chartId="admin-session-trend" title="Số buổi học mỗi ngày" description="Số buổi học bắt đầu mỗi ngày." rows={report.daily} value={(row) => row.sessionCount} />
+        <TrendChart chartId="admin-completion-trend" title="Tỷ lệ hoàn tất" description="Số buổi học đạt mục tiêu trên tổng số buổi học của ngày." rows={report.daily} value={(row) => row.sessionCount ? row.completionPercent : null} maximum={100} formatValue={percent} />
+        <TrendChart chartId="admin-quiz-coverage-trend" title="Tỷ lệ có ôn tập theo ngày" description="Số buổi học có bài ôn tập đã chấm trên tổng số buổi học của ngày." rows={report.daily} value={(row) => row.sessionCount ? row.quizCoveragePercent : null} maximum={100} formatValue={percent} />
+        <TrendChart chartId="admin-quiz-score-trend" title="Điểm ôn tập theo ngày" description="Điểm đạt trên tổng điểm của các bài ôn tập đã chấm; ngày không có bài nào được chấm thì để trống." rows={report.daily} value={(row) => row.quizScorePercent} maximum={100} formatValue={percent} />
       </div>
     </section>
     <MetricTable rows={report.daily} heading="Xu hướng hàng ngày · UTC" kind="daily" />
@@ -519,20 +519,20 @@ export function AdminAccountGovernance({ account, currentUserId, onChangeRequest
   onChangeRequested: (action: AdminMutationAction) => void;
 }) {
   const blockReason = adminAccountMutationBlockReason(account, currentUserId);
-  const source = account.adminSource === "bootstrap" ? "Bootstrap máy chủ"
+  const source = account.adminSource === "bootstrap" ? "Cấu hình máy chủ"
     : account.adminSource === "persistent" ? "Cơ sở dữ liệu"
-      : "Không có nguồn quản trị";
+      : "Không có quyền quản trị";
   const suspended = account.status === "suspended";
   const deleted = account.status === "deleted";
   return <section className="admin-account-governance" aria-label={"Quyền và trạng thái tài khoản " + account.name}>
     <div className="admin-detail-heading">
-      <div><h3>Quyền và trạng thái tài khoản</h3><p>Thay đổi luôn được máy chủ xác thực lại và ghi vào nhật ký kiểm toán.</p></div>
+      <div><h3>Quyền và trạng thái tài khoản</h3><p>Máy chủ kiểm tra lại mọi thay đổi và ghi vào nhật ký.</p></div>
     </div>
     <dl className="admin-account-facts">
       <div><dt>Mã tài khoản</dt><dd><code>{account.id}</code></dd></div>
       <div><dt>Email</dt><dd>{account.email}</dd></div>
       <div><dt>Quyền</dt><dd>{account.isAdmin ? "Quản trị viên" : "Người học"}</dd></div>
-      <div><dt>Nguồn quyền quản trị</dt><dd>{source}</dd></div>
+      <div><dt>Quyền quản trị đến từ</dt><dd>{source}</dd></div>
       <div><dt>Trạng thái</dt><dd>{deleted ? "Đã xóa" : suspended ? "Đang tạm ngưng" : "Đang hoạt động"}{account.deletedAt ? <small> từ {utcTime(account.deletedAt)}</small> : account.suspendedAt ? <small> từ {utcTime(account.suspendedAt)}</small> : null}</dd></div>
       <div><dt>Phiên bản trạng thái</dt><dd>{account.adminStateVersion}</dd></div>
     </dl>
@@ -611,15 +611,15 @@ export function AdminMutationConfirmation({ account, currentUserId, action, busy
     <p>Mã tài khoản: <code>{account.id}</code></p>
     <p>Thay đổi: <strong>{current}</strong> → <strong>{next}</strong>. Phiên bản hiện tại: <strong>{account.adminStateVersion}</strong>.</p>
     {action.kind === "deletion" && <p className="admin-analysis-note">{action.value
-      ? "Xóa có thể khôi phục: giữ lại dữ liệu học, thu hồi quyền quản trị và các phiên đăng nhập. Tài khoản đã xóa không đăng nhập được."
+      ? "Tài khoản đã xóa không đăng nhập được, nhưng bạn có thể khôi phục sau. Dữ liệu học được giữ lại; quyền quản trị và các phiên đăng nhập bị thu hồi."
       : "Giữ lại dữ liệu học. Người dùng cần đăng nhập lại; quyền quản trị đã thu hồi không tự được cấp lại. Nếu tài khoản đang tạm ngưng, cần bỏ tạm ngưng riêng."}</p>}
     {blockReason && <p className="admin-error" role="alert">{blockReason}</p>}
     {error && <p className="admin-error" role="alert">{error}</p>}
     <form onSubmit={submit}>
       {action.kind === "profile" && <><label htmlFor="admin-mutation-name">Tên hiển thị mới</label><input id="admin-mutation-name" value={name} maxLength={100} required disabled={busy || Boolean(blockReason)} onChange={(event) => setName(event.target.value)} /></>}
-      <label htmlFor="admin-mutation-reason">Lý do kiểm toán</label>
+      <label htmlFor="admin-mutation-reason">Lý do thay đổi</label>
       <textarea id="admin-mutation-reason" value={reason} maxLength={500} required disabled={busy || Boolean(blockReason)} onChange={(event) => setReason(event.target.value)} />
-      <p className="admin-analysis-note">Không ghi nội dung học tập của người học, mục tiêu riêng, tài liệu hoặc câu trả lời quiz trong lý do.</p>
+      <p className="admin-analysis-note">Đừng ghi nội dung học, mục tiêu riêng, tài liệu hoặc câu trả lời của người học vào lý do.</p>
       <div className="admin-account-actions">
         <button type="button" disabled={busy} onClick={onCancel}>Hủy</button>
         <button type="submit" className={action.kind === "deletion" && action.value ? "admin-destructive" : undefined} disabled={busy || Boolean(blockReason) || !nameIsValid || !isAdminReasonValid(reason)}>{busy ? "Đang lưu…" : "Xác nhận thay đổi"}</button>
@@ -661,7 +661,7 @@ export function AdminAuditView({ actions, loading, error, total, offset, onOffse
 }
 
 function adminMetricSource(source: "measured" | "corrected") {
-  return source === "corrected" ? "Đã hiệu chỉnh" : "Theo dữ liệu đo";
+  return source === "corrected" ? "Đã chỉnh sửa" : "Theo dữ liệu đo";
 }
 
 function adminMetricValue(value: string | number | boolean | null) {
@@ -753,11 +753,11 @@ export function AdminSessionEditor({
       return;
     }
     if ((draft.quizScore !== "") !== (draft.quizTotal !== "")) {
-      setFormError("Để hiệu chỉnh quiz, hãy nhập cả điểm và tổng số câu, hoặc đặt lại cả hai giá trị.");
+      setFormError("Để chỉnh sửa điểm ôn tập, hãy nhập cả điểm và tổng số câu, hoặc đặt lại cả hai.");
       return;
     }
     if (!isAdminReasonValid(reason)) {
-      setFormError("Nhập lý do kiểm toán từ 1 đến 500 ký tự.");
+      setFormError("Nhập lý do thay đổi từ 1 đến 500 ký tự.");
       return;
     }
     if (Object.keys(changes).length === 0) {
@@ -769,26 +769,26 @@ export function AdminSessionEditor({
   };
   const submitRemoval = () => {
     if (!isAdminReasonValid(reason)) {
-      setFormError("Nhập lý do kiểm toán trước khi xác nhận gỡ phiên.");
+      setFormError("Nhập lý do thay đổi trước khi xác nhận gỡ buổi học.");
       return;
     }
     if (!confirmedRemoval) {
-      setFormError("Đánh dấu xác nhận trước khi gỡ phiên học này.");
+      setFormError("Đánh dấu xác nhận trước khi gỡ buổi học này.");
       return;
     }
     if (!mutationBusy && !removed) onDelete(reason.trim());
   };
 
   return <section className="admin-session-editor admin-detail" aria-live="polite">
-    {loading && <p role="status">Đang tải chi tiết phiên học…</p>}
-    {error && <p className="admin-error" role="alert">{error} <button type="button" onClick={onReload}>Tải lại phiên</button></p>}
-    {removed && <p className="admin-session-removed" role="status">Phiên học đã được gỡ khỏi lịch sử. Nhật ký kiểm toán vẫn có thể xem.</p>}
+    {loading && <p role="status">Đang tải chi tiết buổi học…</p>}
+    {error && <p className="admin-error" role="alert">{error} <button type="button" onClick={onReload}>Tải lại buổi học</button></p>}
+    {removed && <p className="admin-session-removed" role="status">Buổi học đã được gỡ khỏi lịch sử. Bạn vẫn xem được nhật ký thay đổi.</p>}
     {detail && !removed && <>
       <div className="admin-detail-heading"><div>
-        <h3>Hiệu chỉnh phiên <code>{detail.id.slice(0, 8)}</code></h3>
-        <p>{adminSessionOwnerLabel(detail)} · Phiên bản hiệu chỉnh {detail.correctionVersion}. Các giá trị đang áp dụng được so sánh với dữ liệu đo ban đầu.</p>
-      </div><button type="button" disabled={mutationBusy} onClick={onReload}>Tải lại phiên</button></div>
-      <p className="admin-session-timestamps">Mốc bắt đầu và kết thúc đã đo khi chốt phiên; đây là dữ kiện đo, không thể chỉnh sửa. Bắt đầu: <time dateTime={detail.startedAt}>{utcTime(detail.startedAt)}</time> · Kết thúc: <time dateTime={detail.endedAt}>{utcTime(detail.endedAt)}</time></p>
+        <h3>Chỉnh sửa buổi học <code>{detail.id.slice(0, 8)}</code></h3>
+        <p>{adminSessionOwnerLabel(detail)} · Phiên bản chỉnh sửa {detail.correctionVersion}. Mỗi mục cho thấy giá trị đang áp dụng và giá trị ghi nhận ban đầu.</p>
+      </div><button type="button" disabled={mutationBusy} onClick={onReload}>Tải lại buổi học</button></div>
+      <p className="admin-session-timestamps">Giờ bắt đầu và kết thúc được ghi khi buổi học kết thúc và không sửa được. Bắt đầu: <time dateTime={detail.startedAt}>{utcTime(detail.startedAt)}</time> · Kết thúc: <time dateTime={detail.endedAt}>{utcTime(detail.endedAt)}</time></p>
       <form className="admin-session-edit-form" noValidate onSubmit={submit}>
         <div className="admin-session-edit-grid">
           <label htmlFor="admin-session-goal">Mục tiêu riêng
@@ -801,7 +801,7 @@ export function AdminSessionEditor({
             <datalist id="admin-session-topic-suggestions">
               {studyTopics.map((topic) => <option key={topic.id} value={topic.id} label={`${topic.name} (${topic.id})`} />)}
             </datalist>
-            <small>Gợi ý mã chủ đề đã đăng ký; giá trị cũ ngoài danh sách vẫn được giữ nếu chưa đổi.</small>
+            <small>Chọn mã chủ đề trong danh sách gợi ý. Giá trị cũ ngoài danh sách vẫn được giữ nếu bạn không đổi.</small>
             <small>Đang áp dụng: {detail.topic} · Theo ghi nhận ban đầu: {detail.measuredContent.topic} · {adminMetricSource(detail.metricSources.topic)}</small>
             <button type="button" disabled={mutationBusy || detail.metricSources.topic !== "corrected"} onClick={() => resetField("topic")}>Đặt lại theo dữ liệu đo</button>
           </label>
@@ -830,49 +830,49 @@ export function AdminSessionEditor({
             <small>Đang áp dụng: {adminMetricValue(detail.metrics.actualBreakSeconds)} · Theo ghi nhận ban đầu: {adminMetricValue(detail.measuredMetrics.actualBreakSeconds)} · {adminMetricSource(detail.metricSources.actualBreakSeconds)}</small>
             <button type="button" disabled={mutationBusy || detail.metricSources.actualBreakSeconds !== "corrected"} onClick={() => resetField("actualBreakSeconds")}>Đặt lại theo dữ liệu đo</button>
           </label>
-          <label htmlFor="admin-session-distractions">Số lần rời phiên
+          <label htmlFor="admin-session-distractions">Số lần rời màn hình học
             <input id="admin-session-distractions" type="number" min={0} max={10000} step="1" value={draft.distractions} disabled={mutationBusy} onChange={(event) => updateField("distractions", event.target.value)} />
             <small>Đang áp dụng: {adminMetricValue(detail.metrics.distractions)} · Theo ghi nhận ban đầu: {adminMetricValue(detail.measuredMetrics.distractions)} · {adminMetricSource(detail.metricSources.distractions)}</small>
             <button type="button" disabled={mutationBusy || detail.metricSources.distractions !== "corrected"} onClick={() => resetField("distractions")}>Đặt lại theo dữ liệu đo</button>
           </label>
           <fieldset className="admin-session-quiz-edit">
-            <legend>Kết quả quiz trong số liệu phiên</legend>
+            <legend>Kết quả ôn tập của buổi học</legend>
             <label htmlFor="admin-session-quiz-score">Điểm
               <input id="admin-session-quiz-score" type="number" min={0} max={1000} step="1" value={draft.quizScore} disabled={mutationBusy} onChange={(event) => updateField("quizScore", event.target.value)} />
             </label>
             <label htmlFor="admin-session-quiz-total">Tổng số câu
               <input id="admin-session-quiz-total" type="number" min={1} max={1000} step="1" value={draft.quizTotal} disabled={mutationBusy} onChange={(event) => updateField("quizTotal", event.target.value)} />
             </label>
-            <small>Điểm quiz gốc: {adminMetricValue(detail.measuredMetrics.quizScore)}/{adminMetricValue(detail.measuredMetrics.quizTotal)} · Đang áp dụng: {adminMetricValue(detail.metrics.quizScore)}/{adminMetricValue(detail.metrics.quizTotal)} · {adminMetricSource(detail.metricSources.quizResult)}. Hiệu chỉnh này không sửa phản hồi hoặc bài chấm gốc của quiz.</small>
+            <small>Điểm ban đầu: {adminMetricValue(detail.measuredMetrics.quizScore)}/{adminMetricValue(detail.measuredMetrics.quizTotal)} · Đang áp dụng: {adminMetricValue(detail.metrics.quizScore)}/{adminMetricValue(detail.metrics.quizTotal)} · {adminMetricSource(detail.metricSources.quizResult)}. Chỉnh sửa này không đổi nhận xét hoặc bài chấm ban đầu.</small>
             <button type="button" disabled={mutationBusy || detail.metricSources.quizResult !== "corrected"} onClick={() => resetField("quizResult")}>Đặt lại theo dữ liệu đo</button>
           </fieldset>
         </div>
-        <p className="admin-analysis-note">Nghỉ dự kiến và trạng thái hoàn tất là số liệu suy ra, không thể chỉnh sửa trực tiếp. Mọi thời lượng đo bằng giây; số thập phân được giữ nguyên.</p>
-        <label htmlFor="admin-session-reason">Lý do kiểm toán · bắt buộc</label>
+        <p className="admin-analysis-note">Thời gian nghỉ dự kiến và trạng thái hoàn tất được tính tự động nên không sửa trực tiếp được. Mọi thời lượng tính bằng giây; số thập phân được giữ nguyên.</p>
+        <label htmlFor="admin-session-reason">Lý do thay đổi · bắt buộc</label>
         <textarea id="admin-session-reason" maxLength={500} value={reason} disabled={mutationBusy} onChange={(event) => { setReason(event.target.value); setFormError(""); }} />
-        <p className="admin-analysis-note">Không ghi thông tin đăng nhập, tài liệu riêng hoặc nội dung phản hồi quiz vào lý do.</p>
+        <p className="admin-analysis-note">Đừng ghi thông tin đăng nhập, tài liệu riêng hoặc nhận xét bài ôn tập vào lý do.</p>
         {formError && <p className="admin-error" role="alert">{formError}</p>}
-        {mutationError && <p className="admin-error" role="alert">{mutationError} {mutationError.includes("tải lại phiên") && <button type="button" onClick={onReload}>Tải lại phiên</button>}</p>}
+        {mutationError && <p className="admin-error" role="alert">{mutationError} {mutationError.includes("tải lại buổi học") && <button type="button" onClick={onReload}>Tải lại buổi học</button>}</p>}
         <div className="admin-account-actions">
-          <button type="submit" disabled={!canSave}>{mutationBusy ? "Đang lưu…" : "Lưu hiệu chỉnh"}</button>
-          <label className="admin-session-delete-confirm"><input type="checkbox" checked={confirmedRemoval} disabled={mutationBusy} onChange={(event) => setConfirmedRemoval(event.target.checked)} />Tôi xác nhận gỡ phiên khỏi lịch sử</label>
+          <button type="submit" disabled={!canSave}>{mutationBusy ? "Đang lưu…" : "Lưu chỉnh sửa"}</button>
+          <label className="admin-session-delete-confirm"><input type="checkbox" checked={confirmedRemoval} disabled={mutationBusy} onChange={(event) => setConfirmedRemoval(event.target.checked)} />Tôi xác nhận gỡ buổi học khỏi lịch sử</label>
           <button type="button" className="admin-destructive" disabled={mutationBusy || !confirmedRemoval || !isAdminReasonValid(reason)} onClick={submitRemoval}>{mutationBusy ? "Đang lưu…" : "Gỡ khỏi lịch sử"}</button>
         </div>
       </form>
     </>}
     {mutationError && !detail && <p className="admin-error" role="alert">{mutationError}</p>}
     {formError && !detail && <p className="admin-error" role="alert">{formError}</p>}
-    <section className="admin-session-audit" aria-label="Nhật ký hiệu chỉnh phiên">
-      <div className="admin-detail-heading"><div><h3>Nhật ký hiệu chỉnh phiên</h3><p>Nhật ký vẫn được lưu sau khi phiên được gỡ khỏi lịch sử.</p></div></div>
+    <section className="admin-session-audit" aria-label="Nhật ký chỉnh sửa buổi học">
+      <div className="admin-detail-heading"><div><h3>Nhật ký chỉnh sửa buổi học</h3><p>Nhật ký vẫn được lưu sau khi buổi học bị gỡ khỏi lịch sử.</p></div></div>
       {auditLoading && <p role="status">Đang tải nhật ký…</p>}
       {auditError && <p className="admin-error" role="alert">{auditError} <button type="button" onClick={onAuditRetry}>Thử lại</button></p>}
       {!auditLoading && !auditError && auditActions.length === 0 && <p className="admin-empty">Chưa có thay đổi được ghi nhận.</p>}
       {!!auditActions.length && <>
         <ol className="admin-audit-list">
           {auditActions.map((item, index) => <li key={`${item.sessionId}:${item.createdAt}:${index}`}>
-            <div className="admin-audit-heading"><strong>{item.action === "removal" ? "Gỡ phiên khỏi lịch sử" : "Hiệu chỉnh phiên"}</strong><time dateTime={item.createdAt}>{utcTime(item.createdAt)}</time></div>
+            <div className="admin-audit-heading"><strong>{item.action === "removal" ? "Gỡ buổi học khỏi lịch sử" : "Chỉnh sửa buổi học"}</strong><time dateTime={item.createdAt}>{utcTime(item.createdAt)}</time></div>
             <p>Người thực hiện: <code>{item.actorId}</code></p>
-            <p>Chủ phiên: <code>{item.targetOwnerId}</code></p>
+            <p>Chủ buổi học: <code>{item.targetOwnerId}</code></p>
             <p>Phiên bản {item.beforeVersion} → {item.afterVersion}</p>
             <p>Lý do: {item.reason}</p>
             <details><summary>Giá trị trước và sau</summary><pre>{JSON.stringify({ before: item.before, after: item.after }, null, 2)}</pre></details>
@@ -1031,15 +1031,15 @@ function SessionsView({
   };
 
   return <section className="admin-detail" aria-live="polite">
-    <div className="admin-detail-heading"><div><h3>Phiên học của {label}</h3><p>Chỉ hiện số liệu phiên, không có mục tiêu riêng hay nội dung tài liệu.</p></div></div>
+    <div className="admin-detail-heading"><div><h3>Buổi học của {label}</h3><p>Chỉ hiện số liệu buổi học, không có mục tiêu riêng hay nội dung tài liệu.</p></div></div>
     <AdminSessionFilters days={days} durationBasis={durationBasis} onDaysChange={onDaysChange} onDurationBasisChange={onDurationBasisChange} />
-    {loading && <p role="status">Đang tải phiên học…</p>}
+    {loading && <p role="status">Đang tải buổi học…</p>}
     {error && <p className="admin-error" role="alert">{error} <button type="button" onClick={onRetry}>Thử lại</button></p>}
-    {!loading && !error && sessions.length === 0 && <p className="admin-empty">Chưa có phiên học trong khoảng thời gian này.</p>}
+    {!loading && !error && sessions.length === 0 && <p className="admin-empty">Chưa có buổi học trong khoảng thời gian này.</p>}
     {!!sessions.length && <>
-      <div className="admin-table-scroll" role="region" aria-label={`Phiên học của ${label}`} tabIndex={0}>
+      <div className="admin-table-scroll" role="region" aria-label={`Buổi học của ${label}`} tabIndex={0}>
         <table className="admin-data-table admin-session-table">
-          <thead><tr><th>Phiên · chủ đề</th><th>Bắt đầu · kết thúc UTC</th><th>Kế hoạch</th><th>Thực tế · tập trung</th><th>Nghỉ</th><th>Xao nhãng</th><th>Hoàn tất</th><th>Quiz</th><th>Thao tác</th></tr></thead>
+          <thead><tr><th>Buổi học · chủ đề</th><th>Bắt đầu · kết thúc UTC</th><th>Kế hoạch</th><th>Thực tế · tập trung</th><th>Nghỉ</th><th>Xao nhãng</th><th>Hoàn tất</th><th>Ôn tập</th><th>Thao tác</th></tr></thead>
           <tbody>{sessions.map((session) => <tr key={session.id}>
             <th scope="row"><code>{session.id.slice(0, 8)}</code><small>{session.topic}</small>{label === "toàn hệ thống" && <small>{adminSessionOwnerLabel(session)}</small>}</th>
             <td><time dateTime={session.startedAt}>{utcTime(session.startedAt)}</time><small><time dateTime={session.endedAt}>{utcTime(session.endedAt)}</time></small></td>
@@ -1476,7 +1476,7 @@ export function AdminPanel({ onClose, onAccessDenied, currentUserId }: {
       <button type="button" aria-pressed={tab === "overview"} onClick={() => setTab("overview")}>Tổng quan</button>
       <button type="button" aria-pressed={tab === "accounts"} onClick={() => setTab("accounts")}>Tài khoản</button>
       <button type="button" aria-pressed={tab === "groups"} onClick={() => setTab("groups")}>Nhóm học</button>
-      <button type="button" aria-pressed={tab === "sessions"} onClick={() => setTab("sessions")}>Lịch sử phiên</button>
+      <button type="button" aria-pressed={tab === "sessions"} onClick={() => setTab("sessions")}>Lịch sử buổi học</button>
     </nav>
 
     {reportError && <p className="admin-error" role="alert">{reportError} <button type="button" onClick={() => setReportRetry((value) => value + 1)}>Thử tải báo cáo lại</button></p>}
@@ -1487,7 +1487,7 @@ export function AdminPanel({ onClose, onAccessDenied, currentUserId }: {
       {!reportLoading && !report && !reportError && <p className="admin-empty">Chưa có dữ liệu báo cáo.</p>}
     </section>}
 
-    {tab === "sessions" && <section aria-label="Lịch sử phiên toàn hệ thống" className="admin-panel-content">
+    {tab === "sessions" && <section aria-label="Lịch sử buổi học toàn hệ thống" className="admin-panel-content">
       <SessionsView key={sessionKey} sessions={sessions} loading={sessionLoading || (!sessionError && sessionResult?.key !== sessionKey)} error={sessionError} total={sessionTotal} offset={sessionOffset} onOffsetChange={setSessionOffset} onRetry={refreshSessionList} onAccessDenied={clearAdminData} onListChanged={refreshSessionMutationData} onSessionRemoved={removeSessionFromList} label="toàn hệ thống" days={sessionDays} durationBasis={sessionDurationBasis}
         onDaysChange={(value) => { setSessionError(""); setSessionOffset(0); setSessionDays(value); }}
         onDurationBasisChange={(value) => { setSessionError(""); setSessionOffset(0); setSessionDurationBasis(value); }} />
@@ -1543,7 +1543,7 @@ export function AdminPanel({ onClose, onAccessDenied, currentUserId }: {
           onRetry={() => setAuditRetry((value) => value + 1)}
         />
         <section className="admin-detail" aria-label={`Phân tích tài khoản ${selectedAccount.name}`} aria-live="polite">
-          <div className="admin-detail-heading"><div><h3>Phân tích học tập của {selectedAccount.name}</h3><p>Tổng hợp trong khoảng {days} ngày đã chọn; biểu đồ, bảng và CSV chỉ dùng phiên của tài khoản này.</p></div></div>
+          <div className="admin-detail-heading"><div><h3>Phân tích học tập của {selectedAccount.name}</h3><p>Tính trong {days} ngày đã chọn. Biểu đồ, bảng và tệp CSV chỉ gồm buổi học của tài khoản này.</p></div></div>
           {detailReportLoading && <p role="status">Đang tải phân tích tài khoản…</p>}
           {detailReportErrorMessage && <p className="admin-error" role="alert">{detailReportErrorMessage} <button type="button" onClick={() => setDetailReportRetry((value) => value + 1)}>Thử lại</button></p>}
           {detailReport && <AdminOverview report={detailReport} scopeLabel={`Tài khoản: ${selectedAccount.name} · ${selectedAccount.email}`} />}
@@ -1569,7 +1569,7 @@ export function AdminPanel({ onClose, onAccessDenied, currentUserId }: {
             <button type="button" className="admin-result-button" aria-pressed={selectedGroup?.id === group.id} onClick={() => chooseGroup(group)}>
               <strong>{group.name}</strong>
               <span>{group.memberCount} thành viên · {group.archived ? "Đã lưu trữ" : "Đang hoạt động"}</span>
-              <small>{formatAdminDuration(group.progress.journeySeconds)} tiến độ hành trình · chặng {group.progress.station + 1} · múi giờ nhóm {group.timezone}</small>
+              <small>{formatAdminDuration(group.progress.journeySeconds)} tiến độ hành trình · ga {group.progress.station + 1} · múi giờ nhóm {group.timezone}</small>
             </button>
           </li>)}
         </ul>
@@ -1577,7 +1577,7 @@ export function AdminPanel({ onClose, onAccessDenied, currentUserId }: {
       </>}
       {selectedGroup && <>
         <section className="admin-detail" aria-label={`Phân tích nhóm ${selectedGroup.name}`} aria-live="polite">
-          <div className="admin-detail-heading"><div><h3>Phân tích học tập của nhóm {selectedGroup.name}</h3><p>Tổng hợp trong khoảng {days} ngày đã chọn; biểu đồ, bảng và CSV chỉ dùng phiên thuộc nhóm này.</p></div></div>
+          <div className="admin-detail-heading"><div><h3>Phân tích học tập của nhóm {selectedGroup.name}</h3><p>Tính trong {days} ngày đã chọn. Biểu đồ, bảng và tệp CSV chỉ gồm buổi học của nhóm này.</p></div></div>
           {detailReportLoading && <p role="status">Đang tải phân tích nhóm…</p>}
           {detailReportErrorMessage && <p className="admin-error" role="alert">{detailReportErrorMessage} <button type="button" onClick={() => setDetailReportRetry((value) => value + 1)}>Thử lại</button></p>}
           {detailReport && <AdminOverview report={detailReport} scopeLabel={`Nhóm: ${selectedGroup.name}`} />}
@@ -1589,7 +1589,7 @@ export function AdminPanel({ onClose, onAccessDenied, currentUserId }: {
     </section>}
 
     <footer className="admin-panel-footer">
-      Thời gian tập trung gồm phần tập trung và ôn tài liệu đã lưu; thời gian học thực tế tính theo thời lượng phiên sau khi trừ nghỉ đã lên lịch. Điểm quiz chỉ tính các phiên có kết quả chấm.
+      Thời gian tập trung gồm phần tập trung và ôn tài liệu đã lưu; thời gian học thực tế tính theo thời lượng buổi học sau khi trừ nghỉ đã lên lịch. Điểm ôn tập chỉ tính các buổi học có kết quả chấm.
     </footer>
   </section>;
 }

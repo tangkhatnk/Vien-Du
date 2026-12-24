@@ -162,7 +162,7 @@ export async function exportAdminReport(
     controller.signal.throwIfAborted();
     return { blob, filename: csvFilename(response.headers.get("content-disposition"), days) };
   } catch (error) {
-    if (timedOut) throw new ApiError(408, "Xuất báo cáo quá thời gian chờ. Hãy thử lại.");
+    if (timedOut) throw new ApiError(408, "Xuất báo cáo mất quá nhiều thời gian. Hãy thử lại.");
     throw error;
   } finally {
     clearTimeout(timeout);
