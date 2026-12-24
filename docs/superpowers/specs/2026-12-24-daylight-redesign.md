@@ -51,3 +51,12 @@ Nunito cho mọi chữ, đóng gói qua `@fontsource-variable/nunito` (có bộ 
 - Cảnh báo có nền đặc để luôn đọc được. Mục tiêu dài quá ba dòng thì cuộn trong khung của nó.
 - Màn hình dọc phóng to cảnh quanh đường ray để tàu không bị quá nhỏ.
 - Cách tính giờ, nghỉ, xao nhãng và toàn màn hình không đổi.
+
+## Tài liệu, nhật ký, lịch sử, báo cáo, tài khoản
+
+- Mọi trang mở đầu giống nhau (`page-top`): tiêu đề, một câu giúp hiểu trang, nút thao tác bên phải. Bỏ dòng phụ đề nhỏ phía trên tiêu đề vì nó chỉ lặp lại.
+- Nội dung rộng bằng khung trang, cùng lề trái và phải với thanh trên.
+- Tài liệu: ba cách thêm nội dung là ba ô có biểu tượng và một dòng nói rõ nhận gì.
+- Nhật ký: sổ bìa xanh cổ vịt, nút xuất dữ liệu nằm cạnh tiêu đề.
+- Lịch sử và báo cáo: số liệu lên trước, ghi chú về quyền riêng tư nằm dưới bảng (`page-fineprint`), giữ nguyên câu chữ.
+- Tài khoản: khu vực quản trị xuống cuối trang vì đa số người học không dùng tới.
