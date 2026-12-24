@@ -194,11 +194,6 @@
 }
 
 /* First-use guide: the rest of the app waits until the guide is done or skipped. */
-.adventure--onboarding .brand[aria-disabled="true"] {
-  cursor: default;
-  pointer-events: none;
-}
-
 .adventure--onboarding button.nav:disabled,
 .adventure--onboarding .top-actions .avatar:disabled {
   cursor: default;

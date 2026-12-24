@@ -3781,6 +3781,7 @@ function AdventureWorkspace() {
           view={view}
           station={firstUseNeedsWorkspace ? undefined : stations[mapProgress.station]}
           firstUseNeedsWorkspace={firstUseNeedsWorkspace}
+          tripRunning={hasActiveTrip || synchronizedTripInLobby}
           user={user}
           online={online}
           authOffline={authOffline}
