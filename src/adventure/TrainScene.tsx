@@ -56,6 +56,9 @@ function Bogie({ x }: { x: number }) {
   </g>;
 }
 
+/** A named halt fixed in the world, for scenes whose camera is moved from outside. */
+export type SceneLandmark = { worldX: number; title: string; detail: string };
+
 export function TrainScene({
   carriages,
   ownId,
@@ -68,6 +71,7 @@ export function TrainScene({
   arrival = null,
   sessionTiming,
   motionAllowed = true,
+  landmarks,
 }: {
   carriages: Carriage[];
   ownId: string;
@@ -80,6 +84,7 @@ export function TrainScene({
   arrival?: SceneArrival | null;
   sessionTiming?: SceneSessionTiming;
   motionAllowed?: boolean;
+  landmarks?: readonly SceneLandmark[];
 }) {
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const element = useRef<HTMLElement>(null);
@@ -385,6 +390,11 @@ export function TrainScene({
             <g className="travel-periodic-world" aria-hidden="true">
               <JourneyScenery coast={coast} />
             </g>
+            {landmarks?.map((landmark) => (
+              <g key={landmark.worldX} className="travel-landmark" data-world-x={landmark.worldX} transform={`translate(${landmark.worldX} 0)`}>
+                <StationHalt kind="rest" title={landmark.title} detail={landmark.detail} />
+              </g>
+            ))}
             {arrival ? (
               <g
                 className="travel-station-position"

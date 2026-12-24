@@ -69,3 +69,13 @@ Nunito cho mọi chữ, đóng gói qua `@fontsource-variable/nunito` (có bộ 
 - Chỉ có một hành động, "Bắt đầu học", cùng một câu chữ ở thanh trên, màn đầu và cuối trang.
 - Bỏ ba ảnh Wikimedia và dòng ghi nguồn: ảnh chụp tàu nước ngoài không nói gì về app và lệch với tranh.
 - Trang chỉ nêu tên ga đầu tiên, như trong app.
+
+### Chuyến tàu theo thanh cuộn
+
+- Từ 1000px chiều rộng và 620px chiều cao, trang giới thiệu là một chuyến tàu do người xem lái bằng thanh cuộn (`src/landing/useRide.ts`, GSAP và ScrollTrigger). Sân khấu đứng yên, đồng quê trôi qua, và tàu dừng ở bốn trạm: Tấm vé, Tập trung, Ôn tập, Bản đồ.
+- Mỗi chuyển động nói một điều về app: ở trạm Tập trung, sương kéo tới trong khi đồng hồ vẫn chạy rồi tan khi "bạn quay lại"; ở trạm Ôn tập, đoạn ghi chú được tô rồi câu hỏi mới hiện ra; ở trạm Bản đồ, tuyến đã đi được vẽ dần.
+- Chặng cuối đổi thời điểm trong ngày: chế độ sáng đi tới tối, chế độ tối đi tới bình minh. Hai bảng màu là `.art-day` và `.art-night` trong `theme.css`; cảnh thứ hai mờ dần lên trên cảnh thứ nhất nên không phải tô lại hình ở mỗi khung.
+- Chỉ dùng một timeline có `scrub`. Không bắt dính (snap) và không chặn cuộn.
+- Màn nhỏ, người bật giảm chuyển động và lúc chưa có script đều thấy trang thường: cùng nội dung, không phần nào bị ẩn. Màn nhỏ vẫn có cú tàu vào ga lúc mở trang.
+- Liên kết mục cuộn tới lúc trạm đó đã hiện đủ và chuyển focus vào tiêu đề của nó.
+- GSAP nằm trong gói tải riêng của trang giới thiệu, nên app không nặng thêm. Giấy phép "Standard no charge" của GSAP cho phép dùng miễn phí, kể cả thương mại.
