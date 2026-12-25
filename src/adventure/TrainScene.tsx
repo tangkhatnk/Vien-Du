@@ -248,9 +248,6 @@ export function TrainScene({
             label: `Trạm nghỉ ${restStop.index} / ${restStop.count}`,
           }]
         : [];
-  const worldStyle = {
-    "--world-camera-offset": `${sceneWorldLayerOffsetPercent(periodicOffset, viewBoxWidth)}%`,
-  } as CSSProperties;
   const renderedStopPhase = restStop ? "parked" : "travelling";
   const captionStatus = arrival
     ? arrivalLabel
@@ -306,7 +303,8 @@ export function TrainScene({
           data-world-camera-offset={arrival ? 0 : cameraOffset}
           data-world-layer-offset={periodicOffset}
           data-world-periodic-origin={arrival ? 0 : periodicOrigin}
-          style={worldStyle}
+          // Set directly: as an inherited CSS variable it restyled every shape of the land each second.
+          style={{ transform: `translate3d(${sceneWorldLayerOffsetPercent(periodicOffset, viewBoxWidth)}%, 0, 0)` }}
         >
           <svg
             className="travel-world-map"

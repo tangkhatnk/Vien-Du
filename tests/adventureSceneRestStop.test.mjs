@@ -103,7 +103,8 @@ test("the moving world and centered train use separate aligned viewports", () =>
   const trainStart = markup.indexOf('<svg class="travel-train-overlay"');
 
   assert.match(cameraTag, /data-world-camera-offset="-33\.333333333333336"/u);
-  assert.match(cameraTag, /style="--world-camera-offset:-3\.703703703703704%/u);
+  // A CSS variable here would be inherited, and restyle every shape of the land on each tick.
+  assert.match(cameraTag, /style="transform:translate3d\(-3\.703703703703704%, 0, 0\)/u);
   assert.match(markup, /<svg class="travel-world-map" viewBox="-900 0 2700 420"/u);
   assert.match(markup, /<svg class="travel-train-overlay" viewBox="0 0 900 420"/u);
   assert.ok(worldEnd >= 0 && trainStart > worldEnd, "the fixed train sits outside the transformed world layer");
