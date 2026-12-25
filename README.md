@@ -98,6 +98,10 @@ The goal summary is shown automatically, so keep private details out of your goa
 
 Group features are retired. New group-management requests return HTTP `410 feature-retired`. Stored group and trip records are kept and can still be read, and a group session that was already running can finish and settle.
 
+## Public report
+
+**Báo cáo** shows totals for up to 5,000 saved sessions from the last 7, 30 or 90 days, without accounts, goals or documents. Days run from midnight to midnight in Vietnam time (`Asia/Ho_Chi_Minh`, UTC+7), and a session belongs to the day it started. The charts, the table, the `date` field in the API and the `date` column in the CSV all use those days. The admin report below uses UTC, so its daily numbers can differ.
+
 ## Admin reporting
 
 Admin access stays closed until an account is listed in the backend `ADMIN_USER_IDS` variable or holds a persistent grant in the database. Put comma-separated account UUIDs from `users.id` in the backend configuration only, then restart the API. These bootstrap administrators are protected recovery accounts: the panel cannot edit, demote, suspend or delete them, and they can grant persistent admin access to other accounts. Emptying the variable removes only the bootstrap grants. The server checks the live account on every admin request, and a role sent by the client grants nothing.
