@@ -90,14 +90,14 @@ function DailyTrendChart({
       </div>
       <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-labelledby={`${chartId}-title ${chartId}-description`} preserveAspectRatio="none">
         <title id={`${chartId}-title`}>{title}</title>
-        <desc id={`${chartId}-description`}>{description} Trục dọc từ {formatValue(0)} đến {formatValue(chartMaximum)}. Mỗi điểm đại diện cho một ngày UTC, từ {rows[0]?.dateUtc ?? "không có dữ liệu"} đến {rows.at(-1)?.dateUtc ?? "không có dữ liệu"}.</desc>
+        <desc id={`${chartId}-description`}>{description} Trục dọc từ {formatValue(0)} đến {formatValue(chartMaximum)}. Mỗi điểm đại diện cho một ngày theo giờ Việt Nam, từ {rows[0]?.date ?? "không có dữ liệu"} đến {rows.at(-1)?.date ?? "không có dữ liệu"}.</desc>
         <line x1={padding} x2={width - padding} y1={height - padding} y2={height - padding} className="public-report__chart-axis" />
         <line x1={padding} x2={width - padding} y1={height / 2} y2={height / 2} className="public-report__chart-gridline" />
         {path && <path d={path} className="public-report__chart-line" />}
-        {values.map((item, index) => item === null ? null : <circle key={`${rows[index].dateUtc}-${index}`} cx={xFor(index)} cy={yFor(item)} r="2.6" className="public-report__chart-point"><title>{`${rows[index].dateUtc}: ${formatValue(item)}`}</title></circle>)}
+        {values.map((item, index) => item === null ? null : <circle key={`${rows[index].date}-${index}`} cx={xFor(index)} cy={yFor(item)} r="2.6" className="public-report__chart-point"><title>{`${rows[index].date}: ${formatValue(item)}`}</title></circle>)}
       </svg>
     </div>
-    <div className="public-report__chart-dates"><span>{rows[0]?.dateUtc ?? ""}</span><span>{rows.at(-1)?.dateUtc ?? ""}</span></div>
+    <div className="public-report__chart-dates"><span>{rows[0]?.date ?? ""}</span><span>{rows.at(-1)?.date ?? ""}</span></div>
   </figure>;
 }
 
@@ -167,7 +167,7 @@ export function PublicReportContent({
           <div>
             <h2 id="public-report-daily-title">Xu hướng hàng ngày</h2>
           </div>
-          <p>{report.days} ngày gần nhất, xếp theo ngày bắt đầu, tính từ 7:00 sáng giờ Việt Nam.</p>
+          <p>{report.days} ngày gần nhất, theo giờ Việt Nam.</p>
         </div>
         <div className="public-report__chart-grid">
           <DailyTrendChart chartId="public-focus-trend" title="Thời gian tập trung" description="Tổng thời gian tập trung và ôn tài liệu đã lưu mỗi ngày." rows={report.daily} value={(row) => row.focusedSeconds} duration formatValue={formatSeconds} />
@@ -176,19 +176,19 @@ export function PublicReportContent({
           <DailyTrendChart chartId="public-quiz-coverage-trend" title="Tỷ lệ có làm câu hỏi ôn tập" description="Số buổi học có câu hỏi ôn tập đã chấm trên tổng số buổi học của ngày." rows={report.daily} value={(row) => row.sessionCount ? row.quizCoveragePercent : null} maximum={100} formatValue={formatPercent} />
           <DailyTrendChart chartId="public-quiz-score-trend" title="Điểm ôn tập theo ngày" description="Điểm đạt được trên tổng điểm của các bài ôn tập đã chấm." rows={report.daily} value={(row) => row.quizScorePercent} maximum={100} formatValue={formatPercent} />
         </div>
-        <div className="public-report__daily-table-wrap" role="region" aria-label="Bảng xu hướng hàng ngày UTC" tabIndex={0}>
+        <div className="public-report__daily-table-wrap" role="region" aria-label="Bảng xu hướng hàng ngày" tabIndex={0}>
           <table>
-            <caption>Số liệu tổng hợp theo ngày UTC</caption>
+            <caption>Số liệu tổng hợp theo ngày, giờ Việt Nam</caption>
             <thead><tr>
-              <th scope="col">Ngày UTC</th>
+              <th scope="col">Ngày</th>
               <th scope="col">Số buổi học</th>
               <th scope="col">Thời gian tập trung</th>
               <th scope="col">Tỷ lệ hoàn tất</th>
               <th scope="col">Có ôn tập</th>
               <th scope="col">Điểm ôn tập</th>
             </tr></thead>
-            <tbody>{report.daily.map((day) => <tr key={day.dateUtc}>
-              <th scope="row"><time dateTime={day.dateUtc}>{day.dateUtc}</time></th>
+            <tbody>{report.daily.map((day) => <tr key={day.date}>
+              <th scope="row"><time dateTime={day.date}>{day.date}</time></th>
               <td>{numberFormat.format(day.sessionCount)}</td>
               <td>{formatSeconds(day.focusedSeconds)}</td>
               <td>{day.sessionCount ? formatPercent(day.completionPercent) : "—"}</td>
@@ -226,7 +226,7 @@ export function PublicReportContent({
       </section>
     </>}
     <p className="page-fineprint">
-      Báo cáo chỉ có số liệu tổng hợp, không có thông tin tài khoản, mục tiêu cá nhân hay nội dung tài liệu. Mỗi ngày trong báo cáo bắt đầu lúc 7:00 sáng giờ Việt Nam (0:00 UTC).
+      Báo cáo chỉ có số liệu tổng hợp, không có thông tin tài khoản, mục tiêu cá nhân hay nội dung tài liệu. Buổi học được tính vào ngày bắt đầu, mỗi ngày từ 0:00 đến 24:00 giờ Việt Nam.
     </p>
   </section>;
 }

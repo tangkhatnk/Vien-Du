@@ -7,6 +7,8 @@ import { studyTopics } from "./adventure/topics.js";
 const PUBLIC_OTHER_TOPIC = "Khác";
 const PUBLIC_REPORT_ANALYSIS_LIMIT = 5_000;
 const dayMilliseconds = 86_400_000;
+// Report days follow Asia/Ho_Chi_Minh, which is UTC+7 all year.
+const reportOffsetMilliseconds = 7 * 3_600_000;
 export type PublicReportPeriod = 7 | 30 | 90;
 const periodSchema = z.enum(["7", "30", "90"]).default("7")
   .transform((value) => Number(value) as PublicReportPeriod);
@@ -51,7 +53,7 @@ export type PublicReport = {
   recordsAnalyzed: number;
   truncated: boolean;
   totals: PublicReportTotals;
-  daily: (PublicReportTotals & { dateUtc: string })[];
+  daily: (PublicReportTotals & { date: string })[];
   topics: (PublicReportTotals & { topic: string })[];
 };
 
@@ -156,15 +158,16 @@ function registeredTopicLabel(topic: string): string {
   return studyTopics.find((registered) => registered.id === topic)?.name ?? PUBLIC_OTHER_TOPIC;
 }
 
-function utcDate(value: number): string {
-  return new Date(value).toISOString().slice(0, 10);
+function reportDate(value: number): string {
+  return new Date(value + reportOffsetMilliseconds).toISOString().slice(0, 10);
 }
 
 function reportWindow(days: PublicReportPeriod, asOf: Date) {
   const asOfMs = asOf.getTime();
   if (!Number.isFinite(asOfMs)) throw new Error("Invalid report time");
-  const utcToday = Date.UTC(asOf.getUTCFullYear(), asOf.getUTCMonth(), asOf.getUTCDate());
-  return { fromMs: utcToday - (days - 1) * dayMilliseconds, asOfMs };
+  const startOfToday = Math.floor((asOfMs + reportOffsetMilliseconds) / dayMilliseconds) * dayMilliseconds
+    - reportOffsetMilliseconds;
+  return { fromMs: startOfToday - (days - 1) * dayMilliseconds, asOfMs };
 }
 
 export function buildPublicReport(
@@ -179,7 +182,7 @@ export function buildPublicReport(
   let recordsAnalyzed = 0;
   const dailyTotals = new Map<string, MutableTotals>();
   for (let offset = 0; offset < days; offset += 1) {
-    dailyTotals.set(utcDate(window.fromMs + offset * dayMilliseconds), emptyTotals());
+    dailyTotals.set(reportDate(window.fromMs + offset * dayMilliseconds), emptyTotals());
   }
   const topicTotals = new Map<string, MutableTotals>([
     ...studyTopics.map(({ name }) => [name, emptyTotals()] as const),
@@ -194,7 +197,7 @@ export function buildPublicReport(
     recordsAnalyzed += 1;
     const effectiveTopic = override?.topic ?? session.topic;
     addMetrics(totals, session, override ?? undefined);
-    const day = dailyTotals.get(utcDate(session.started));
+    const day = dailyTotals.get(reportDate(session.started));
     if (day) addMetrics(day, session, override ?? undefined);
     addMetrics(topicTotals.get(registeredTopicLabel(effectiveTopic))!, session, override ?? undefined);
   }
@@ -206,7 +209,7 @@ export function buildPublicReport(
     recordsAnalyzed,
     truncated: matchingSessionCount > PUBLIC_REPORT_ANALYSIS_LIMIT,
     totals: finishTotals(totals),
-    daily: [...dailyTotals].map(([dateUtc, valuesForDay]) => ({ dateUtc, ...finishTotals(valuesForDay) })),
+    daily: [...dailyTotals].map(([date, valuesForDay]) => ({ date, ...finishTotals(valuesForDay) })),
     topics: [...topicTotals].map(([topic, topicValues]) => ({ topic, ...finishTotals(topicValues) })),
   };
 }
@@ -218,11 +221,11 @@ function csvCell(value: string | number | boolean | null): string {
 
 export function publicReportCsv(report: PublicReport): string {
   const headers = [
-    "section", "dateUtc", "topic", "analysisLimit", "matchingSessionCount", "recordsAnalyzed", "truncated", ...metricKeys,
+    "section", "date", "topic", "analysisLimit", "matchingSessionCount", "recordsAnalyzed", "truncated", ...metricKeys,
   ];
-  const row = (section: string, dateUtc: string, topic: string, totals: PublicReportTotals) => [
+  const row = (section: string, date: string, topic: string, totals: PublicReportTotals) => [
     section,
-    dateUtc,
+    date,
     topic,
     report.analysisLimit,
     report.matchingSessionCount,
@@ -233,7 +236,7 @@ export function publicReportCsv(report: PublicReport): string {
   return "\uFEFF" + [
     headers.join(","),
     row(`Tổng quan ${report.days} ngày`, "", "", report.totals),
-    ...report.daily.map((day) => row("Ngày", day.dateUtc, "", day)),
+    ...report.daily.map((day) => row("Ngày", day.date, "", day)),
     ...report.topics.map((topic) => row("Chủ đề", "", topic.topic, topic)),
   ].join("\r\n");
 }

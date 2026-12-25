@@ -45,8 +45,8 @@ const report = {
     quizScore: 2, quizTotal: 3, quizScorePercent: 66.7,
   },
   daily: [
-    { dateUtc: "2026-10-27", sessionCount: 1, ...dailyMetrics },
-    { dateUtc: "2026-10-28", sessionCount: 1, ...dailyMetrics },
+    { date: "2026-10-27", sessionCount: 1, ...dailyMetrics },
+    { date: "2026-10-28", sessionCount: 1, ...dailyMetrics },
   ],
   topics: [{
     topic: "Khác", sessionCount: 1, plannedStudySeconds: 60, actualStudySeconds: 60,
@@ -89,7 +89,9 @@ test("report view names its aggregate scope and provides the matching CSV", () =
   assert.match(html, /Thời gian tập trung/u);
   assert.match(html, /Xu hướng hàng ngày/u);
   assert.match(html, /Thời gian tập trung/u);
-  assert.match(html, /2026-10-27/u);
+  assert.match(html, /<time dateTime="2026-10-27">2026-10-27<\/time>/u);
+  assert.match(html, /giờ Việt Nam/u);
+  assert.doesNotMatch(html, /UTC|7:00/u);
   assert.match(html, /<select[^>]*id="public-report-period"/u);
   assert.match(html, /7 ngày/u);
   assert.match(html, /Khác/u);
@@ -171,10 +173,10 @@ test("trend chart axis labels stay distinct whole units for small values", () =>
   };
   const empty = { ...dailyMetrics, sessionCount: 0, focusedSeconds: 0, quizScorePercent: null };
   for (const daily of [
-    [{ dateUtc: "2026-10-27", ...empty }],
-    [{ dateUtc: "2026-10-27", ...dailyMetrics, sessionCount: 1, focusedSeconds: 1 }],
-    [{ dateUtc: "2026-10-27", ...dailyMetrics, sessionCount: 3, focusedSeconds: 70 }],
-    [{ dateUtc: "2026-10-27", ...dailyMetrics, sessionCount: 1, focusedSeconds: 30 }],
+    [{ date: "2026-10-27", ...empty }],
+    [{ date: "2026-10-27", ...dailyMetrics, sessionCount: 1, focusedSeconds: 1 }],
+    [{ date: "2026-10-27", ...dailyMetrics, sessionCount: 3, focusedSeconds: 70 }],
+    [{ date: "2026-10-27", ...dailyMetrics, sessionCount: 1, focusedSeconds: 30 }],
   ]) {
     const labels = scales(daily);
     assert.equal(labels.length, 5);
@@ -204,5 +206,5 @@ test("an empty report period shows one empty state with one action instead of ze
   assert.match(html, /<h2>Chưa có buổi học nào trong 7 ngày qua<\/h2>/u);
   assert.equal(html.match(/<button/gu)?.length, 1);
   assert.doesNotMatch(html, /public-report__stats|public-report__chart-grid|<table/u);
-  assert.match(html, /7:00 sáng giờ Việt Nam/u);
+  assert.match(html, /từ 0:00 đến 24:00 giờ Việt Nam/u);
 });

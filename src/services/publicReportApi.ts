@@ -26,7 +26,7 @@ export type PublicReport = {
   recordsAnalyzed: number;
   truncated: boolean;
   totals: PublicReportTotals;
-  daily: (PublicReportTotals & { dateUtc: string })[];
+  daily: (PublicReportTotals & { date: string })[];
   topics: (PublicReportTotals & { topic: string })[];
 };
 

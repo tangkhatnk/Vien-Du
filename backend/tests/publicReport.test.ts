@@ -12,6 +12,9 @@ const privateSession = "PRIVATE SESSION: 909e6e03-1206-4323-a4ce-8d0242673a21";
 const privateMaterial = "PRIVATE MATERIAL: exam answer key";
 const freeformTopic = "FREEFORM TOPIC: classmate name and notes";
 
+const vietnamDay = (time: number) => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(time);
+const vietnamMidnight = (time: number) => Date.parse(`${vietnamDay(time)}T00:00:00+07:00`);
+
 const requestTime = Date.now();
 const rows = [
   {
@@ -74,8 +77,8 @@ beforeAll(async () => {
 afterAll(async () => app.close());
 
 describe("anonymous aggregate report", () => {
-  it("keeps 7, 30, and 90 day UTC windows and daily aggregates without exposing session times", () => {
-    const asOf = new Date("2026-10-28T12:00:00.000Z");
+  it("keeps 7, 30, and 90 day Vietnam-time windows and daily aggregates without exposing session times", () => {
+    const asOf = new Date("2026-10-28T19:00:00+07:00");
     const projection = (topic: string, started: string) => ({
       session: {
         topic,
@@ -87,11 +90,11 @@ describe("anonymous aggregate report", () => {
       override: null,
     });
     const source = [
-      projection("biology", "2026-10-28T09:00:00.000Z"),
-      projection("history", "2026-10-22T00:00:00.000Z"),
-      projection("FREEFORM TOPIC: hidden", "2026-10-21T23:59:59.000Z"),
-      projection("geography", "2026-08-01T09:00:00.000Z"),
-      projection("biology", "2026-10-28T13:00:00.000Z"),
+      projection("biology", "2026-10-28T16:00:00+07:00"),
+      projection("history", "2026-10-22T00:00:00+07:00"),
+      projection("FREEFORM TOPIC: hidden", "2026-10-21T23:59:59+07:00"),
+      projection("geography", "2026-08-01T16:00:00+07:00"),
+      projection("biology", "2026-10-28T20:00:00+07:00"),
     ];
 
     const week = buildPublicReport(source, 7, asOf);
@@ -100,19 +103,39 @@ describe("anonymous aggregate report", () => {
     expect(week.days).toBe(7);
     expect(week.totals.sessionCount).toBe(2);
     expect(week.daily).toHaveLength(7);
-    expect(week.daily[0]).toMatchObject({ dateUtc: "2026-10-22", sessionCount: 1 });
-    expect(week.daily.at(-1)).toMatchObject({ dateUtc: "2026-10-28", sessionCount: 1, focusedSeconds: 45 });
+    expect(week.daily[0]).toMatchObject({ date: "2026-10-22", sessionCount: 1 });
+    expect(week.daily.at(-1)).toMatchObject({ date: "2026-10-28", sessionCount: 1, focusedSeconds: 45 });
     expect(month.days).toBe(30);
     expect(month.totals.sessionCount).toBe(3);
-    expect(month.daily.find((row) => row.dateUtc === "2026-10-21")?.sessionCount).toBe(1);
+    expect(month.daily.find((row) => row.date === "2026-10-21")?.sessionCount).toBe(1);
     expect(quarter.days).toBe(90);
     expect(quarter.totals.sessionCount).toBe(4);
-    expect(quarter.daily.find((row) => row.dateUtc === "2026-08-01")?.sessionCount).toBe(1);
+    expect(quarter.daily.find((row) => row.date === "2026-08-01")?.sessionCount).toBe(1);
     expect(week.topics.find((row) => row.topic === "Khác")?.sessionCount).toBe(0);
     expect(month.topics.find((row) => row.topic === "Khác")?.sessionCount).toBe(1);
     expect(JSON.stringify(week)).not.toMatch(/started|ended|asOfUtc|fromUtc|FREEFORM TOPIC/u);
     expect(publicReportCsv(week)).toContain('"Ngày","2026-10-28",""');
     expect(publicReportCsv(week)).not.toMatch(/T\d{2}:\d{2}|started|ended|asOfUtc|fromUtc/u);
+  });
+
+  it("counts sessions around midnight and before 7:00 on their Vietnam calendar day", () => {
+    const session = (started: string) => ({
+      session: { topic: "biology", started: Date.parse(started), ended: Date.parse(started) + 60_000, target: 60 },
+      override: null,
+    });
+    const report = buildPublicReport([
+      session("2026-12-15T23:59:59+07:00"),
+      session("2026-12-16T00:00:00+07:00"),
+      session("2026-12-16T06:30:00+07:00"),
+    ], 7, new Date("2026-12-16T06:45:00+07:00"));
+
+    expect(report.daily.map(({ date, sessionCount }) => [date, sessionCount])).toEqual([
+      ["2026-12-10", 0], ["2026-12-11", 0], ["2026-12-12", 0], ["2026-12-13", 0], ["2026-12-14", 0],
+      ["2026-12-15", 1], ["2026-12-16", 2],
+    ]);
+    const csv = publicReportCsv(report);
+    expect(csv).toContain('"Ngày","2026-12-15","","5000","3","3","false","1"');
+    expect(csv).toContain('"Ngày","2026-12-16","","5000","3","3","false","2"');
   });
 
   it("returns only aggregate allowlist fields and groups unknown topics as Khác", async () => {
@@ -170,7 +193,7 @@ describe("anonymous aggregate report", () => {
     expect(csvResponse.body.split('"Ngày"').length).toBeGreaterThan(1);
   });
 
-  it("filters database work to the UTC window and reports the capped aggregate sample honestly", async () => {
+  it("filters database work to the Vietnam-time window and reports the capped aggregate sample honestly", async () => {
     const cappedRows = Array.from({ length: 5000 }, (_, index) => ({
       session: {
         id: privateSession,
@@ -221,8 +244,7 @@ describe("anonymous aggregate report", () => {
     expect(rowsQuery?.sql).toMatch(/entry\.value->>'started'[\s\S]*?ORDER BY[\s\S]*?LIMIT/u);
     expect(rowsQuery?.sql).toMatch(/removedAt/u);
     expect(rowsQuery?.values).toContain(5000);
-    const utcToday = Date.UTC(new Date(queryStartedAt).getUTCFullYear(), new Date(queryStartedAt).getUTCMonth(), new Date(queryStartedAt).getUTCDate());
-    expect(rowsQuery?.values[0]).toBe(utcToday - 6 * 86_400_000);
+    expect(rowsQuery?.values[0]).toBe(vietnamMidnight(queryStartedAt) - 6 * 86_400_000);
     expect(countQuery?.values[0]).toBe(rowsQuery?.values[0]);
     expect(typeof rowsQuery?.values[1]).toBe("number");
     expect(rowsQuery?.values[1]).toBeGreaterThanOrEqual(queryStartedAt);
@@ -241,12 +263,11 @@ describe("anonymous aggregate report", () => {
     await cappedApp.close();
   });
 
-  it("runs the bounded public query against PostgreSQL and excludes sessions outside its UTC window", async () => {
+  it("runs the bounded public query against PostgreSQL and excludes sessions outside its Vietnam-time window", async () => {
     const pg = new PGlite();
     const pgApp = Fastify({ logger: false });
     const baseTime = Date.now();
-    const utcToday = Date.UTC(new Date(baseTime).getUTCFullYear(), new Date(baseTime).getUTCMonth(), new Date(baseTime).getUTCDate());
-    const fromMs = utcToday - 6 * 86_400_000;
+    const fromMs = vietnamMidnight(baseTime) - 6 * 86_400_000;
     const makeSession = (id: string, started: number, topic: string) => ({
       id,
       userId: privateOwner,
@@ -319,7 +340,7 @@ describe("anonymous aggregate report", () => {
         truncated: false,
         totals: { sessionCount: 2 },
       });
-      expect(report.daily.find((day: { dateUtc: string }) => day.dateUtc === new Date(fromMs).toISOString().slice(0, 10)))
+      expect(report.daily.find((day: { date: string }) => day.date === vietnamDay(fromMs)))
         .toMatchObject({ sessionCount: 1 });
       expect(response.body).not.toMatch(/PRIVATE|learner@example\.test|FREEFORM TOPIC|groupId|userId|goal|started|ended/u);
     } finally {
@@ -358,7 +379,7 @@ describe("anonymous aggregate report", () => {
         quizScore: 0, quizTotal: 0, quizScorePercent: null,
       },
       daily: [{
-        dateUtc: "2026-10-28", sessionCount: 1, plannedStudySeconds: 60, actualStudySeconds: 60,
+        date: "2026-10-28", sessionCount: 1, plannedStudySeconds: 60, actualStudySeconds: 60,
         focusedSeconds: 50, plannedBreakSeconds: 0, actualBreakSeconds: 0, distractions: 0,
         completedSessions: 1, completionPercent: 100, gradedQuizSessions: 0, quizCoveragePercent: 0,
         quizScore: 0, quizTotal: 0, quizScorePercent: null,
@@ -371,7 +392,7 @@ describe("anonymous aggregate report", () => {
       }],
     };
     const csv = publicReportCsv(report);
-    expect(csv).toContain("section,dateUtc,topic,analysisLimit,matchingSessionCount,recordsAnalyzed,truncated,sessionCount");
+    expect(csv).toContain("section,date,topic,analysisLimit,matchingSessionCount,recordsAnalyzed,truncated,sessionCount");
     expect(csv).toContain('"Tổng quan 7 ngày","","","5000","1","1","false","1"');
     expect(csv).toContain('"Ngày","2026-10-28","","5000","1","1","false","1"');
     expect(csv).toContain('"Chủ đề","","Khác","5000","1","1","false","1"');
